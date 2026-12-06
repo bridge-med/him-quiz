@@ -1,0 +1,250 @@
+{
+ "verdicts": [
+  {
+   "key": "G8-S04-K1-01",
+   "verdict": "pass",
+   "checks": {
+    "answer": true,
+    "distractors": true,
+    "stem": true,
+    "explanations": true,
+    "sources": true,
+    "asOf": true,
+    "domain": true
+   },
+   "notes": "law:薬機法(施行2026-05-21版)第4条第5項第2〜4号・第2条第2項を照合。正解=4号の一般用医薬品、他は薬局医薬品/医薬部外品/後発医薬品(療担規則20条2号ニ(1))/要指導医薬品で明確に誤り。solver一致。"
+  },
+  {
+   "key": "G8-S04-K1-02",
+   "verdict": "pass",
+   "checks": {
+    "answer": true,
+    "distractors": true,
+    "stem": true,
+    "explanations": true,
+    "sources": true,
+    "asOf": true,
+    "domain": true
+   },
+   "notes": "law:薬機法 第2条第1項第1・2号、第41条第1・2項(少なくとも十年ごと)を照合。誤り=五年ごと。solver一致。"
+  },
+  {
+   "key": "G8-S04-K1-03",
+   "verdict": "pass",
+   "checks": {
+    "answer": true,
+    "distractors": true,
+    "stem": true,
+    "explanations": true,
+    "sources": true,
+    "asOf": true,
+    "domain": true
+   },
+   "notes": "law:療担規則(施行2026-06-01版)第20条第2号ニ(1)(2)を照合。現行版では2号ニが正しい(solverの「1項3号」は旧版の位置)。含量違い除外・バイオ後続品の区別も条文どおり。"
+  },
+  {
+   "key": "G8-S04-K1-04",
+   "verdict": "pass",
+   "checks": {
+    "answer": true,
+    "distractors": true,
+    "stem": true,
+    "explanations": true,
+    "sources": true,
+    "asOf": true,
+    "domain": true
+   },
+   "notes": "x-legacy-L03:mhlw-yakujiho-kaisei-h25-gaiyou p.8の分類表(クラスI〜IV例と薬事法の分類)、law:薬機法第2条第5項を照合。ペースメーカ=クラスIV=高度管理。各誤肢の分類も表どおり。"
+  },
+  {
+   "key": "G8-S04-K1-05",
+   "verdict": "pass",
+   "checks": {
+    "answer": true,
+    "distractors": true,
+    "stem": true,
+    "explanations": true,
+    "sources": true,
+    "asOf": true,
+    "domain": true
+   },
+   "notes": "mgmt:ianzen-sougou-taisaku-h14 【参考】2を照合(1970年代米国→欧州等、当初は経済的打撃の軽減、近年は患者安全へ)。solver一致。"
+  },
+  {
+   "key": "G8-S04-K1-06",
+   "verdict": "pass",
+   "checks": {
+    "answer": true,
+    "distractors": true,
+    "stem": true,
+    "explanations": true,
+    "sources": true,
+    "asOf": true,
+    "domain": true
+   },
+   "notes": "x-gen-G8-S04-K1:niph-anzenkanri-soshiki III章(本文l.231-238)を照合。リスク領域の分類・米国RMと日本の医療安全管理者の対比とも原文どおり。"
+  },
+  {
+   "key": "G8-S04-K1-07",
+   "verdict": "pass",
+   "checks": {
+    "answer": true,
+    "distractors": true,
+    "stem": true,
+    "explanations": true,
+    "sources": true,
+    "asOf": true,
+    "domain": true
+   },
+   "notes": "x-gen-G6-S04-ADV:who-psc-jpn ボックスB.2.1(完全性モデル・HF前提・技術と人間の関係の最適化)、トピック2(単純化・標準化・機器の再設計)、mgmt:ianzen-sougou-taisaku-h14(フェールセーフ/フールプルーフ、「人は誤りを犯す」)を照合。"
+  },
+  {
+   "key": "G8-S04-K1-08",
+   "verdict": "fix",
+   "checks": {
+    "answer": true,
+    "distractors": true,
+    "stem": true,
+    "explanations": true,
+    "sources": false,
+    "asOf": true,
+    "domain": true
+   },
+   "notes": "x-gen-G8-S04-K1:niph-kikikanri-genron 4章(機材統一・不良パターン教育・個人の努力で補い続けることは不可能)、who-psc-jpn(完全性モデル逆効果、記憶に頼らない・標準化で過度に記憶に頼る必要がなくなる)を照合。解答・解説は正しい。",
+   "detail": "出典の章名の誤り: 長谷川「危機管理原論」の4章の見出しは「医療施設における医療事故防止対策」であり、locatorの「4. 医療事故防止の取り組み」を訂正(本文・解答は変更なし)。",
+   "fixed": {
+    "key": "G8-S04-K1-08",
+    "subject": "S04",
+    "subtopic": "医療安全の基本概念",
+    "format": "case",
+    "difficulty": "advanced",
+    "polarity": "positive",
+    "question": "ある病院では、病棟ごとに異なる機種の輸液ポンプが使われており、配置換えのあった職員による流量設定のミスのインシデントが繰り返し報告されている。長谷川友紀「危機管理原論」（保健医療科学, 2002年）及びWHO患者安全カリキュラムガイド多職種版の考え方に照らし、再発防止策として最も適切なものはどれか。",
+    "choices": [
+     "全職員に「輸液ポンプの設定時は十分に注意すること」と通知し、朝礼のたびに注意喚起を繰り返す。",
+     "院内で輸液ポンプの機種を統一し、その機種で多い不良パターンとその認識・対処の方法を明らかにした教育を行う。",
+     "インシデントの当事者に始末書を提出させ、個人の責任を明確にする。",
+     "各病棟の機種と操作手順はそのまま維持し、配置換えのたびに職員が個人の努力で操作方法を習熟する。",
+     "各機種の取扱説明書を職員に配布し、すべての機種の操作手順を記憶するよう求める。"
+    ],
+    "answer": 1,
+    "explanation": {
+     "correct": "「危機管理原論」は、呼吸器・輸液ポンプなどの機材は種類を統一することで教育を効率化し過誤を減らせること、教育ではその機材の不良パターンと認識・対処法を明らかにするヒューマンエンジニアリング的側面を重視すべきこと、不統一な機材を人間の個人的な努力で補い続けることは不可能であることを述べている。WHOガイドも、注意・熱意・訓練でエラーを完全に回避できるとする「完全性」モデルは逆効果であるとしている。",
+     "choiceNotes": [
+      "十分な注意を求めるだけの対策は「完全性」モデルの考え方であり、WHOガイドは逆効果で上手く機能しないとしている。",
+      null,
+      "個人の責任追及は、個人の注意と努力でエラーを防げるとする「完全性」モデルに立つ対応であり、機材の不統一という原因を残したままになる。",
+      "不完全・不統一な機材を人間の個人的な努力で補い続けることは不可能であるとされている。",
+      "WHOガイドは、記憶だけに頼るのは危険であり、手順の標準化によって過度に記憶に頼る必要をなくすことを勧めている。"
+     ],
+     "point": "エラー対策は「注意せよ」より仕組み（機材の統一・標準化・単純化）が有効。個人の努力・記憶に頼る対策は効果が弱い。"
+    },
+    "sources": [
+     {
+      "ref": "x-gen-G8-S04-K1:niph-kikikanri-genron",
+      "title": "危機管理原論（保健医療科学 51巻3号）",
+      "url": "https://www.niph.go.jp/journal/data/51-3/200251030006.pdf",
+      "locator": "4. 医療施設における医療事故防止対策（標準化）",
+      "quote": "不完全・不統一な機材，材料を 人間の個人的な努力で補い続けることは不可能である．"
+     },
+     {
+      "ref": "x-gen-G8-S04-K1:niph-kikikanri-genron",
+      "title": "危機管理原論（保健医療科学 51巻3号）",
+      "url": "https://www.niph.go.jp/journal/data/51-3/200251030006.pdf",
+      "locator": "4. 医療施設における医療事故防止対策（標準化）",
+      "quote": "呼吸器，輸液ポンプなどの機材，医 療材料は種類を統一することにより，医療スタッフの教育"
+     },
+     {
+      "ref": "x-gen-G6-S04-ADV:who-psc-jpn",
+      "title": "WHO患者安全カリキュラムガイド：多職種版（日本語版）",
+      "url": "https://iris.who.int/bitstream/handle/10665/44641/9789241501958_jpn.pdf",
+      "locator": "トピック2 ヒューマンファクターズ（疑問と回答）",
+      "quote": "このような考え方は むしろ逆効果で，上手く機能しないと考えられる"
+     }
+    ],
+    "asOf": "2002年（保健医療科学 第51巻第3号）／WHO患者安全カリキュラムガイド多職種版（2011年版）日本語版"
+   }
+  },
+  {
+   "key": "G8-S04-K1-09",
+   "verdict": "pass",
+   "checks": {
+    "answer": true,
+    "distractors": true,
+    "stem": true,
+    "explanations": true,
+    "sources": true,
+    "asOf": true,
+    "domain": true
+   },
+   "notes": "mgmt:ianzen-sougou-taisaku-h14 【参考】1・2を照合。誤り=「完全になくせる前提」(原文は「リスクは常に存在する」＋「許容範囲まで減らせる」)。他肢は原文どおり。"
+  },
+  {
+   "key": "G8-S04-K1-10",
+   "verdict": "fix",
+   "checks": {
+    "answer": true,
+    "distractors": true,
+    "stem": true,
+    "explanations": true,
+    "sources": false,
+    "asOf": true,
+    "domain": true
+   },
+   "notes": "x-gen-G8-S04-K1:niph-kikikanri-genron 4章後半(頻度×ダメージ、ハイリスクエリアから開始、年1〜2回＋検証、危機管理体制=被害最小化)を照合。誤り=低リスク病棟から開始。",
+   "detail": "出典の章名の誤り: 長谷川「危機管理原論」の4章の見出しは「医療施設における医療事故防止対策」であり、locatorの「4. 医療事故防止の取り組み」を訂正(本文・解答は変更なし)。",
+   "fixed": {
+    "key": "G8-S04-K1-10",
+    "subject": "S04",
+    "subtopic": "医療安全管理体制",
+    "format": "knowledge",
+    "difficulty": "standard",
+    "polarity": "negative",
+    "question": "長谷川友紀「危機管理原論」（保健医療科学, 2002年）が述べる病院のリスクアセスメントと危機管理体制について、誤っているものはどれか。",
+    "choices": [
+     "想定されるリスクごとに、その頻度と、リスクが実現した場合のダメージを明らかにする。",
+     "（頻度×ダメージ）が大きなリスクは、優先して防止対策を講じるべきと判断される。",
+     "比較的リスクの低い一般病棟から始め、順次、手術室や集中治療室などのハイリスクエリアに拡大することが実際的である。",
+     "リスクアセスメントの頻度は年に1〜2回とし、優先すべきリスクについて対策が講じられたか否かを検証する仕組みを設ける。",
+     "危機管理体制は、すでに発生した医療事故による病院組織への被害を最小化することを目的とする。"
+    ],
+    "answer": 2,
+    "explanation": {
+     "correct": "同論文は、リスクアセスメントは一般に救急処置室、集中治療室、手術室、分娩監視室など病院内のハイリスクエリアから始め、順次他の部署にも拡大することが実際的であるとしている。低リスクの部署から始めるのではない。",
+     "choiceNotes": [
+      "同論文のとおり、想定されるリスク毎に頻度とダメージを明らかにする。",
+      "同論文のとおり、（頻度×ダメージ）が大きなリスクは優先して防止対策を講じるべきと判断される。",
+      null,
+      "同論文のとおり、頻度は年に1〜2回とし、対策が講じられたか否かを検証する仕組を設けることが重要とされている。",
+      "同論文のとおり、発生防止を目的とした方策に対し、危機管理体制はすでに発生した医療事故による病院組織への被害の最小化を目的とする。"
+     ],
+     "point": "リスクアセスメント＝リスク毎に頻度×ダメージ、ハイリスクエリアから開始、年1〜2回＋対策実施の検証。危機管理体制＝発生後の被害最小化。"
+    },
+    "sources": [
+     {
+      "ref": "x-gen-G8-S04-K1:niph-kikikanri-genron",
+      "title": "危機管理原論（保健医療科学 51巻3号）",
+      "url": "https://www.niph.go.jp/journal/data/51-3/200251030006.pdf",
+      "locator": "4. 医療施設における医療事故防止対策（リスクアセスメント）",
+      "quote": "救急処置室，集中治療室，手術 室，分娩監視室など病院内におけるハイリスクエリアから 始め，順次他の部署にも拡大することが実際的である．"
+     },
+     {
+      "ref": "x-gen-G8-S04-K1:niph-kikikanri-genron",
+      "title": "危機管理原論（保健医療科学 51巻3号）",
+      "url": "https://www.niph.go.jp/journal/data/51-3/200251030006.pdf",
+      "locator": "4. 医療施設における医療事故防止対策（リスクアセスメント）",
+      "quote": "スク毎に，その頻度，リスクが実現した場合のダメージを 明らかにする．"
+     },
+     {
+      "ref": "x-gen-G8-S04-K1:niph-kikikanri-genron",
+      "title": "危機管理原論（保健医療科学 51巻3号）",
+      "url": "https://www.niph.go.jp/journal/data/51-3/200251030006.pdf",
+      "locator": "4. 医療施設における医療事故防止対策（危機管理体制）",
+      "quote": "危機管理体制では，すでに発生した医療事故 （実現したリスク）による病院組織への被害を最小化する ことを目的とする．"
+     }
+    ],
+    "asOf": "2002年（保健医療科学 第51巻第3号）"
+   }
+  }
+ ]
+}

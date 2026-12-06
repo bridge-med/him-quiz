@@ -1,0 +1,64 @@
+{
+ "verdicts": [
+  {
+   "key": "G8-S08-K1-02",
+   "verdict": "pass",
+   "blindAnswer": 3,
+   "checks": {
+    "answer": true,
+    "distractors": true,
+    "stem": true,
+    "explanations": true,
+    "sources": true,
+    "asOf": true,
+    "domain": true
+   },
+   "notes": "JNA指針5-1-1（jna_kiroku_shishin.txt l.409-414）でD正・A〜Cの誤り（法的証拠・記載なき実践は認定されないことがある・他職種記載との整合性）を確認。刑法第134条（e-Gov現行）は医師・薬剤師・助産師等で保健師・看護師・准看護師を含まずE誤り。保助看法（版施行日2026-05-21）第42条の2が守秘義務、第44条の4第1項が罰則（第44条の3は業務停止違反等）で、修正後の条番号・引用は正確。指針本文が第44条の3と記載している点の注記も事実どおり。validate 0 errors。"
+  },
+  {
+   "key": "G8-S08-K1-05",
+   "verdict": "pass",
+   "blindAnswer": 0,
+   "checks": {
+    "answer": true,
+    "distractors": true,
+    "stem": true,
+    "explanations": true,
+    "sources": true,
+    "asOf": true,
+    "domain": true
+   },
+   "notes": "info:ppc-iryoukaigo-guidance（令和8年4月版）Ⅳ7（1）①で4区分、Ⅳ7（2）⑥物理的に入退館（室）管理、⑦技術的にID・パスワード認証（アクセス管理）・アクセス記録の保存・ファイアウォール・脆弱性対策を確認。locator修正（Ⅳ7）は目次・本文と一致。key A唯一。"
+  },
+  {
+   "key": "G8-S08-K1-07",
+   "verdict": "pass",
+   "blindAnswer": 3,
+   "checks": {
+    "answer": true,
+    "distractors": true,
+    "stem": true,
+    "explanations": true,
+    "sources": true,
+    "asOf": true,
+    "domain": true
+   },
+   "notes": "指針（mhlwdb_shinryojoho_shishin_h15.txt l.162-170）11で医療安全支援センター活用のほか医療機関でも苦情処理体制整備に努める、12で管理者が規程整備・苦情処理体制も含め院内掲示等で周知徹底→D正、A・B誤り。ガイダンスⅣ7（2）①で掲示やホームページ掲載・情報システムの安全管理措置規程も同様に整備→C・E誤り。locator Ⅳ7（2）①正。"
+  },
+  {
+   "key": "G8-S08-K1-08",
+   "verdict": "pass",
+   "blindAnswer": 1,
+   "checks": {
+    "answer": true,
+    "distractors": true,
+    "stem": true,
+    "explanations": true,
+    "sources": true,
+    "asOf": true,
+    "domain": true
+   },
+   "notes": "Q&A（令和8年4月）A4-4：弁護士会照会は法令に基づく場合だが回答するか否かは個別の事例ごとに判断→Bのみ誤り、A正。ガイダンスⅣ3（2）①（l.1101-1120、利用目的による制限の例外）とQ&A A4-24で刑訴法197条2項照会は報告義務を課す・任意捜査協力も法令に基づく場合→C・D正。A4-25で捜査官の役職・氏名確認と後日説明→E正。locator修正は正確。"
+  }
+ ]
+}

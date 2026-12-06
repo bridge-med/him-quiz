@@ -1,0 +1,186 @@
+{
+ "verdicts": [
+  {
+   "key": "G8-S03-K1-01",
+   "verdict": "pass",
+   "checks": {
+    "answer": true,
+    "distractors": true,
+    "stem": true,
+    "explanations": true,
+    "sources": true,
+    "asOf": true,
+    "domain": true
+   },
+   "notes": "x-gen nintei-shourei 第1条第1項各号（要介護一〜五）・第2条第1項各号（要支援一・二）、law:介護保険法 第7条第1項・第2項（施行日2026-10-01版）で確認。令和8年介護保険改正資料に区分変更なし。solver一致。"
+  },
+  {
+   "key": "G8-S03-K1-02",
+   "verdict": "pass",
+   "checks": {
+    "answer": true,
+    "distractors": true,
+    "stem": true,
+    "explanations": true,
+    "sources": true,
+    "asOf": true,
+    "domain": true
+   },
+   "notes": "law:介護保険法 第18条各号（介護給付/予防給付/市町村特別給付＝条例）・第19条第2項（要支援認定）・第7条第3項・第4項で全選択肢確認。solver一致。"
+  },
+  {
+   "key": "G8-S03-K1-03",
+   "verdict": "pass",
+   "checks": {
+    "answer": true,
+    "distractors": true,
+    "stem": true,
+    "explanations": true,
+    "sources": true,
+    "asOf": true,
+    "domain": true
+   },
+   "notes": "nintei-shourei 第1条第1項第1号（要介護一 32〜50分、次条第1項第2号該当を除く）・第2条第1項第1号（要支援一 25〜32分）・第2号（要支援二 32〜50分）・第1条第1項第2号（要介護二 50〜70分）で確認。solver一致。"
+  },
+  {
+   "key": "G8-S03-K1-04",
+   "verdict": "pass",
+   "checks": {
+    "answer": true,
+    "distractors": true,
+    "stem": true,
+    "explanations": true,
+    "sources": true,
+    "asOf": true,
+    "domain": true
+   },
+   "notes": "nintei-shourei 第3条本文（調査結果から一日当たりの時間、厚生労働大臣の定める方法で推計）・第3条第1〜5号（機能訓練・診療の補助等を含む）、介護保険法第7条第1項（要支援状態を除く）で確認。key=3唯一の誤り。solver一致。"
+  },
+  {
+   "key": "G8-S03-K1-05",
+   "verdict": "pass",
+   "checks": {
+    "answer": true,
+    "distractors": true,
+    "stem": true,
+    "explanations": true,
+    "sources": true,
+    "asOf": true,
+    "domain": true
+   },
+   "notes": "law:生活保護法（2026-10-01版）第11条第1項第4号、第15条第5号（入院を含む）、第34条第1項・第2項、第49条で確認。選択肢3は第49条の文言どおり（指定都市・中核市は第84条の2の大都市特例があるが、条文上の原則として正しく、key=4の明白な誤りと競合しない）。solver一致。"
+  },
+  {
+   "key": "G8-S03-K1-06",
+   "verdict": "pass",
+   "checks": {
+    "answer": true,
+    "distractors": true,
+    "stem": true,
+    "explanations": true,
+    "sources": true,
+    "asOf": true,
+    "domain": true
+   },
+   "notes": "ins:r08-kihon-shisetsukijun-tsuchi 別添6別紙7 評価の手引き「１．評価の対象」（産科・15歳未満・一定の結核患者を除外）・「２．評価日及び評価項目」（A・B・Cを毎日、地域包括ケア病棟入院料等はA・Cのみ）、ins:r08-kihon-shisetsukijun-kokuji 第五（急性期一般入院料２の施設基準：必要度Ⅰの割合に係る指数2割8分以上）で確認。solver一致。"
+  },
+  {
+   "key": "G8-S03-K1-07",
+   "verdict": "pass",
+   "checks": {
+    "answer": true,
+    "distractors": true,
+    "stem": true,
+    "explanations": true,
+    "sources": true,
+    "asOf": true,
+    "domain": true
+   },
+   "notes": "ins:r08-kihon-shisetsukijun-kokuji 第四の一(1)〜(3)（医師・看護師等の共同、7日以内に文書交付・説明）、law:医療法 第6条の4第1項（義務・第4号に入院中の治療計画）・第3項（退院時は努力義務）で確認。solver一致。"
+  },
+  {
+   "key": "G8-S03-K1-08",
+   "verdict": "pass",
+   "checks": {
+    "answer": true,
+    "distractors": true,
+    "stem": true,
+    "explanations": true,
+    "sources": true,
+    "asOf": true,
+    "domain": true
+   },
+   "notes": "law:健康保険法 第63条第1項・第87条第1項、x-gen kyoukai-guide2512「健康保険が使えないケース（例）」の○予防注射、him:tohoku-shinryoroku-kisai-2023 頻出指摘事項（保険診療と保険外診療（予防接種等）の診療録を区別して管理していない）で確認。solver一致。"
+  },
+  {
+   "key": "G8-S03-K1-09",
+   "verdict": "pass",
+   "checks": {
+    "answer": true,
+    "distractors": true,
+    "stem": true,
+    "explanations": true,
+    "sources": true,
+    "asOf": true,
+    "domain": true
+   },
+   "notes": "law:健康保険法 第63条第3項（自己の選定するもの）、第76条第1項（保険医療機関等に支払）・第2項（厚生労働大臣が定めるところにより算定）、第87条第1項（療養費）で確認。solver一致。"
+  },
+  {
+   "key": "G8-S03-K1-10",
+   "verdict": "pass",
+   "checks": {
+    "answer": true,
+    "distractors": true,
+    "stem": true,
+    "explanations": true,
+    "sources": true,
+    "asOf": true,
+    "domain": true
+   },
+   "notes": "ins:r08-kaitei-gaiyo-ika Ⅰ－１－④ 入院時の食事療養に係る見直し①（特別食加算1食76円・1日3食限度、治療食一覧「単なる流動食及び軟食を除く」、嚥下調整食を新設）で確認。solver一致。"
+  },
+  {
+   "key": "G8-S03-K1-11",
+   "verdict": "pass",
+   "checks": {
+    "answer": true,
+    "distractors": true,
+    "stem": true,
+    "explanations": true,
+    "sources": true,
+    "asOf": true,
+    "domain": true
+   },
+   "notes": "ins:wagakuni-iryouhoken【日本の国民皆保険制度の特徴】①〜④（④社会保険方式を基本としつつ公費を投入）で確認。asOfに資料時点明記。solver一致。"
+  },
+  {
+   "key": "G8-S03-K1-12",
+   "verdict": "pass",
+   "checks": {
+    "answer": true,
+    "distractors": true,
+    "stem": true,
+    "explanations": true,
+    "sources": true,
+    "asOf": true,
+    "domain": true
+   },
+   "notes": "him:tohoku-shinryoroku-kisai-2023（診療録は保険請求の根拠）、him:kobeu-shinryoroku-manual-2023 傷病名(2)(3)（疑い病名の随時整理、レセプト病名は付けない、疑い病名の乱用を避ける）、ins:dpc-coding-text-v7 8.(1)①（「○○術後」等は選択しない）で確認。solver一致。"
+  },
+  {
+   "key": "G8-S03-K1-13",
+   "verdict": "pass",
+   "checks": {
+    "answer": true,
+    "distractors": true,
+    "stem": true,
+    "explanations": true,
+    "sources": true,
+    "asOf": true,
+    "domain": true
+   },
+   "notes": "x-gen hpdx-totujyu（突合点検＝同一患者・同一診療月の医科/歯科×調剤、傷病名と医薬品の適応・投与量・投与日数；縦覧点検＝当月と直近6か月分；突合査定の減額は当月支払額から調整せず責別確認後原則翌々月調整）で確認。機構名・2026年10月改組はins:hpdx-kaisoで確認。solver一致。"
+  }
+ ]
+}

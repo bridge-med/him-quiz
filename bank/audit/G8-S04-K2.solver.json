@@ -1,0 +1,11 @@
+{"answers":[
+{"key":"G8-S04-K2-01","answer":2,"confidence":"medium","ambiguous":false,"note":"事故が必ず紛争、紛争が必ず訴訟とは限らない（常識的・H15報告書の趣旨）。未照合"},
+{"key":"G8-S04-K2-02","answer":1,"confidence":"high","ambiguous":false,"note":"最判平7.6.9 臨床医学の実践における医療水準。未照合"},
+{"key":"G8-S04-K2-03","answer":3,"confidence":"high","ambiguous":false,"note":"同判決：類似の特性を備えた医療機関での普及と期待の相当性。未照合"},
+{"key":"G8-S04-K2-04","answer":2,"confidence":"medium","ambiguous":false,"note":"有害事象は過失の有無を問わない。未照合"},
+{"key":"G8-S04-K2-05","answer":3,"confidence":"high","ambiguous":false,"note":"件数は事故の起こりやすさを示さない。注記1・複数科目は主要一科目は最高裁統計で確認"},
+{"key":"G8-S04-K2-06","answer":3,"confidence":"medium","ambiguous":false,"note":"患者家族への直接対応は機能・規模により医療安全管理者が自ら担うとは限らない。未照合"},
+{"key":"G8-S04-K2-07","answer":1,"confidence":"high","ambiguous":false,"note":"医療法施行規則9条の20の2 第1項9号イ(1)で確認"},
+{"key":"G8-S04-K2-08","answer":1,"confidence":"high","ambiguous":false,"note":"実施した診療の適切さ＝プロセス指標"},
+{"key":"G8-S04-K2-09","answer":2,"confidence":"high","ambiguous":false,"note":"リスク調整なしの比較公表は受入拒否等の悪影響。未照合"}
+]}

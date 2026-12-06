@@ -1,0 +1,12 @@
+{"answers":[
+{"key":"G8-S04-K1-01","answer":1,"confidence":"high","ambiguous":false,"note":"医薬品医療機器等法4条5項4号"},
+{"key":"G8-S04-K1-02","answer":4,"confidence":"high","ambiguous":false,"note":"法41条2項は『少なくとも十年ごと』。五年は誤り"},
+{"key":"G8-S04-K1-03","answer":0,"confidence":"high","ambiguous":false,"note":"療担規則20条1項3号(1)。含量違い等は除かれる(選択肢3は誤り)"},
+{"key":"G8-S04-K1-04","answer":2,"confidence":"medium","ambiguous":false,"note":"ペースメーカはクラスIV高度管理。MRIは管理、鋼製小物は一般、人工呼吸器・透析器は高度管理(一般知識、分類表は未確認)"},
+{"key":"G8-S04-K1-05","answer":3,"confidence":"high","ambiguous":false,"note":"医療安全推進総合対策 参考2: 1970年代米国、導入当初は経済的打撃を減らす重点"},
+{"key":"G8-S04-K1-06","answer":1,"confidence":"high","ambiguous":false,"note":"相馬論文: 災害(地震や火災)も領域に含まれる。医療廃棄物は社会的リスク"},
+{"key":"G8-S04-K1-07","answer":2,"confidence":"high","ambiguous":false,"note":"WHO患者安全カリキュラムガイド ボックスB.2.1"},
+{"key":"G8-S04-K1-08","answer":1,"confidence":"high","ambiguous":false,"note":"長谷川: 機材の種類統一と不良パターンを想定した教育"},
+{"key":"G8-S04-K1-09","answer":2,"confidence":"high","ambiguous":false,"note":"出発点は『リスクは常に存在する』。完全になくせるは誤り"},
+{"key":"G8-S04-K1-10","answer":2,"confidence":"high","ambiguous":false,"note":"長谷川: ハイリスクエリアから始め順次拡大。逆で誤り"}
+]}

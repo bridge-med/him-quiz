@@ -1,0 +1,264 @@
+{
+ "verdicts": [
+  {
+   "key": "G8-S12-K1-01",
+   "verdict": "fix",
+   "checks": {
+    "answer": true,
+    "distractors": true,
+    "stem": true,
+    "explanations": false,
+    "sources": true,
+    "asOf": true,
+    "domain": true
+   },
+   "notes": "icd:naiyou14 N92.1包含「不正子宮出血」、N92.3「規則的中間期出血」、N92.4閉経前期の過多月経又は不正子宮出血、N93.0、N92除外N95.0を確認。鍵4正、ソルバー一致。",
+   "detail": "解説・pointの「機能性子宮出血＝N92.1」はN93.8包含「子宮又は腟の機能異常性又は機能性出血 NOS」と衝突して覚え違いを招くため削除し、不正子宮出血に限定（N92.4の閉経周辺期も明記）。",
+   "fixed": {
+    "key": "G8-S12-K1-01",
+    "subject": "S12",
+    "subtopic": "皮膚・筋骨格・腎尿路生殖器（第ⅩⅡ〜ⅩⅣ章）",
+    "format": "icd",
+    "difficulty": "standard",
+    "polarity": "negative",
+    "question": "ICD-10（2013年版）で、性器出血に関する診断名とコードの組合せについて、誤っているものはどれか。",
+    "choices": [
+     "規則的（月経）中間期出血：N92.3",
+     "性交後出血：N93.0",
+     "閉経後出血：N95.0",
+     "閉経前期の過多月経：N92.4",
+     "不正子宮出血：N93.8"
+    ],
+    "answer": 4,
+    "explanation": {
+     "correct": "内容例示表では「不正子宮出血」はN92.1（不規則周期を伴う過多月経及び頻発月経）の包含用語である（閉経前期など閉経周辺期のものはN92.4）。N93.8（子宮及び腟のその他の明示された異常出血）は不正子宮出血の分類先ではなく、不正子宮出血をN93.8とするのは誤り。",
+     "choiceNotes": [
+      "N92.3（排卵出血）には「規則的（月経）中間期出血」が包含されており正しい。不規則な中間期出血はN92.1。",
+      "N93.0は「性交後及び接触（性）出血」で正しい。",
+      "N92の除外に「閉経後出血（N95.0）」とあり正しい。",
+      "N92.4（閉経前過多出血）は更年期・閉経期・閉経前期などの過多月経又は不正子宮出血を包含しており正しい。",
+      null
+     ],
+     "point": "不正子宮出血＝N92.1（閉経前期などはN92.4）。規則的な中間期出血＝N92.3（排卵出血）、性交後出血＝N93.0、閉経後出血＝N95.0。"
+    },
+    "sources": [
+     {
+      "ref": "icd:naiyou14",
+      "title": "ICD-10（2013年版）準拠 内容例示表 第14章 腎尿路生殖器系の疾患（N00-N99）",
+      "url": "https://www.mhlw.go.jp/toukei/sippei/dl/naiyou14.pdf",
+      "locator": "N92.1 包含",
+      "quote": "不規則（月経）中間期出血 月経出血の間隔の不規則な短縮 機能性子宮出血 不正子宮出血"
+     },
+     {
+      "ref": "icd:naiyou14",
+      "title": "ICD-10（2013年版）準拠 内容例示表 第14章 腎尿路生殖器系の疾患（N00-N99）",
+      "url": "https://www.mhlw.go.jp/toukei/sippei/dl/naiyou14.pdf",
+      "locator": "N92 除外／N92.3",
+      "quote": "Ｎ92．3   排卵出血 規則的（月経）中間期出血"
+     },
+     {
+      "ref": "icd:naiyou14",
+      "title": "ICD-10（2013年版）準拠 内容例示表 第14章 腎尿路生殖器系の疾患（N00-N99）",
+      "url": "https://www.mhlw.go.jp/toukei/sippei/dl/naiyou14.pdf",
+      "locator": "N93.0",
+      "quote": "Ｎ93．0   性交後及び接触（性）出血"
+     }
+    ],
+    "asOf": "ICD-10（2013年版）準拠"
+   }
+  },
+  {
+   "key": "G8-S12-K1-02",
+   "verdict": "pass",
+   "checks": {
+    "answer": true,
+    "distractors": true,
+    "stem": true,
+    "explanations": true,
+    "sources": true,
+    "asOf": true,
+    "domain": true
+   },
+   "notes": "icd:instruction「病態の続発・後遺症のコーディング」本文と例17（陳旧性脳梗塞による不全失語→R47.0主、I69.3任意的追加）、「陳旧性」記載で十分・時間間隔に無関係を確認。I63除外I69.3、R13・I69.4名称をicd.mjsで確認。ソルバー一致。"
+  },
+  {
+   "key": "G8-S12-K1-03",
+   "verdict": "pass",
+   "checks": {
+    "answer": true,
+    "distractors": true,
+    "stem": true,
+    "explanations": true,
+    "sources": true,
+    "asOf": true,
+    "domain": true
+   },
+   "notes": "icd:naiyou07 H33除外H35.7、H33.0裂孔原性、H33.2 NOS/裂孔を伴わない、H33.3馬蹄形裂孔、H33.4 PVRを伴う網膜剥離を確認。ソルバー一致。"
+  },
+  {
+   "key": "G8-S12-K1-04",
+   "verdict": "pass",
+   "checks": {
+    "answer": true,
+    "distractors": true,
+    "stem": true,
+    "explanations": true,
+    "sources": true,
+    "asOf": true,
+    "domain": true
+   },
+   "notes": "icd:naiyou10 J17.2にアスペルギルス症(B44.0－B44.1†)・カンジダ症(B37.1†)、icd:naiyou01 B44.0、icd:instruction剣印及び星印システム「星印コードは決して単独で使用してはならない…逆転させてもよい」を確認。ソルバー一致。"
+  },
+  {
+   "key": "G8-S12-K1-05",
+   "verdict": "pass",
+   "checks": {
+    "answer": true,
+    "distractors": true,
+    "stem": true,
+    "explanations": true,
+    "sources": true,
+    "asOf": true,
+    "domain": true
+   },
+   "notes": "icd:naiyou01 B00.5 眼瞼皮膚炎†(H03.1*)、B02.3帯状疱疹性眼疾患、icd:naiyou07 H03.0*寄生虫症、H03.1*、H13.1、H19.1(B00.5†)を確認。ソルバー一致。"
+  },
+  {
+   "key": "G8-S12-K1-06",
+   "verdict": "pass",
+   "checks": {
+    "answer": true,
+    "distractors": true,
+    "stem": true,
+    "explanations": true,
+    "sources": true,
+    "asOf": true,
+    "domain": true
+   },
+   "notes": "icd:naiyou11 K20包含（NOS・化学的・消化性）と除外（K22.1びらん、K21.0逆流性・GERDを伴うもの）、K21.0包含逆流性食道炎、K21.9、K22.1包含食道のびらんを確認。ソルバー一致。"
+  },
+  {
+   "key": "G8-S12-K1-07",
+   "verdict": "pass",
+   "checks": {
+    "answer": true,
+    "distractors": true,
+    "stem": true,
+    "explanations": true,
+    "sources": true,
+    "asOf": true,
+    "domain": true
+   },
+   "notes": "icd:naiyou09 I68.0*脳アミロイド血管症(E85.-†)、icd:naiyou04 E85.3/E85.4包含「限局性アミロイドーシス」/E85.9、I67.8を確認。限局性は題意で明示されるため一意。ソルバー一致(medium)。"
+  },
+  {
+   "key": "G8-S12-K1-08",
+   "verdict": "pass",
+   "checks": {
+    "answer": true,
+    "distractors": true,
+    "stem": true,
+    "explanations": true,
+    "sources": true,
+    "asOf": true,
+    "domain": true
+   },
+   "notes": "icd:naiyou15 O22.2(下肢の血栓性静脈炎包含)/O22.3/O22.9、O22除外O87.-、O87.0、icd:naiyou09 I80除外（O22.-，O87.-）を確認。ソルバー一致。"
+  },
+  {
+   "key": "G8-S12-K1-09",
+   "verdict": "pass",
+   "checks": {
+    "answer": true,
+    "distractors": true,
+    "stem": true,
+    "explanations": true,
+    "sources": true,
+    "asOf": true,
+    "domain": true
+   },
+   "notes": "icd:naiyou16 P21注・除外P20.-、P21.0 Apgar0－3、P21.1 4－7、icd:naiyou21 Z37注（母の診療録の追加コード）、Z38.0/Z38.2を確認。仮死の診断あり注にも抵触しない。ソルバー一致。"
+  },
+  {
+   "key": "G8-S12-K1-10",
+   "verdict": "fix",
+   "checks": {
+    "answer": true,
+    "distractors": true,
+    "stem": true,
+    "explanations": false,
+    "sources": true,
+    "asOf": true,
+    "domain": true
+   },
+   "notes": "icd:naiyou02 D48.9包含「新生物＜腫瘍＞ NOS」「腫瘍 NOS」、D37－D48注、D36.9/C80.9/D09.9/D37.9名称を確認。鍵1正、ソルバー一致。",
+   "detail": "pointの「性状の記載のない『腫瘍』は（部位があっても）D37－D48」という一般化は2013年版内容例示表で確認できる範囲（腫瘍NOS＝D48.9）を超えるため、確認済みの範囲に限定して書き換え。",
+   "fixed": {
+    "key": "G8-S12-K1-10",
+    "subject": "S12",
+    "subtopic": "新生物（第Ⅱ章）",
+    "format": "icd",
+    "difficulty": "basic",
+    "polarity": "positive",
+    "question": "ICD-10（2013年版）で、診断名が「腫瘍」とのみ記載され、部位も、良性・悪性の別も記載されていない場合に付与するコードはどれか。",
+    "choices": [
+     "D36.9",
+     "D48.9",
+     "C80.9",
+     "D09.9",
+     "D37.9"
+    ],
+    "answer": 1,
+    "explanation": {
+     "correct": "D48.9（性状不詳又は不明の新生物＜腫瘍＞，部位不明）は「新生物＜腫瘍＞ NOS」「腫瘍 NOS」を包含する。D37－D48は悪性か良性か確定できない新生物を部位によって分類する項目である。",
+     "choiceNotes": [
+      "D36.9は部位不明の良性新生物。良性との記載がないので該当しない。",
+      null,
+      "C80.9は原発部位詳細不明の悪性新生物。悪性との記載がないので該当しない。",
+      "D09.9は部位不明の上皮内癌。",
+      "D37.9は消化器の性状不詳又は不明の新生物で部位が消化器の場合。部位の記載がないのでD48.9。"
+     ],
+     "point": "部位も良性・悪性の別も記載のない「腫瘍」（腫瘍 NOS）はD48.9（性状不詳又は不明の新生物＜腫瘍＞，部位不明）。良性（D36.9）・悪性（C80.9）とはしない。"
+    },
+    "sources": [
+     {
+      "ref": "icd:naiyou02",
+      "title": "ICD-10（2013年版）準拠 内容例示表 第2章 新生物＜腫瘍＞（C00-D48）",
+      "url": "https://www.mhlw.go.jp/toukei/sippei/dl/naiyou02.pdf",
+      "locator": "D48.9",
+      "quote": "Ｄ48．9   性状不詳又は不明の新生物＜腫瘍＞， 部位不明 （異常）増殖 ＮＯＳ 新生物＜腫瘍＞ ＮＯＳ"
+     },
+     {
+      "ref": "icd:naiyou02",
+      "title": "ICD-10（2013年版）準拠 内容例示表 第2章 新生物＜腫瘍＞（C00-D48）",
+      "url": "https://www.mhlw.go.jp/toukei/sippei/dl/naiyou02.pdf",
+      "locator": "D48.9 包含",
+      "quote": "新成長 ＮＯＳ 腫瘍 ＮＯＳ"
+     },
+     {
+      "ref": "icd:naiyou02",
+      "title": "ICD-10（2013年版）準拠 内容例示表 第2章 新生物＜腫瘍＞（C00-D48）",
+      "url": "https://www.mhlw.go.jp/toukei/sippei/dl/naiyou02.pdf",
+      "locator": "D37－D48 注",
+      "quote": "悪性か良性 か確定できない新生物＜腫瘍＞の部位による分類である"
+     }
+    ],
+    "asOf": "ICD-10（2013年版）準拠"
+   }
+  },
+  {
+   "key": "G8-S12-K1-11",
+   "verdict": "pass",
+   "checks": {
+    "answer": true,
+    "distractors": true,
+    "stem": true,
+    "explanations": true,
+    "sources": true,
+    "asOf": true,
+    "domain": true
+   },
+   "notes": "icd:naiyou20 X00（燃焼中の建物・大火災）、X01森林火災、X02いろり・ストーブ、X08、発生場所コード0家（庭）住宅・9詳細不明の場所、W00－Y34に別個の分類として使用を確認。ソルバー一致。"
+  }
+ ]
+}

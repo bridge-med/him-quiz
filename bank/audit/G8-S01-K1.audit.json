@@ -1,0 +1,200 @@
+{
+ "verdicts": [
+  {
+   "key": "G8-S01-K1-01",
+   "verdict": "pass",
+   "checks": {
+    "answer": true,
+    "distractors": true,
+    "stem": true,
+    "explanations": true,
+    "sources": true,
+    "asOf": true,
+    "domain": true
+   },
+   "notes": "law:医療法 1条の2第2項（版施行日2026-10-01）で列挙を確認。他選択肢は列挙外。"
+  },
+  {
+   "key": "G8-S01-K1-02",
+   "verdict": "pass",
+   "checks": {
+    "answer": true,
+    "distractors": true,
+    "stem": true,
+    "explanations": true,
+    "sources": true,
+    "asOf": true,
+    "domain": true
+   },
+   "notes": "law:健康保険法 88条1項（厚労大臣指定・主治医の認め・看護師その他省令で定める者・訪問看護療養費）、law:介護保険法 8条1項（居宅サービス）を確認。"
+  },
+  {
+   "key": "G8-S01-K1-03",
+   "verdict": "pass",
+   "checks": {
+    "answer": true,
+    "distractors": true,
+    "stem": true,
+    "explanations": true,
+    "sources": true,
+    "asOf": true,
+    "domain": true
+   },
+   "notes": "law:医師法 16条の2第1項・第2項（二年以上・都道府県知事指定/外国の病院は厚労大臣指定、開設者申請）を確認。"
+  },
+  {
+   "key": "G8-S01-K1-04",
+   "verdict": "pass",
+   "checks": {
+    "answer": true,
+    "distractors": true,
+    "stem": true,
+    "explanations": true,
+    "sources": true,
+    "asOf": true,
+    "domain": true
+   },
+   "notes": "law:医師法 17条・17条の2（政令除外）・18条を確認。医業独占は医師法17条なのでEが誤り。"
+  },
+  {
+   "key": "G8-S01-K1-05",
+   "verdict": "pass",
+   "checks": {
+    "answer": true,
+    "distractors": true,
+    "stem": true,
+    "explanations": true,
+    "sources": true,
+    "asOf": true,
+    "domain": true
+   },
+   "notes": "law:医師法 7条1項1〜3号（戒告・三年以内の医業停止・取消し、厚労大臣）、3項（医道審議会の意見）を確認。"
+  },
+  {
+   "key": "G8-S01-K1-06",
+   "verdict": "pass",
+   "checks": {
+    "answer": true,
+    "distractors": true,
+    "stem": true,
+    "explanations": true,
+    "sources": true,
+    "asOf": true,
+    "domain": true
+   },
+   "notes": "law:救急救命士法 2条1項・2項、44条1〜3項（2項ただし書、3項 管理者実施の研修）を確認。Eの「いかなる場合も」が誤り。"
+  },
+  {
+   "key": "G8-S01-K1-07",
+   "verdict": "pass",
+   "checks": {
+    "answer": true,
+    "distractors": true,
+    "stem": true,
+    "explanations": true,
+    "sources": true,
+    "asOf": true,
+    "domain": true
+   },
+   "notes": "law:理学療法士及び作業療法士法 2条1〜3項を確認。"
+  },
+  {
+   "key": "G8-S01-K1-08",
+   "verdict": "pass",
+   "checks": {
+    "answer": true,
+    "distractors": true,
+    "stem": true,
+    "explanations": true,
+    "sources": true,
+    "asOf": true,
+    "domain": true
+   },
+   "notes": "x-gen-G8-S01-K1 栄養士法1条（栄養士=知事、管理栄養士=厚労大臣）、言語聴覚士法2条・42条1項、臨床工学技士法2条2項を本文で確認。"
+  },
+  {
+   "key": "G8-S01-K1-09",
+   "verdict": "pass",
+   "checks": {
+    "answer": true,
+    "distractors": true,
+    "stem": true,
+    "explanations": true,
+    "sources": true,
+    "asOf": true,
+    "domain": true
+   },
+   "notes": "x-gen-G8-S01-K1:gcp-shourei 2条3・15・18・21・22項の定義を確認。"
+  },
+  {
+   "key": "G8-S01-K1-10",
+   "verdict": "pass",
+   "checks": {
+    "answer": true,
+    "distractors": true,
+    "stem": true,
+    "explanations": true,
+    "sources": true,
+    "asOf": true,
+    "domain": true
+   },
+   "notes": "x-legacy-L02a:hakusho-h23-1-2 該当段落（公立病院の国庫補助・自由開業医制・1950年医療法人制度・民間中心）を文脈で確認。"
+  },
+  {
+   "key": "G8-S01-K1-11",
+   "verdict": "pass",
+   "checks": {
+    "answer": true,
+    "distractors": true,
+    "stem": true,
+    "explanations": true,
+    "sources": true,
+    "asOf": true,
+    "domain": true
+   },
+   "notes": "law:医療法 7条2項（病床の種別）、law:医師法 16条の2・17・19条1項・21条を確認。"
+  },
+  {
+   "key": "G8-S01-K1-12",
+   "verdict": "pass",
+   "checks": {
+    "answer": true,
+    "distractors": true,
+    "stem": true,
+    "explanations": true,
+    "sources": true,
+    "asOf": true,
+    "domain": true
+   },
+   "notes": "ins:wagakuni-iryouhoken【日本の国民皆保険制度の特徴】①〜④を確認。数値は不使用。subtopicは「社会保障と医療政策の動向」でも可だが許容範囲。"
+  },
+  {
+   "key": "G8-S01-K1-13",
+   "verdict": "pass",
+   "checks": {
+    "answer": true,
+    "distractors": true,
+    "stem": true,
+    "explanations": true,
+    "sources": true,
+    "asOf": true,
+    "domain": true
+   },
+   "notes": "x-legacy-L01a:mhlw-team-iryou-h22 1．基本的な考え方（効果①〜③、負担集中への注意、高い専門性）・（８）事務職員等（医療クラーク、診療情報管理士、ポーター）を確認。"
+  },
+  {
+   "key": "G8-S01-K1-14",
+   "verdict": "pass",
+   "checks": {
+    "answer": true,
+    "distractors": true,
+    "stem": true,
+    "explanations": true,
+    "sources": true,
+    "asOf": true,
+    "domain": true
+   },
+   "notes": "law:保健師助産師看護師法 37条の2第1項・第2項1・2号、mgmt:ikisapo-slide-detail（医師の判断を待たずに・38行為21区分）を確認。"
+  }
+ ]
+}

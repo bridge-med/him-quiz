@@ -1,0 +1,16 @@
+{"answers":[
+{"key":"G8-S01-K1-01","answer":1,"confidence":"high","ambiguous":false,"note":"医療法1条の2第2項: 調剤を実施する薬局を明示"},
+{"key":"G8-S01-K1-02","answer":1,"confidence":"high","ambiguous":false,"note":"健保法 訪問看護療養費。指定は厚労大臣、看護師に限らない"},
+{"key":"G8-S01-K1-03","answer":1,"confidence":"high","ambiguous":false,"note":"医師法16条の2第1項 2年以上"},
+{"key":"G8-S01-K1-04","answer":4,"confidence":"high","ambiguous":false,"note":"医業独占は医師法17条。17条の2は政令除外あり(確認済)"},
+{"key":"G8-S01-K1-05","answer":1,"confidence":"high","ambiguous":false,"note":"医師法7条 厚労大臣・戒告・3年以内停止・取消"},
+{"key":"G8-S01-K1-06","answer":4,"confidence":"high","ambiguous":false,"note":"救急救命士法44条2項但書あり、いかなる場合もは誤り"},
+{"key":"G8-S01-K1-07","answer":2,"confidence":"high","ambiguous":false,"note":"理学療法士及び作業療法士法2条1項 (身体に障害のある者、主として基本的動作能力)"},
+{"key":"G8-S01-K1-08","answer":4,"confidence":"high","ambiguous":false,"note":"管理栄養士は厚生労働大臣の免許(栄養士法2条3項)"},
+{"key":"G8-S01-K1-09","answer":2,"confidence":"high","ambiguous":false,"note":"GCP省令 治験協力者の定義"},
+{"key":"G8-S01-K1-10","answer":1,"confidence":"high","ambiguous":false,"note":"平成23年版厚労白書 自由開業医制(src extra-legacy-L02a確認)。医療法人制度は1950年"},
+{"key":"G8-S01-K1-11","answer":2,"confidence":"high","ambiguous":false,"note":"病床の種別は医療法7条2項"},
+{"key":"G8-S01-K1-12","answer":4,"confidence":"high","ambiguous":false,"note":"登録かかりつけ医制は日本の特徴ではない(フリーアクセス)"},
+{"key":"G8-S01-K1-13","answer":0,"confidence":"medium","ambiguous":false,"note":"チーム医療報告書 効果。他選択肢は明らかに不適"},
+{"key":"G8-S01-K1-14","answer":3,"confidence":"high","ambiguous":false,"note":"保助看法37条の2、手順書は医師・歯科医師が作成。21区分38行為。根拠は保助看法"}
+]}

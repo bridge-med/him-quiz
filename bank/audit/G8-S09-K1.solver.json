@@ -1,0 +1,16 @@
+{"answers":[
+{"key":"G8-S09-K1-01","answer":1,"confidence":"high","ambiguous":false,"note":"業務指針2026 5-9(1) 最小限・匿名化・施設手続"},
+{"key":"G8-S09-K1-02","answer":4,"confidence":"high","ambiguous":false,"note":"記録指針2024 入院時: 入院診療計画書は⑧入院時文書・書類の整備。Problem情報は診断名・問題点"},
+{"key":"G8-S09-K1-03","answer":4,"confidence":"high","ambiguous":false,"note":"記録指針2024 手術・麻酔: 有害事象の詳細な記録が必要"},
+{"key":"G8-S09-K1-04","answer":1,"confidence":"high","ambiguous":false,"note":"業務指針2026: 説明内容・理解状況・第三者同席を確認"},
+{"key":"G8-S09-K1-05","answer":4,"confidence":"high","ambiguous":false,"note":"記録指針2024 視点(5): 患者同意と個人情報保護が必要"},
+{"key":"G8-S09-K1-06","answer":1,"confidence":"high","ambiguous":false,"note":"記録指針2024 退院時要約: 傷病ごとの転帰。他は院内共通様式・生活機能・定義明確と矛盾"},
+{"key":"G8-S09-K1-07","answer":2,"confidence":"high","ambiguous":false,"note":"業務指針2026 2章 三領域"},
+{"key":"G8-S09-K1-08","answer":2,"confidence":"high","ambiguous":false,"note":"R8集計条件: 10歳刻み、様式1開始日時点、90歳以上1階級、10件未満は－"},
+{"key":"G8-S09-K1-09","answer":2,"confidence":"high","ambiguous":false,"note":"R8集計条件: 期間はR7.6.1-R8.5.31、24h以内死亡・生後1週間以内死亡新生児・臓器移植は除外、一般病棟1回以上入院が条件。生後10日は対象"},
+{"key":"G8-S09-K1-10","answer":0,"confidence":"high","ambiguous":false,"note":"医師法24条2項5年(病院は管理者)、担当規則9条 帳簿3年・診療録5年、医療法施行規則 過去2年間。b,d,eは誤"},
+{"key":"G8-S09-K1-11","answer":1,"confidence":"high","ambiguous":false,"note":"業務指針2026 5-x: 見読性=必要に応じ肉眼で見読可能。他は定義取り違え"},
+{"key":"G8-S09-K1-12","answer":4,"confidence":"high","ambiguous":false,"note":"業務指針2026 5-11(2) 参考は「災害診療記録2018報告書」"},
+{"key":"G8-S09-K1-13","answer":0,"confidence":"high","ambiguous":false,"note":"記録指針2024 紙媒体: 同一患者に帰属させ一元性担保"},
+{"key":"G8-S09-K1-14","answer":3,"confidence":"high","ambiguous":false,"note":"R8集計条件2-2: 血液培養2セット実施率のみ該当。SSI・CLABSI・手指衛生・MRSAは含まれない(手術前抗菌薬投与率・広域抗菌薬培養は別項目)"}
+]}

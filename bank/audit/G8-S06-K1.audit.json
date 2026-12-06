@@ -1,0 +1,176 @@
+{
+ "verdicts": [
+  {
+   "key": "G8-S06-K1-01",
+   "verdict": "fix",
+   "checks": {
+    "answer": true,
+    "distractors": true,
+    "stem": true,
+    "explanations": true,
+    "sources": true,
+    "asOf": true,
+    "domain": false
+   },
+   "notes": "stats:naruhodo-suisoku 標本分布（l.123: 統計量は標本を取り直すと変動する確率変数、その確率分布＝標本分布）、stats:naruhodo-kentei 推定（l.54 点推定=1つの値、区間推定=幅）で全選択肢を確認。",
+   "detail": "内容・キーは正しいが、subtopicが「データの種類と尺度」で内容（統計量と母数・標本分布・点推定）と不一致。「標本抽出と推定」に修正。asOfからNIST（本問で未使用）を削除。",
+   "fixed": {
+    "key": "G8-S06-K1-01",
+    "subject": "S06",
+    "subtopic": "標本抽出と推定",
+    "format": "knowledge",
+    "difficulty": "basic",
+    "polarity": "positive",
+    "question": "統計量と、母集団の特性値（母数）との関係について、正しいものはどれか。",
+    "choices": [
+     "標本平均は母集団の特性値であり、標本を取り直しても値は変わらない。",
+     "標本平均や標本の分散などの統計量は、標本を取り直すと値が変動する確率変数である。",
+     "母平均は、抽出した標本のデータから計算される統計量の一つである。",
+     "統計量の確率分布を母集団分布という。",
+     "母平均の点推定では、母平均が入る区間（幅）を求める。"
+    ],
+    "answer": 1,
+    "explanation": {
+     "correct": "統計量は標本のデータから計算される値（標本平均・分散など）で、無作為抽出で標本を取り直すたびに値が変わる確率変数である。一方、母平均・母分散などの母集団の特性値は標本から推測（推定）される対象である。",
+     "choiceNotes": [
+      "標本平均は標本から計算した統計量であり、標本を取り直すと変動する。母集団の特性値は母平均である。",
+      null,
+      "母平均は母集団の特性値であり、標本平均などの統計量を用いて推定される対象である。",
+      "統計量の確率分布は「標本分布」という。",
+      "1つの値で推定するのが点推定で、区間（幅）で推定するのは区間推定である。"
+     ],
+     "point": "母数（母平均・母分散）＝推測される対象。統計量（標本平均・標本分散など）＝標本から計算し、標本ごとに変動する。"
+    },
+    "sources": [
+     {
+      "ref": "stats:naruhodo-suisoku",
+      "title": "なるほど統計学園「推測統計」",
+      "url": "https://www.stat.go.jp/naruhodo/11_tokusei/suisoku.html",
+      "locator": "標本分布",
+      "quote": "標本の算術平均（標本平均）や分散などの統計量は、無作為抽出によって標本を取り直すと変動する確率変数であり、この統計量の確率分布を標本分布といいます。"
+     },
+     {
+      "ref": "stats:naruhodo-kentei",
+      "title": "なるほど統計学園「統計的推定と統計的仮説検定」",
+      "url": "https://www.stat.go.jp/naruhodo/11_tokusei/kentei.html",
+      "locator": "推定の方法",
+      "quote": "推定は、母集団の特性値（平均や分散など）を標本のデータから統計学的に推測することで、推定には点推定と区間推定があります。点推定で推定するのは1つの値で、区間推定ではある区間（幅）をもって値を推定します"
+     }
+    ],
+    "asOf": "総務省統計局 なるほど統計学園（2026-11取得）"
+   }
+  },
+  {
+   "key": "G8-S06-K1-02",
+   "verdict": "pass",
+   "checks": {
+    "answer": true,
+    "distractors": true,
+    "stem": true,
+    "explanations": true,
+    "sources": true,
+    "asOf": true,
+    "domain": true
+   },
+   "notes": "stats:naruhodo-kentei l.80（検定は母集団に関する仮説を標本で判断）・l.90-98（帰無/対立仮説、135gは全数の平均＝母平均）、nist eda353 Purpose（two population means are equal）。D(0.05は有意水準 l.102)・E も明確に誤り。"
+  },
+  {
+   "key": "G8-S06-K1-03",
+   "verdict": "pass",
+   "checks": {
+    "answer": true,
+    "distractors": true,
+    "stem": true,
+    "explanations": true,
+    "sources": true,
+    "asOf": true,
+    "domain": true
+   },
+   "notes": "stats:nist-two-sample-t-test l.111-116（Welch-Satterthwaite自由度は不等分散に頑健、等分散ならν=N1+N2-2）、l.29-36（paired=1対1対応）、fishexac Purpose（分割表の独立性）。キー一意。"
+  },
+  {
+   "key": "G8-S06-K1-04",
+   "verdict": "pass",
+   "checks": {
+    "answer": true,
+    "distractors": true,
+    "stem": true,
+    "explanations": true,
+    "sources": true,
+    "asOf": true,
+    "domain": true
+   },
+   "notes": "nist eda353 l.29-38（paired=1対1、差X−Yを計算）、Dataplot t_test l.195-225（paired: H0 μ1=μ2、T=差/(s_xdel/√n)、s_xdel=差の標準偏差、n=対の数）。A〜Dは正しく、Eのみ誤り。"
+  },
+  {
+   "key": "G8-S06-K1-05",
+   "verdict": "pass",
+   "checks": {
+    "answer": true,
+    "distractors": true,
+    "stem": true,
+    "explanations": true,
+    "sources": true,
+    "asOf": true,
+    "domain": true
+   },
+   "notes": "fishexac l.50-56（2群の比率=2つのBernoulli母集団の成功確率の同等性）、l.69-70（カイ2乗独立性検定はFisherの大標本近似）、l.105-110（周辺度数小→Fisher、大→カイ2乗で十分、計算負担は周辺度数とともに増大）。Eのみ誤り。2×2ではカイ2乗の同等性・独立性の検定は同一統計量のためDも正しい扱いで可。"
+  },
+  {
+   "key": "G8-S06-K1-06",
+   "verdict": "pass",
+   "checks": {
+    "answer": true,
+    "distractors": true,
+    "stem": true,
+    "explanations": true,
+    "sources": true,
+    "asOf": true,
+    "domain": true
+   },
+   "notes": "a: eda353 paired、b: l.113-116 Welch、c: fishexac l.58-70（1標本を2属性で分類→独立性、大標本はカイ2乗）、d: 質的データにt検定は不適（Fisher l.105）、e: 等分散・同程度のサイズ→ν=N1+N2−2。a・c・e のみ適切で組合せは一意（index1）。"
+  },
+  {
+   "key": "G8-S06-K1-07",
+   "verdict": "pass",
+   "checks": {
+    "answer": true,
+    "distractors": true,
+    "stem": true,
+    "explanations": true,
+    "sources": true,
+    "asOf": true,
+    "domain": true
+   },
+   "notes": "x-gen-G8-S06-K1:naruhodo-radar l.47-50（構成比に直さず比較、中心0・外に広がる、バランス→正多角形、外ほど良いようにデータを選びタイムは逆数）、stats:naruhodo-yougo-a 円グラフ（構成比の内訳）。Eのみ誤り。"
+  },
+  {
+   "key": "G8-S06-K1-08",
+   "verdict": "pass",
+   "checks": {
+    "answer": true,
+    "distractors": true,
+    "stem": true,
+    "explanations": true,
+    "sources": true,
+    "asOf": true,
+    "domain": true
+   },
+   "notes": "naruhodo-oresen l.47（時系列・横軸に時間）・l.60（縦軸はゼロからが普通だが波線で省略可→B誤り）、naruhodo-histogram l.47（横軸=階級、縦軸=度数、面積が度数）・l.104（高さ=密度）、naruhodo-hakohige l.47（複数データのばらつき比較可）。Aのみ正しい。"
+  },
+  {
+   "key": "G8-S06-K1-09",
+   "verdict": "pass",
+   "checks": {
+    "answer": true,
+    "distractors": true,
+    "stem": true,
+    "explanations": true,
+    "sources": true,
+    "asOf": true,
+    "domain": true
+   },
+   "notes": "naruhodo-graph-shurui Q&A l.71-81（大小=棒、増減=折れ線、割合=円・帯、散らばり=ヒストグラム・箱ひげ図）、hakohige l.47。Eのレーダーチャート注記も naruhodo-radar l.48（一つの対象の複数項目）と整合。Aのみ適切。"
+  }
+ ]
+}

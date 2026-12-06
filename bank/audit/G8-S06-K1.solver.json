@@ -1,0 +1,11 @@
+{"answers":[
+{"key":"G8-S06-K1-01","answer":1,"confidence":"high","ambiguous":false,"note":"統計量は標本により変動する確率変数"},
+{"key":"G8-S06-K1-02","answer":1,"confidence":"high","ambiguous":false,"note":"帰無仮説は母平均が等しい"},
+{"key":"G8-S06-K1-03","answer":1,"confidence":"high","ambiguous":false,"note":"Welch検定"},
+{"key":"G8-S06-K1-04","answer":4,"confidence":"high","ambiguous":false,"note":"対応のあるデータなので対応のあるt検定"},
+{"key":"G8-S06-K1-05","answer":4,"confidence":"high","ambiguous":false,"note":"Fisherは小標本向け、計算負担は大標本で増える"},
+{"key":"G8-S06-K1-06","answer":1,"confidence":"high","ambiguous":false,"note":"a,c,e適切。bは等分散仮定が不適切、dはt検定が不適切"},
+{"key":"G8-S06-K1-07","answer":4,"confidence":"high","ambiguous":false,"note":"構成比は円グラフ、レーダーは別目的"},
+{"key":"G8-S06-K1-08","answer":0,"confidence":"high","ambiguous":false,"note":"折れ線は時系列。縦軸ゼロ必須ではない"},
+{"key":"G8-S06-K1-09","answer":0,"confidence":"high","ambiguous":false,"note":"項目間の大小比較は棒グラフ"}
+]}

@@ -1,0 +1,6 @@
+{"verdicts":[
+{"key":"G8-S04-K1-08","verdict":"pass","blindAnswer":1,"checks":{"answer":true,"distractors":true,"stem":true,"explanations":true,"sources":true,"asOf":true,"domain":true},
+"notes":"Blind=B matches key. x-gen-G8-S04-K1:niph-kikikanri-genron 4.「医療施設における医療事故防止対策」(heading confirmed at line 169-171; fix only corrected locator): 機材は種類を統一→教育効率化・過誤減少; 不良パターンと認識・対処を明らかにした教育; 不統一な機材を個人の努力で補い続けることは不可能 (supports B, refutes D). x-gen-G6-S04-ADV:who-psc-jpn トピック2 ボックスB.2.1:「完全性」モデルは逆効果 (refutes A/C); 記憶だけに頼るのは危険・標準化で過度に記憶に頼る必要がなくなる (refutes E). Quotes verbatim; validator 0 errors."},
+{"key":"G8-S04-K1-10","verdict":"pass","blindAnswer":2,"checks":{"answer":true,"distractors":true,"stem":true,"explanations":true,"sources":true,"asOf":true,"domain":true},
+"notes":"Blind=C matches key. niph-kikikanri-genron 4.「医療施設における医療事故防止対策」(locator fix verified): リスク毎に頻度・ダメージ(A), (頻度ｘダメージ)大は優先(B), 救急処置室・集中治療室・手術室・分娩監視室などハイリスクエリアから始め順次他部署へ(C is reversed → 誤り), 年1〜2回＋対策実施の検証の仕組(D), 危機管理体制=既発生事故による被害最小化(E). Polarity negative matches; validator 0 errors."}
+]}

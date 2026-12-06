@@ -1,0 +1,10 @@
+{"answers":[
+{"key":"G8-S10-K1-01","answer":2,"confidence":"medium","ambiguous":false,"note":"A:DRGは1入院当たり、B:DPCは診断群分類(ins:dpc-gaiyo)、D:PDPS=Per-Diem、E:H15は特定機能病院。Cが残る(質改善目的は知識ベース)"},
+{"key":"G8-S10-K1-02","answer":3,"confidence":"high","ambiguous":false,"note":"ins:dpc-chosa-setsumei-2026 退院時転帰Q&A: 検査のみは「9 その他」。Dが誤り"},
+{"key":"G8-S10-K1-03","answer":1,"confidence":"high","ambiguous":false,"note":"x-gen byoinjoho-r07 目的: DPCデータの質の向上・分析力と説明力。上位5位、10歳刻み、10件未満は「－」"},
+{"key":"G8-S10-K1-04","answer":3,"confidence":"high","ambiguous":false,"note":"dpc-taiin-r06-sanko2: 6月〜翌5月、10症例未満・0件は公表対象外"},
+{"key":"G8-S10-K1-05","answer":4,"confidence":"high","ambiguous":false,"note":"ins:dpc-coding-text-v7 序文: 完全に網羅するものではなく適宜見直し"},
+{"key":"G8-S10-K1-06","answer":2,"confidence":"high","ambiguous":false,"note":"基準通知: 診療記録管理者はDPCコーディングを除外していない。医師事務作業補助者はDPCコーディングを含め除外(留意事項A207-2)"},
+{"key":"G8-S10-K1-07","answer":2,"confidence":"high","ambiguous":false,"note":"r08_ika_ryuijiko A207-2: 行政上の業務=救急医療情報システム入力、感染症サーベイランス入力"},
+{"key":"G8-S10-K1-08","answer":3,"confidence":"medium","ambiguous":false,"note":"取扱い規約は臓器別に国内学会等が編集・改訂。他は誤り(Eは理由づけが不確か)"}
+]}

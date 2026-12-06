@@ -1,0 +1,12 @@
+{"answers":[
+{"key":"G8-S12-K2-01","answer":2,"confidence":"high","ambiguous":false,"note":"S61.1 爪の傷害を伴う指の開放創（kihon2013）。爪床に及ぶ=爪の傷害を伴う。"},
+{"key":"G8-S12-K2-02","answer":3,"confidence":"high","ambiguous":false,"note":"W25 鋭いガラスとの接触；学校=.2；活動コード3は学習活動（naiyou20）。"},
+{"key":"G8-S12-K2-03","answer":1,"confidence":"high","ambiguous":false,"note":"G51.0 ベル麻痺に顔面麻痺を含む（naiyou06）。帯状疱疹後はB02.2で除外。"},
+{"key":"G8-S12-K2-04","answer":2,"confidence":"high","ambiguous":false,"note":"網膜剥離NOSはH33.2（naiyou07）。H33.5ではない。"},
+{"key":"G8-S12-K2-05","answer":3,"confidence":"high","ambiguous":false,"note":"Z22.5 ウイルス性肝炎のキャリア。"},
+{"key":"G8-S12-K2-06","answer":3,"confidence":"medium","ambiguous":false,"note":"人工授精に関連する合併症はN98系で、Z31.1ではない。"},
+{"key":"G8-S12-K2-07","answer":1,"confidence":"high","ambiguous":false,"note":"a=C50.4正、c=C50.8正；bはC50.0、dはC43.5、eはC50.3。"},
+{"key":"G8-S12-K2-08","answer":2,"confidence":"high","ambiguous":false,"note":"肛門周囲皮膚の上皮内黒色腫はD03.5（naiyou02 肛門周囲皮膚Ｄ03.5）。"},
+{"key":"G8-S12-K2-09","answer":0,"confidence":"high","ambiguous":false,"note":"縦隔リンパ節はC77.1（naiyou02）。C78.1は縦隔の続発性。"},
+{"key":"G8-S12-K2-10","answer":1,"confidence":"high","ambiguous":false,"note":"K57.2 穿孔及び膿瘍を伴う大腸の憩室性疾患（腹膜炎含む）。"}
+]}

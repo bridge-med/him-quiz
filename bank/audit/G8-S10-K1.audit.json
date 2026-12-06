@@ -1,0 +1,116 @@
+{
+ "verdicts": [
+  {
+   "key": "G8-S10-K1-01",
+   "verdict": "pass",
+   "checks": {
+    "answer": true,
+    "distractors": true,
+    "stem": true,
+    "explanations": true,
+    "sources": true,
+    "asOf": true,
+    "domain": true
+   },
+   "notes": "ins:r08-kaitei-gaiyo-dpc p.1 DPC/PDPSの基本事項: DRG/DPCは質的改善のための診断群分類で支払制度ではない、PDPS=Per-Diem Payment System、H15.4に82特定機能病院で導入。全選択肢を確認。"
+  },
+  {
+   "key": "G8-S10-K1-02",
+   "verdict": "pass",
+   "checks": {
+    "answer": true,
+    "distractors": true,
+    "stem": true,
+    "explanations": true,
+    "sources": true,
+    "asOf": true,
+    "domain": true
+   },
+   "notes": "ins:dpc-chosa-setsumei-2026 p.52 退院時転帰区分(1,3-7,9; 正常分娩・人間ドック=9)、p.53 Q&A(入院時と退院時の比較、不変は検査のみに適用しない、検査のみ=9)。Dのみ誤り。"
+  },
+  {
+   "key": "G8-S10-K1-03",
+   "verdict": "pass",
+   "checks": {
+    "answer": true,
+    "distractors": true,
+    "stem": true,
+    "explanations": true,
+    "sources": true,
+    "asOf": true,
+    "domain": true
+   },
+   "notes": "x-gen-G8-S10-K1:byoinjoho-shukei-r07 1.目的、2-1病院指標(上位5位)、個別項目1)(10歳刻み・90歳以上1階級・10件未満は「－」); ins:r08-kaitei-gaiyo-dpc 体制評価指数「自院のホームページでの公表」。令和7年度条件と明示済み。"
+  },
+  {
+   "key": "G8-S10-K1-04",
+   "verdict": "pass",
+   "checks": {
+    "answer": true,
+    "distractors": true,
+    "stem": true,
+    "explanations": true,
+    "sources": true,
+    "asOf": true,
+    "domain": true
+   },
+   "notes": "x-gen-G8-S10-K1:dpc-taiin-r06-sanko2 集計対象(6月〜翌5月)・施設数(準備病院228/出来高4377)・公表条件(①〜⑨(⑤⑥除く)10症例未満・0件は‘－’); kekka page に施設概要表・施設別MDC比率・退院時転帰・再入院の集計表を確認。"
+  },
+  {
+   "key": "G8-S10-K1-05",
+   "verdict": "pass",
+   "checks": {
+    "answer": true,
+    "distractors": true,
+    "stem": true,
+    "explanations": true,
+    "sources": true,
+    "asOf": true,
+    "domain": true
+   },
+   "notes": "ins:dpc-coding-text-v7 Ⅰ.1.序文1)(p.4)で参考資料としての目的・データ提出加算病院での活用・コーディングガイドを元に関係者意見を集約・網羅せず適宜見直し を確認。誤り選択肢は絶対表現でやや推測しやすいが内容は正確。"
+  },
+  {
+   "key": "G8-S10-K1-06",
+   "verdict": "pass",
+   "checks": {
+    "answer": true,
+    "distractors": true,
+    "stem": true,
+    "explanations": true,
+    "sources": true,
+    "asOf": true,
+    "domain": true
+   },
+   "notes": "ins:r08-kihon-shisetsukijun-tsuchi 第4 1(5)(DPCコーディングを除く・窓口等は業務外・専従者は医師事務作業補助者を兼務不可); ins:r08-ika-ryuijiko A207-2(3)(DPCコーディングを含む請求事務・経営運営データ収集は業務としない)。"
+  },
+  {
+   "key": "G8-S10-K1-07",
+   "verdict": "pass",
+   "checks": {
+    "answer": true,
+    "distractors": true,
+    "stem": true,
+    "explanations": true,
+    "sources": true,
+    "asOf": true,
+    "domain": true
+   },
+   "notes": "ins:r08-ika-ryuijiko A207-2(3): 行政上の業務=救急医療情報システム入力・感染症サーベイランス入力; がん登録入力=医療の質の向上に資する事務作業、地域連携パス=代行入力、入院時案内=病棟患者対応。a・bのみ。"
+  },
+  {
+   "key": "G8-S10-K1-08",
+   "verdict": "pass",
+   "checks": {
+    "answer": true,
+    "distractors": true,
+    "stem": true,
+    "explanations": true,
+    "sources": true,
+    "asOf": true,
+    "domain": true
+   },
+   "notes": "cancer:glossary-gantoriatukaikiyaku(日本で編集・臓器別に国内学会等・数年おきに改訂・20超), cancer:glossary-yuaisisitexienuemubunrui(UICC採用・国際的に活用), cancer:hcr-standard-format-2016 [550](解離の大きさに鑑み規約病期を記録)。解説の「国際比較」も同様式2016年版のUICC TNM項目(「国際比較のため」)で裏付けあり。"
+  }
+ ]
+}
