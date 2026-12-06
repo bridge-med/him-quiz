@@ -41,6 +41,14 @@
   "publisher": "厚生労働省",
   "asOf": "第5.2版（令和4年3月）※第6.0版・第7.0版で改定済みの旧版",
   "why": "2026-12-06 lg-01-09 の出典の取り違えの訂正で足した(commit 334d943)"
+ },
+ {
+  "id": "mgmt:jscp-bom2025-gaiyou",
+  "title": "患者状態アウトカム用語集 Basic Outcome Master®（BOM）Version 2025 概要",
+  "url": "https://www.jscp.gr.jp/img/publ/bom/bom2025_gaiyou.pdf",
+  "publisher": "一般社団法人 日本クリニカルパス学会 医療情報委員会",
+  "asOf": "Version 2025（2025年5月12日）",
+  "why": "2026-12-07 lg-12-20 の出典の付け替えで足した(学会概要ページの引用が HTML のコメントの中で、画面に出ていなかった)"
  }
 ]
 ```
