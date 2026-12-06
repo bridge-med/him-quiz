@@ -43,8 +43,9 @@ js/core.js, js/app.js ───────────────────�
 | `tools/import-legacy.mjs` | 旧版360問の新形式への変換（一回限り） |
 | `tools/stats.mjs` | 集計表（`docs/bank-stats.md`）の生成 |
 | `tools/fetch-sources.mjs` | 一次資料キャッシュの取り直しと、取った分の引用の照合 |
+| `tools/sources-doc.mjs` | 一次資料の一覧（`docs/sources.md`）の生成。手で書く注記と登録簿の訂正は `docs/sources-notes.md` に書き、ここから取り込む |
 
-一次資料キャッシュ（法令の条文・厚生労働省等の文書のテキスト）はリポジトリに含めていない。資料の一覧と取得元URLは `docs/sources.md` にある。
+一次資料キャッシュ（法令の条文・厚生労働省等の文書のテキスト）はリポジトリに含めていない。資料の一覧と取得元URLは `docs/sources.md` にある。`docs/sources.md` は生成物なので直接直さない（注記は `docs/sources-notes.md`。`tests/sources-doc.test.mjs` が食い違いを落とす）。
 
 ### 一次資料キャッシュを取り直す
 
