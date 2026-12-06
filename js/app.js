@@ -260,7 +260,10 @@
     h += '</div>';
     if (e.point) h += '<div class="expl-section"><div class="expl-label blue">☆ 覚えるポイント</div>' + esc(e.point) + '</div>';
     if (q.sources && q.sources.length) {
-      h += '<div class="expl-section src"><div class="expl-label">根拠資料</div><ul class="src-list">' + q.sources.map(function (s) {
+      // 公開バンクは引用文を持たないため、同じ資料・同じ箇所が何行も並ぶことがある。表示では 1 行にまとめる
+      var seenSrc = {};
+      var srcs = q.sources.filter(function (s) { var k = s.title + '|' + (s.locator || '') + '|' + s.url; if (seenSrc[k]) return false; seenSrc[k] = 1; return true; });
+      h += '<div class="expl-section src"><div class="expl-label">根拠資料</div><ul class="src-list">' + srcs.map(function (s) {
         return '<li><a href="' + esc(s.url) + '" target="_blank" rel="noopener">' + esc(s.title) + '</a>' + (s.locator ? ' ' + esc(s.locator) : '') + '</li>';
       }).join('') + '</ul><div class="asof">基準時点: ' + esc(q.asOf) + ' ・ 問題ID ' + esc(q.id) + '</div></div>';
     }
