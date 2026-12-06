@@ -1,0 +1,10 @@
+{"answers":[
+{"key":"G8-S07-K1-01","answer":2,"confidence":"high","ambiguous":false,"note":"受療行動調査概要: 調査事項に満足度。在宅患者は客体から除く。"},
+{"key":"G8-S07-K1-02","answer":4,"confidence":"high","ambiguous":false,"note":"病院経営管理指標r04: 材料費比率は収益性項目、他は機能性項目。"},
+{"key":"G8-S07-K1-03","answer":1,"confidence":"high","ambiguous":false,"note":"365/14.6=25、×0.8=20.0"},
+{"key":"G8-S07-K1-04","answer":0,"confidence":"high","ambiguous":false,"note":"式から。Eは変わらない。"},
+{"key":"G8-S07-K1-05","answer":3,"confidence":"high","ambiguous":false,"note":"QI定義: 分母は退院患者数、緩和ケア等を除外。同様の病棟・診療科も含む。"},
+{"key":"G8-S07-K1-06","answer":4,"confidence":"high","ambiguous":false,"note":"早期リハ開始率はプロセス指標。"},
+{"key":"G8-S07-K1-07","answer":1,"confidence":"high","ambiguous":false,"note":"DPC調査説明資料 A000080: 前回退院時に決定していなければ計画外。対象は4週間以内。"},
+{"key":"G8-S07-K1-08","answer":4,"confidence":"high","ambiguous":false,"note":"外来/入院比は倍で、外来÷入院。外来減少で小さくなる。"}
+]}

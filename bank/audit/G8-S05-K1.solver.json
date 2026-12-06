@@ -1,0 +1,14 @@
+{"answers":[
+{"key":"G8-S05-K1-01","answer":1,"confidence":"high","ambiguous":false,"note":"digital:myna-hokensho 初回だけ登録、顔認証付きカードリーダー/マイナポータル、マイナポータルで登録状況確認可"},
+{"key":"G8-S05-K1-02","answer":1,"confidence":"high","ambiguous":false,"note":"業務指針2026 一次利用=診療現場での活用、二次利用=統計・研究・経営分析・政策立案"},
+{"key":"G8-S05-K1-03","answer":1,"confidence":"high","ambiguous":false,"note":"NDBは高確法に基づくレセプト+特定健診情報。他は電子カルテ/病床機能報告/次世代医療基盤法でNDBでない。匿名化後の第三者提供は可能"},
+{"key":"G8-S05-K1-04","answer":2,"confidence":"high","ambiguous":false,"note":"IT評価系別表 検体検査:自動分析装置等からの結果値取得。他は放射線/病理/内視鏡/重症系"},
+{"key":"G8-S05-K1-05","answer":3,"confidence":"high","ambiguous":false,"note":"通知第4 加算2は疾病別に検索・抽出できること(任意の条件・コードは加算1)"},
+{"key":"G8-S05-K1-06","answer":4,"confidence":"high","ambiguous":false,"note":"別表 発注点管理等は物流システム、物流は在庫管理・発注点管理・消費管理も含む"},
+{"key":"G8-S05-K1-07","answer":0,"confidence":"high","ambiguous":false,"note":"a食札(食事)・b完成リスト(診療録管理)正。c切り出し図は病理、d発注点管理は物流、e撮影装置は放射線"},
+{"key":"G8-S05-K1-08","answer":2,"confidence":"medium","ambiguous":false,"note":"点数表 第3部通則/第13部 デジタル病理画像による術中迅速は施設基準届出医療機関間に限り算定。B選択肢はテレラジオの説明でテレパソでない"},
+{"key":"G8-S05-K1-09","answer":1,"confidence":"high","ambiguous":false,"note":"企画管理編 派遣雇用も対象(直接雇用だけでなく派遣雇用の者も)"},
+{"key":"G8-S05-K1-10","answer":1,"confidence":"high","ambiguous":false,"note":"企画管理編 ②個人情報の保存場所及び端末設置区画の入退室管理(施錠、識別、記録)。他は台帳・棚卸・BYOD台帳管理に反する"},
+{"key":"G8-S05-K1-11","answer":3,"confidence":"high","ambiguous":false,"note":"システム運用編 パターンファイルは可能な限り常に最新に、更新の影響も調査"},
+{"key":"G8-S05-K1-12","answer":0,"confidence":"high","ambiguous":false,"note":"7.0版概要 平成17年3月に第1版、e-文書法・個人情報保護等への対応"}
+]}

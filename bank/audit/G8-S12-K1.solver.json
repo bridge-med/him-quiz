@@ -1,0 +1,13 @@
+{"answers":[
+{"key":"G8-S12-K1-01","answer":4,"confidence":"high","ambiguous":false,"note":"不正子宮出血はN92.1（内容例示表N92.1）。N93.8ではない"},
+{"key":"G8-S12-K1-02","answer":2,"confidence":"high","ambiguous":false,"note":"instruction例17：続発症の性質を主要病態、I69.3は任意的追加"},
+{"key":"G8-S12-K1-03","answer":1,"confidence":"high","ambiguous":false,"note":"H33.2に網膜剥離NOS/裂孔を伴わないもの。裂孔原性=H33.0、馬蹄形裂孔=H33.3、PVR=H33.4、色素上皮剥離=H35.7"},
+{"key":"G8-S12-K1-04","answer":2,"confidence":"high","ambiguous":false,"note":"instruction：星印は単独で使用しない"},
+{"key":"G8-S12-K1-05","answer":0,"confidence":"high","ambiguous":false,"note":"B00.5 眼瞼皮膚炎†(H03.1*)"},
+{"key":"G8-S12-K1-06","answer":1,"confidence":"high","ambiguous":false,"note":"K20除外：胃食道逆流症を伴うもの(K21.0)。K21.0単独で分類"},
+{"key":"G8-S12-K1-07","answer":0,"confidence":"medium","ambiguous":false,"note":"I68.0*(E85.-†)、E85.4限局性アミロイドーシス"},
+{"key":"G8-S12-K1-08","answer":1,"confidence":"high","ambiguous":false,"note":"O22.2 妊娠中の浅在性血栓性静脈炎"},
+{"key":"G8-S12-K1-09","answer":0,"confidence":"high","ambiguous":false,"note":"P21.0 (Apgar0-3)、Z38.0 単胎院内出生"},
+{"key":"G8-S12-K1-10","answer":1,"confidence":"medium","ambiguous":false,"note":"日本版ICD-10にD49なし、腫瘍NOSはD48.9"},
+{"key":"G8-S12-K1-11","answer":1,"confidence":"high","ambiguous":false,"note":"X00建物内の管理されていない火、場所コード0=住宅"}
+]}

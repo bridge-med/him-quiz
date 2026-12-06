@@ -1,0 +1,183 @@
+{
+ "verdicts": [
+  {
+   "key": "G8-S02-K1-01",
+   "verdict": "pass",
+   "checks": {
+    "answer": true,
+    "distractors": true,
+    "stem": true,
+    "explanations": true,
+    "sources": true,
+    "asOf": true,
+    "domain": true
+   },
+   "notes": "law:医療法 第54条（剰余金の配当禁止、例外規定なし）・第7条第7項・第42条の2（社会医療法人）・第54条の2（社会医療法人債）を2026-10-01施行版で確認。solver一致。"
+  },
+  {
+   "key": "G8-S02-K1-02",
+   "verdict": "pass",
+   "checks": {
+    "answer": true,
+    "distractors": true,
+    "stem": true,
+    "explanations": true,
+    "sources": true,
+    "asOf": true,
+    "domain": true
+   },
+   "notes": "x-gen-G8-S02-K1:mhlw-msw-shishin-r08 別紙 二（冒頭定義・社会福祉士想定・（６）経済的課題）、三（業務独占不侵害、（５）予防的・計画的支援）を確認。旧通知（平成14年）廃止も本文で確認。solver一致。"
+  },
+  {
+   "key": "G8-S02-K1-03",
+   "verdict": "pass",
+   "checks": {
+    "answer": true,
+    "distractors": true,
+    "stem": true,
+    "explanations": true,
+    "sources": true,
+    "asOf": true,
+    "domain": true
+   },
+   "notes": "ins:r08-ika-ryuijiko B008(1)直接服薬指導等・(5)最低3年保存、ins:r08-kihon-shisetsukijun-tsuchi 第26の3 1(4)実施時間に算定業務時間を含まない・(5)常時配置不要・(6)ア〜ウ院内副作用含む を確認。solver一致。"
+  },
+  {
+   "key": "G8-S02-K1-04",
+   "verdict": "pass",
+   "checks": {
+    "answer": true,
+    "distractors": true,
+    "stem": true,
+    "explanations": true,
+    "sources": true,
+    "asOf": true,
+    "domain": true
+   },
+   "notes": "x-gen-G8-S02-K1:ishizuka-barnard-2007 本文で3要素（目的・協働意欲・コミュニケーション）、誘因・貢献の理論、有効性・能率の尺度（満たさないと組織崩壊）を確認。solver一致。"
+  },
+  {
+   "key": "G8-S02-K1-05",
+   "verdict": "pass",
+   "checks": {
+    "answer": true,
+    "distractors": true,
+    "stem": true,
+    "explanations": true,
+    "sources": true,
+    "asOf": true,
+    "domain": true
+   },
+   "notes": "x-gen-G8-S02-K1:naikakufu-bcp-gl-r05 1.1（BCMの定義・経営レベルの戦略的活動・全ての企業組織に導入が望まれる・脚注10 BCP狭義）、1.2（防災活動の単なる延長ではない・表1.2-1 主な目的）を確認。solver一致。"
+  },
+  {
+   "key": "G8-S02-K1-06",
+   "verdict": "pass",
+   "checks": {
+    "answer": true,
+    "distractors": true,
+    "stem": true,
+    "explanations": true,
+    "sources": true,
+    "asOf": true,
+    "domain": true
+   },
+   "notes": "x-gen-G8-S02-K1:kondo-service-quality-2000 要旨（無形性・同時性・異質性、4カテゴリー）と英文要旨（no shape, heterogeneous, simultaneously produced and consumed）を確認。A・Dは同時性・無形性から直接否定できる。solver一致（medium）。"
+  },
+  {
+   "key": "G8-S02-K1-07",
+   "verdict": "fix",
+   "checks": {
+    "answer": true,
+    "distractors": true,
+    "stem": true,
+    "explanations": false,
+    "sources": true,
+    "asOf": true,
+    "domain": true
+   },
+   "notes": "x-gen-G8-S02-K1:kimoto-cs-cd-goodman Ⅱ（John A. Goodman由来）、Ⅴ（第1法則）、３．（82％再利用、悪い口コミ2倍）を確認。Dのハインリッヒの法則は x-legacy-L01b:anzeninfo-heinrich で確認。key・solver一致。",
+   "detail": "choiceNotes[2] が口コミ2倍を「第2法則」と番号付けしているが、引用源は第1法則以外の番号付けを示しておらず未確認。番号を削り、出典どおりの記述に修正した。",
+   "fixed": {
+    "subject": "S02",
+    "subtopic": "マネジメント手法",
+    "format": "knowledge",
+    "difficulty": "standard",
+    "polarity": "positive",
+    "question": "顧客の苦情対応と再購入（再利用）の関係を示した「グッドマンの法則」について、正しいものはどれか。",
+    "choices": [
+     "法則名は、組織の3要素を提唱した経営学者バーナードの理論に由来する。",
+     "不満を持った顧客のうち苦情を申し立て、その解決に満足した顧客の再購入決定率は、不満を持ちながら苦情を申し立てない顧客に比べて極めて高いとする。",
+     "苦情対応に不満を抱いた顧客の否定的な口コミは、好意的な口コミに比べて影響力が小さいとする。",
+     "1件の重い災害の背後に29件の軽傷、300件の傷害のない事故があるとする。",
+     "苦情を申し立てた顧客は、迅速な対応に満足しても再利用にはほとんどつながらないとする。"
+    ],
+    "answer": 1,
+    "explanation": {
+     "correct": "グッドマンの法則の第1法則は、不満を持った顧客のうち苦情を申し立て、その解決に満足した顧客の再購入決定率は、苦情を申し立てない顧客に比べて極めて高いとするものである。苦情は顧客満足を創る機会であり、迅速で的確な苦情対応が重要であることを示す。",
+     "choiceNotes": [
+      "法則名は、調査・コンサルティング会社TARP社の創業者ジョン・グッドマン（John A. Goodman）の名前に由来する。",
+      null,
+      "逆である。苦情対応に不満を抱いた顧客の口コミの影響は、好意的な口コミに比較して2倍も影響力があるとされている。",
+      "これは労働災害に関するハインリッヒの法則（1:29:300の法則）であり、グッドマンの法則ではない。",
+      "迅速な対応で満足を得た顧客の82％が再利用につながるとされ、苦情対応は再利用に大きく影響する。"
+     ],
+     "point": "グッドマンの法則（TARP社 John A. Goodman）：苦情を申し立てて解決に満足した顧客は再購入率が高い。不満な対応への悪い口コミは好意的な口コミの2倍の影響。"
+    },
+    "sources": [
+     {
+      "ref": "x-gen-G8-S02-K1:kimoto-cs-cd-goodman",
+      "title": "企業戦略としてのCS/CD活用に関する一考察（木元正和、目白大学短期大学部研究紀要 第57号）",
+      "url": "https://mejiro.repo.nii.ac.jp/record/1763/files/MUC_57_15.pdf",
+      "locator": "Ⅴ（苦情対応の重要性）",
+      "quote": "不満を持った顧客のうち苦情を申し立て、その解決に満足した顧客の当該商品の再購入決定率は、不満を持ちながら苦情を申し立てない顧客のそれに比較し、極めて高い"
+     },
+     {
+      "ref": "x-gen-G8-S02-K1:kimoto-cs-cd-goodman",
+      "title": "企業戦略としてのCS/CD活用に関する一考察（木元正和、目白大学短期大学部研究紀要 第57号）",
+      "url": "https://mejiro.repo.nii.ac.jp/record/1763/files/MUC_57_15.pdf",
+      "locator": "Ⅱ CS/CD と顧客再利用の関係",
+      "quote": "John A・Goodmanの名前に由来しており"
+     },
+     {
+      "ref": "x-gen-G8-S02-K1:kimoto-cs-cd-goodman",
+      "title": "企業戦略としてのCS/CD活用に関する一考察（木元正和、目白大学短期大学部研究紀要 第57号）",
+      "url": "https://mejiro.repo.nii.ac.jp/record/1763/files/MUC_57_15.pdf",
+      "locator": "３．企業として苦情対応時の分析と実践",
+      "quote": "苦情対応に不満を抱いた顧客の口コミの影響は好意的な口コミに比較して 2 倍も影響力がある"
+     }
+    ],
+    "asOf": "木元正和「企業戦略としてのCS/CD活用に関する一考察」（目白大学短期大学部研究紀要 第57号）による",
+    "key": "G8-S02-K1-07"
+   }
+  },
+  {
+   "key": "G8-S02-K1-08",
+   "verdict": "pass",
+   "checks": {
+    "answer": true,
+    "distractors": true,
+    "stem": true,
+    "explanations": true,
+    "sources": true,
+    "asOf": true,
+    "domain": true
+   },
+   "notes": "x-gen-G8-S02-K1:jna-cns（定義・6役割）、jna-cn（定義・3役割）、jna-cna（定義・制度の目的）、jna-qualification（認定と5年ごとの認定更新）を確認。Eは認定看護師の定義で誤り。solver一致。"
+  },
+  {
+   "key": "G8-S02-K1-09",
+   "verdict": "pass",
+   "checks": {
+    "answer": true,
+    "distractors": true,
+    "stem": true,
+    "explanations": true,
+    "sources": true,
+    "asOf": true,
+    "domain": true
+   },
+   "notes": "mgmt:jqhyouka-guidebook 2 書面審査（3種類の提出書類、現況調査票①〜④、病院資料に沿革・組織図、自己評価調査票＝中項目の自己評点）を確認。自己評価調査票は現況調査票と別書類。solver一致。"
+  }
+ ]
+}

@@ -1,0 +1,9 @@
+{"answers":[
+{"key":"G8-S11-K1-01","answer":1,"confidence":"high","ambiguous":false,"note":"根拠: instruction_all 4.2? 最初に記載された因果関係の起因の特定(同じ欄の次の病態を確認)"},
+{"key":"G8-S11-K1-02","answer":3,"confidence":"high","ambiguous":false,"note":"根拠: 部会第7回資料1 ルール自体を大きく変えない範囲での改正"},
+{"key":"G8-S11-K1-03","answer":0,"confidence":"high","ambiguous":false,"note":"個人因子は分類されていない、環境因子は心身機能にも影響、個人因子は背景因子"},
+{"key":"G8-S11-K1-04","answer":2,"confidence":"medium","ambiguous":false,"note":"ICF: 評価点は小数点の後、少なくとも1つ必要。促進因子は+、評価点1は軽度"},
+{"key":"G8-S11-K1-05","answer":4,"confidence":"high","ambiguous":false,"note":"根拠: hcr_2016manual 6桁目 3=異型度III 低分化"},
+{"key":"G8-S11-K1-06","answer":2,"confidence":"high","ambiguous":false,"note":"根拠: ICD-11レファレンスガイド 2.23.3.1 手順情報にも焦点"},
+{"key":"G8-S11-K1-07","answer":3,"confidence":"high","ambiguous":false,"note":"根拠: instruction_all 4.4.1 その他の病態の定義"}
+]}

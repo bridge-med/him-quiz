@@ -1,0 +1,11 @@
+{"answers":[
+{"key":"G8-S08-K1-01","answer":1,"confidence":"high","ambiguous":false,"note":"診療情報提供指針の定義: 診療記録は診療録・看護記録・X線写真・紹介状等を含む"},
+{"key":"G8-S08-K1-02","answer":3,"confidence":"high","ambiguous":false,"note":"看護記録は法的証拠となり得る。E誤り(看護師の守秘義務は保助看法42条の2)"},
+{"key":"G8-S08-K1-03","answer":2,"confidence":"high","ambiguous":false,"note":"OECD8原則のデータ内容の原則"},
+{"key":"G8-S08-K1-04","answer":4,"confidence":"high","ambiguous":false,"note":"個情法 委員長・委員は独立して職権を行う。8人・任期5年・内閣府外局、立入検査は犯罪捜査のためと解してはならない"},
+{"key":"G8-S08-K1-05","answer":0,"confidence":"high","ambiguous":false,"note":"入退館管理は物理的安全管理措置"},
+{"key":"G8-S08-K1-06","answer":2,"confidence":"high","ambiguous":false,"note":"指針: 知らないでいたい希望は尊重しなければならない(mhlw_shinryojoho_shishin_h15)"},
+{"key":"G8-S08-K1-07","answer":3,"confidence":"medium","ambiguous":false,"note":"指針: 管理者は規程を整備し苦情処理体制も含め院内掲示等で周知"},
+{"key":"G8-S08-K1-08","answer":1,"confidence":"high","ambiguous":false,"note":"弁護士会照会でも個別に判断する必要があり全回答義務はない"},
+{"key":"G8-S08-K1-09","answer":4,"confidence":"medium","ambiguous":false,"note":"母体保護法3条は本人と配偶者の同意で、親権者同意の規定はない"}
+]}

@@ -1,0 +1,4 @@
+{"verdicts":[
+{"key":"G8-S07-K1-04","verdict":"pass","blindAnswer":0,"checks":{"answer":true,"distractors":true,"stem":true,"explanations":true,"sources":true,"asOf":true,"domain":true},"notes":"x-gen-G8-S07-K1:hokudai-byoshokaitensu 69-1 算式「（365÷平均在院日数）×（病床稼働率（％）÷100）」・項目の解説「病床当たり、年間何人の患者が利用したか」を確認。式は題意に明示され自己完結。A: 稼働率一定で在院日数に反比例→正。B/C: 単調性の逆→誤。D: 年間であり1日当たりではない→誤。E: 2×1/2=1で不変→誤（修正後の解説は正しい算術）。ブラインド一致。validate 0 errors。"},
+{"key":"G8-S07-K1-05","verdict":"pass","blindAnswer":3,"checks":{"answer":true,"distractors":true,"stem":true,"explanations":true,"sources":true,"asOf":true,"domain":true},"notes":"x-gen-G8-S07-K1:jha-qip-shibou-taiin（20210518版）を全文確認：分子=分母のうち死亡退院患者数、分母=退院患者数、除外=救急で処置室等死亡し入院とみなされるもの・緩和ケア等退院患者（*注：認可病棟のみでなく同様の病棟・診療科も含む）。Dのみ正。A(新入院)・B(48時間除外の規定なし)・C(除外対象で分子は分母のうちなので計上しない)・E(限られない)は誤。修正で根拠のない精死亡率の記述が削除され、解説に誤りなし。ブラインド一致。validate 0 errors。"}
+]}

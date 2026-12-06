@@ -1,0 +1,253 @@
+{
+ "verdicts": [
+  {
+   "key": "G8-S09-K1-01",
+   "verdict": "pass",
+   "checks": {
+    "answer": true,
+    "distractors": true,
+    "stem": true,
+    "explanations": true,
+    "sources": true,
+    "asOf": true,
+    "domain": true
+   },
+   "notes": "him:jhim-gyomu-shishin-2026 5-9(1)（施設外持出し＝最小限・匿名化等・施設手続き、研究教育は個人情報管理規程に従う）・5-15(2)（利用実績の記録）を本文で確認。solver一致。"
+  },
+  {
+   "key": "G8-S09-K1-02",
+   "verdict": "pass",
+   "checks": {
+    "answer": true,
+    "distractors": true,
+    "stem": true,
+    "explanations": true,
+    "sources": true,
+    "asOf": true,
+    "domain": true
+   },
+   "notes": "him:jhim-kiroku-shishin-2024 4⑵②③④⑤⑦⑧を確認。Problem情報＝入院時診断名・問題点、入院診療計画書は⑧入院時文書・書類。solver一致。"
+  },
+  {
+   "key": "G8-S09-K1-03",
+   "verdict": "pass",
+   "checks": {
+    "answer": true,
+    "distractors": true,
+    "stem": true,
+    "explanations": true,
+    "sources": true,
+    "asOf": true,
+    "domain": true
+   },
+   "notes": "記録指針2024 4⑹①②③（遅滞ない完成・タイムアウト/有害事象の詳細記録・退室時評価と責任者）、4⑸⑨も有害事象の記録を規定。solver一致。"
+  },
+  {
+   "key": "G8-S09-K1-04",
+   "verdict": "pass",
+   "checks": {
+    "answer": true,
+    "distractors": true,
+    "stem": true,
+    "explanations": true,
+    "sources": true,
+    "asOf": true,
+    "domain": true
+   },
+   "notes": "業務指針2026 3-2（同意書の有無だけでなく説明内容・理解・第三者同席、意向の変遷を時系列で）、記録指針2024 4⑶②（代替治療法）③（文書様式の病院共通化）を確認。solver一致。"
+  },
+  {
+   "key": "G8-S09-K1-05",
+   "verdict": "pass",
+   "checks": {
+    "answer": true,
+    "distractors": true,
+    "stem": true,
+    "explanations": true,
+    "sources": true,
+    "asOf": true,
+    "domain": true
+   },
+   "notes": "記録指針2024 2⑴〜⑸を本文で確認。⑸教育・研修も患者同意と個人情報保護に配慮。solver一致。"
+  },
+  {
+   "key": "G8-S09-K1-06",
+   "verdict": "pass",
+   "checks": {
+    "answer": true,
+    "distractors": true,
+    "stem": true,
+    "explanations": true,
+    "sources": true,
+    "asOf": true,
+    "domain": true
+   },
+   "notes": "記録指針2024 4⑻①（院内共通様式・定義を明確にした退院時診断名・生活機能・傷病ごとの転帰・外来/連携先への入院経過の要約）を確認。solver一致。"
+  },
+  {
+   "key": "G8-S09-K1-07",
+   "verdict": "pass",
+   "checks": {
+    "answer": true,
+    "distractors": true,
+    "stem": true,
+    "explanations": true,
+    "sources": true,
+    "asOf": true,
+    "domain": true
+   },
+   "notes": "業務指針2026 2章（三領域を統合的に実践）・6章（三領域の融合）を確認。solver一致。"
+  },
+  {
+   "key": "G8-S09-K1-08",
+   "verdict": "pass",
+   "checks": {
+    "answer": true,
+    "distractors": true,
+    "stem": true,
+    "explanations": true,
+    "sources": true,
+    "asOf": true,
+    "domain": true
+   },
+   "notes": "x-gen-G8-S09-K1:byoinjoho-shukeijoken-r08 個別項目1)（10歳刻み・様式1開始日時点・90歳以上1階級・10件未満「－」）、共通集計条件（一般病棟1回以上）を確認。solver一致。"
+  },
+  {
+   "key": "G8-S09-K1-09",
+   "verdict": "pass",
+   "checks": {
+    "answer": true,
+    "distractors": true,
+    "stem": true,
+    "explanations": true,
+    "sources": true,
+    "asOf": true,
+    "domain": true
+   },
+   "notes": "同資料 共通項目 集計条件（R7.6.1〜R8.5.31退院・一般病棟1回以上、24時間以内死亡/生後1週間以内死亡新生児/臓器移植は対象外）を確認。生後10日死亡は除外に当たらない。solver一致。"
+  },
+  {
+   "key": "G8-S09-K1-10",
+   "verdict": "pass",
+   "checks": {
+    "answer": true,
+    "distractors": true,
+    "stem": true,
+    "explanations": true,
+    "sources": true,
+    "asOf": true,
+    "domain": true
+   },
+   "notes": "law:医師法 第24条第2項（管理者が5年）、law:保険医療機関及び保険医療養担当規則 第9条（3年／診療録5年）、law:医療法施行規則 第20条第10号（過去二年間の諸記録、版施行日2026-10-01）を確認。正はa・c。solver一致。"
+  },
+  {
+   "key": "G8-S09-K1-11",
+   "verdict": "pass",
+   "checks": {
+    "answer": true,
+    "distractors": true,
+    "stem": true,
+    "explanations": true,
+    "sources": true,
+    "asOf": true,
+    "domain": true
+   },
+   "notes": "業務指針2026 4-1注2（真正性・見読性・保存性の定義）、4-2注3（機密性・完全性・可用性）を確認。solver一致。"
+  },
+  {
+   "key": "G8-S09-K1-12",
+   "verdict": "pass",
+   "checks": {
+    "answer": true,
+    "distractors": true,
+    "stem": true,
+    "explanations": true,
+    "sources": true,
+    "asOf": true,
+    "domain": true
+   },
+   "notes": "業務指針2026 5-11(1)(2)を確認。非常時の様式は「災害診療記録2018報告書」。solver一致。"
+  },
+  {
+   "key": "G8-S09-K1-13",
+   "verdict": "fix",
+   "checks": {
+    "answer": true,
+    "distractors": false,
+    "stem": true,
+    "explanations": true,
+    "sources": true,
+    "asOf": true,
+    "domain": true
+   },
+   "notes": "記録指針2024 電子カルテの記録・運用指針4（一括処理＝同一患者に帰属・一元性担保、様式標準化、手描き図も制約なく記録、画像は抽出記録が望ましい）・1（初回記録を仮記録として削除は不適切）を確認。正答0はsolver一致。",
+   "detail": "選択肢D「抽出して記録する必要はない」は、原典が『望ましい』（義務ではない）にとどまるため字義上は正とも読め、正答が一意でなくなる。原典の否定形に書き換えた。選択肢E「取り込み前の初回の記録」はスキャン前の紙原本と読め（スキャナ保存後の原本廃棄は別制度で認められ得る）、原典（所見の初回記録）とずれるため原典どおりに修正し、指針1の出典を追加。",
+   "fixed": {
+    "subject": "S09",
+    "subtopic": "診療記録の保管と番号管理",
+    "format": "knowledge",
+    "difficulty": "standard",
+    "polarity": "positive",
+    "question": "電子カルテを導入した病院で、紙で発生する文書をスキャナーセンター等で一括して取り込む運用を検討している。「診療情報の記録指針2024」の「電子カルテの記録・運用指針」に照らして正しいものはどれか。",
+    "choices": [
+     "一括処理する場合は、取り込んだ情報を確実に同一患者に帰属させて、情報の一元性を担保する。",
+     "紙の文書・書類の様式は、各部署の使いやすさを優先して標準化しない。",
+     "手術記録の手描き図は電子カルテに取り込まず、紙のまま別に保管する。",
+     "画像検査の情報は、診断の根拠となる画像を抽出して記録することはせず、検査を実施した事実のみを記録する。",
+     "所見の初回記録は仮記録として扱い、修正した記録を正式な記録としたうえで仮記録を削除する。"
+    ],
+    "answer": 0,
+    "explanation": {
+     "correct": "「電子カルテの記録・運用指針」4は、スキャナーセンター等で一括処理する場合は、確実に同一患者に帰属させて情報の一元性を担保するとしている。",
+     "choiceNotes": [
+      null,
+      "紙媒体の情報を扱う場合は、文書・書類の種類や様式を標準化するように努めるとされている。",
+      "手術記録における手描き図のような画像情報についても、制約なく記録できることが必要とされている。",
+      "X線・CT・MRI・超音波等の画像情報は、円滑にアクセスできるとともに、診断の根拠や治療の成果を示す画像を的確に抽出して記録しておくことが望ましいとされている。",
+      "同指針1は、所見の初回記録を仮記録とし、修正したものを本来の記録として仮記録を削除することは適切でないとし、初回記録は残して追記・変更として記録するとしている。"
+     ],
+     "point": "一括スキャンは「同一患者への確実な帰属＝一元性の担保」。紙の様式は標準化、手描き図も制約なく記録。"
+    },
+    "sources": [
+     {
+      "ref": "him:jhim-kiroku-shishin-2024",
+      "title": "診療情報の記録指針 2024",
+      "url": "https://jhim-e.com/pdf/data2024/recording_guide2024.pdf",
+      "locator": "電子カルテの記録・運用指針 4．紙媒体等による情報の取り扱いに関する事項",
+      "quote": "スキャナーセンター等で一括処理する場合は、確実に同一患者に帰属させ て情報の一元性を担保する。"
+     },
+     {
+      "ref": "him:jhim-kiroku-shishin-2024",
+      "title": "診療情報の記録指針 2024",
+      "url": "https://jhim-e.com/pdf/data2024/recording_guide2024.pdf",
+      "locator": "電子カルテの記録・運用指針 4．紙媒体等による情報の取り扱いに関する事項",
+      "quote": "手術記録における手描き図のような画像情報についても、制約なく記録で きることが必要である。"
+     },
+     {
+      "ref": "him:jhim-kiroku-shishin-2024",
+      "title": "診療情報の記録指針 2024",
+      "url": "https://jhim-e.com/pdf/data2024/recording_guide2024.pdf",
+      "locator": "電子カルテの記録・運用指針 1．電子カルテの運用と利用に関する基本的事項",
+      "quote": "初回記録は残し、追記・変更と して記録する。"
+     }
+    ],
+    "asOf": "2024年8月 日本診療情報管理学会「診療情報の記録指針2024」",
+    "key": "G8-S09-K1-13"
+   }
+  },
+  {
+   "key": "G8-S09-K1-14",
+   "verdict": "pass",
+   "checks": {
+    "answer": true,
+    "distractors": true,
+    "stem": true,
+    "explanations": true,
+    "sources": true,
+    "asOf": true,
+    "domain": true
+   },
+   "notes": "同資料 2-2 医療の質指標9項目を確認。感染関連は血液培養2セット・広域抗菌薬時の培養・術前1時間以内予防的抗菌薬のみ。他の選択肢はいずれも9項目に無い。solver一致。"
+  }
+ ]
+}

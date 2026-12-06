@@ -151,7 +151,8 @@ async function run(browserType, deviceName, ctxOpts) {
     await page.click('.back-btn');
   });
   await check('今日の学習・試験日の設定', async () => {
-    await page.fill('#examDate', '2026-12-05');
+    const fut = new Date(Date.now() + 10 * 86400000); const ds = `${fut.getFullYear()}-${String(fut.getMonth() + 1).padStart(2, '0')}-${String(fut.getDate()).padStart(2, '0')}`; // 実行日から10日後
+    await page.fill('#examDate', ds);
     await page.dispatchEvent('#examDate', 'change');
     await page.waitForSelector('.plan-text strong');
     await page.click('button:has-text("今日の学習を始める")'); await page.waitForSelector('.q-card');

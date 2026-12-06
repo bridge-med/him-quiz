@@ -1,0 +1,95 @@
+{
+ "answers": [
+  {
+   "key": "G8-S03-K1-01",
+   "answer": 1,
+   "confidence": "high",
+   "ambiguous": false,
+   "note": "知識に基づく"
+  },
+  {
+   "key": "G8-S03-K1-02",
+   "answer": 2,
+   "confidence": "high",
+   "ambiguous": false,
+   "note": "知識に基づく"
+  },
+  {
+   "key": "G8-S03-K1-03",
+   "answer": 2,
+   "confidence": "high",
+   "ambiguous": false,
+   "note": "知識に基づく"
+  },
+  {
+   "key": "G8-S03-K1-04",
+   "answer": 3,
+   "confidence": "medium",
+   "ambiguous": false,
+   "note": "知識に基づく"
+  },
+  {
+   "key": "G8-S03-K1-05",
+   "answer": 4,
+   "confidence": "high",
+   "ambiguous": false,
+   "note": "知識に基づく"
+  },
+  {
+   "key": "G8-S03-K1-06",
+   "answer": 1,
+   "confidence": "high",
+   "ambiguous": false,
+   "note": "令和8年度基本診療料施設基準通知 別添2: 産科・15歳未満・結核等は評価対象外"
+  },
+  {
+   "key": "G8-S03-K1-07",
+   "answer": 0,
+   "confidence": "medium",
+   "ambiguous": false,
+   "note": "医療法6条の4: 退院療養計画は努力義務、入院診療計画は義務(知識)"
+  },
+  {
+   "key": "G8-S03-K1-08",
+   "answer": 1,
+   "confidence": "high",
+   "ambiguous": false,
+   "note": "知識に基づく"
+  },
+  {
+   "key": "G8-S03-K1-09",
+   "answer": 2,
+   "confidence": "high",
+   "ambiguous": false,
+   "note": "知識に基づく"
+  },
+  {
+   "key": "G8-S03-K1-10",
+   "answer": 4,
+   "confidence": "medium",
+   "ambiguous": false,
+   "note": "特別食加算: 単なる流動食は対象外(知識)"
+  },
+  {
+   "key": "G8-S03-K1-11",
+   "answer": 4,
+   "confidence": "high",
+   "ambiguous": false,
+   "note": "知識に基づく"
+  },
+  {
+   "key": "G8-S03-K1-12",
+   "answer": 2,
+   "confidence": "high",
+   "ambiguous": false,
+   "note": "知識に基づく"
+  },
+  {
+   "key": "G8-S03-K1-13",
+   "answer": 0,
+   "confidence": "medium",
+   "ambiguous": false,
+   "note": "知識に基づく"
+  }
+ ]
+}

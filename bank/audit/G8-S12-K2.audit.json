@@ -1,0 +1,144 @@
+{
+ "verdicts": [
+  {
+   "key": "G8-S12-K2-01",
+   "verdict": "pass",
+   "checks": {
+    "answer": true,
+    "distractors": true,
+    "stem": true,
+    "explanations": true,
+    "sources": true,
+    "asOf": true,
+    "domain": true
+   },
+   "notes": "icd:naiyou19 S61: S61.0 除外 爪（床）を含む開放創(S61.1); S61 除外 外傷性切断(S68.-); S60.1/S61.8/S68.1 titles verified with icd.mjs. Solver agrees."
+  },
+  {
+   "key": "G8-S12-K2-02",
+   "verdict": "pass",
+   "checks": {
+    "answer": true,
+    "distractors": true,
+    "stem": true,
+    "explanations": true,
+    "sources": true,
+    "asOf": true,
+    "domain": true
+   },
+   "notes": "icd:naiyou20 発生場所コード 0=家（庭）, 2 includes 学校（小）（中）（高）, 3=スポーツ施設; 活動コード 0/1/2/3 (3 includes 学習活動…教育を受けているとき); W25=鋭いガラスとの接触, W25.2 in kihon2013. Solver agrees."
+  },
+  {
+   "key": "G8-S12-K2-03",
+   "verdict": "pass",
+   "checks": {
+    "answer": true,
+    "distractors": true,
+    "stem": true,
+    "explanations": true,
+    "sources": true,
+    "asOf": true,
+    "domain": true
+   },
+   "notes": "icd:naiyou06 G51.0 ベル麻痺 包含 顔面麻痺; G51.1 除外 帯状疱疹後膝神経節炎(B02.2); G53.0* 帯状疱疹後神経痛(B02.2†) 包含 帯状疱疹後膝（状）神経節炎; G51.3/G51.4 titles; Ch.VI excludes P00-P96; icd:naiyou16 P11.3 includes 出産損傷による顔面神経麻痺. Solver agrees."
+  },
+  {
+   "key": "G8-S12-K2-04",
+   "verdict": "pass",
+   "checks": {
+    "answer": true,
+    "distractors": true,
+    "stem": true,
+    "explanations": true,
+    "sources": true,
+    "asOf": true,
+    "domain": true
+   },
+   "notes": "icd:naiyou07 H33.0 包含 裂孔原性; H33.2 漿液性 包含 網膜剥離 NOS/裂孔を伴わないもの; H33.3 裂孔のみ; H33.4 包含 PVR with detachment; H33.5 その他. Keyed C (NOS→H33.5) is the only false one. Solver agrees."
+  },
+  {
+   "key": "G8-S12-K2-05",
+   "verdict": "pass",
+   "checks": {
+    "answer": true,
+    "distractors": true,
+    "stem": true,
+    "explanations": true,
+    "sources": true,
+    "asOf": true,
+    "domain": true
+   },
+   "notes": "icd:naiyou21 Z22.5 包含 HBsAg キャリア; Ch.I excludes carriers (Z22.-); B18.1/Z20.5/Z22.8 titles verified; icd:naiyou18 preface and R76.8. Solver agrees."
+  },
+  {
+   "key": "G8-S12-K2-06",
+   "verdict": "pass",
+   "checks": {
+    "answer": true,
+    "distractors": true,
+    "stem": true,
+    "explanations": true,
+    "sources": true,
+    "asOf": true,
+    "domain": true
+   },
+   "notes": "icd:naiyou21 Z31 除外 人工授精に関連する合併症(N98.-); Z31.0/.1/.2(卵子採取又は着床のための入院)/.4(卵管通気) verified; icd:naiyou14 N98.0 人工授精に関連する感染症. Solver agrees (medium conf) — key is unambiguous."
+  },
+  {
+   "key": "G8-S12-K2-07",
+   "verdict": "pass",
+   "checks": {
+    "answer": true,
+    "distractors": true,
+    "stem": true,
+    "explanations": true,
+    "sources": true,
+    "asOf": true,
+    "domain": true
+   },
+   "notes": "icd:naiyou02 C50.0–C50.9 subdivisions, C50 除外 乳房の皮膚(C43.5,C44.5), C43.5 包含 乳房皮膚, 第Ⅱ章 注5 (.8 境界部病巣; anatomical contiguity, upper-outer/upper-inner adjacent). a,c correct. Solver agrees."
+  },
+  {
+   "key": "G8-S12-K2-08",
+   "verdict": "pass",
+   "checks": {
+    "answer": true,
+    "distractors": true,
+    "stem": true,
+    "explanations": true,
+    "sources": true,
+    "asOf": true,
+    "domain": true
+   },
+   "notes": "icd:naiyou02 D03 包含 M872–M879 /2; D03.5 包含 肛門周囲皮膚; D04 除外 上皮内黒色腫(D03.-); D01.3 肛門及び肛門管 (除外 肛門縁・肛門皮膚 D03.5/D04.5). Solver agrees."
+  },
+  {
+   "key": "G8-S12-K2-09",
+   "verdict": "pass",
+   "checks": {
+    "answer": true,
+    "distractors": true,
+    "stem": true,
+    "explanations": true,
+    "sources": true,
+    "asOf": true,
+    "domain": true
+   },
+   "notes": "icd:naiyou02 C77.0 包含 鎖骨上リンパ節; C77.1 胸腔内 包含 縦隔・気管気管支リンパ節 (※ Japanese additions, part of the 2013 Japanese classification); C78.1 縦隔, C78.2 胸膜. Keyed A false. Solver agrees."
+  },
+  {
+   "key": "G8-S12-K2-10",
+   "verdict": "pass",
+   "checks": {
+    "answer": true,
+    "distractors": true,
+    "stem": true,
+    "explanations": true,
+    "sources": true,
+    "asOf": true,
+    "domain": true
+   },
+   "notes": "icd:naiyou11 K57 包含 憩室炎; K57.2 穿孔及び膿瘍を伴う大腸 包含 腹膜炎を伴う大腸の憩室性疾患; K57.0/.3/.4/.8 titles verified. Solver agrees."
+  }
+ ]
+}

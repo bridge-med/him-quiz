@@ -1,0 +1,208 @@
+{
+ "verdicts": [
+  {
+   "key": "G8-S07-K1-01",
+   "verdict": "pass",
+   "checks": {
+    "answer": true,
+    "distractors": true,
+    "stem": true,
+    "explanations": true,
+    "sources": true,
+    "asOf": true,
+    "domain": true
+   },
+   "notes": "受療行動調査 概要（目的=満足度等、調査事項 外来・入院票とも満足度、在宅患者は客体除外、患者調査と同一日・3年周期）を確認。A/Bは病院報告（iryosd25_01tyousa07 ２(3)〜(6)：毎月報告、病院・療養病床有診療所の管理者、在院患者延数等）と一致。ブラインド一致。"
+  },
+  {
+   "key": "G8-S07-K1-02",
+   "verdict": "pass",
+   "checks": {
+    "answer": true,
+    "distractors": true,
+    "stem": true,
+    "explanations": true,
+    "sources": true,
+    "asOf": true,
+    "domain": true
+   },
+   "notes": "病院経営管理指標r04【参考１】指標一覧：材料費比率=【収益性】（材料費÷医業収益）、平均在院日数・外来／入院比・紹介率・逆紹介率=【機能性】（p.103-104）。図表Ⅲ機能性項目でも同様。算式の注記も一致。ブラインド一致。"
+  },
+  {
+   "key": "G8-S07-K1-03",
+   "verdict": "pass",
+   "checks": {
+    "answer": true,
+    "distractors": true,
+    "stem": true,
+    "explanations": true,
+    "sources": true,
+    "asOf": true,
+    "domain": true
+   },
+   "notes": "calc再計算：365/14.6=25.0、×0.8=20.0。誤答 14.6×0.8=11.68→11.7、365/14.6/0.8=31.25→31.3、365×0.8=292.0 も注記どおり。式は北大病院69-1定義と一致し、式を題意で与えているため定義依存なし。ブラインド一致。"
+  },
+  {
+   "key": "G8-S07-K1-04",
+   "verdict": "fix",
+   "checks": {
+    "answer": true,
+    "distractors": true,
+    "stem": true,
+    "explanations": false,
+    "sources": true,
+    "asOf": true,
+    "domain": true
+   },
+   "notes": "式（北大69-1）から単調性を確認：Aのみ正。D=年間（項目の解説）。Eは2×1/2=1で不変。ブラインド一致。",
+   "detail": "Eの解説「（365÷(1/2)）×(1/2)で元の値と同じ」は字義どおりには365となり誤った式。在院日数半減で(365÷平均在院日数)が2倍、稼働率半減で1/2倍、2×1/2＝1で不変、と正しく書き換えた。他は変更なし。",
+   "fixed": {
+    "key": "G8-S07-K1-04",
+    "subject": "S07",
+    "subtopic": "その他の病院統計指標",
+    "format": "knowledge",
+    "difficulty": "standard",
+    "polarity": "positive",
+    "question": "病床回転数を「（365÷平均在院日数）×（病床稼働率（％）÷100）」で算出する場合について、正しいものはどれか。",
+    "choices": [
+     "病床稼働率が同じであれば、平均在院日数が短いほど病床回転数は大きくなる。",
+     "病床稼働率が同じであれば、平均在院日数が長いほど病床回転数は大きくなる。",
+     "平均在院日数が同じであれば、病床稼働率が低いほど病床回転数は大きくなる。",
+     "1床が1日当たり何人の患者に利用されたかを表す指標である。",
+     "平均在院日数と病床稼働率がともに半分になると、病床回転数は2倍になる。"
+    ],
+    "answer": 0,
+    "explanation": {
+     "correct": "病床回転数は（365÷平均在院日数）に病床稼働率を乗じるので、平均在院日数とは反比例、病床稼働率とは比例の関係にある。稼働率が同じなら在院日数が短いほど回転数は大きい。病床当たり年間何人の患者が利用したかを表す。",
+     "choiceNotes": [
+      null,
+      "平均在院日数は分母にあるため、長いほど病床回転数は小さくなる。",
+      "病床稼働率は乗じる項であるため、低いほど病床回転数は小さくなる。",
+      "病床当たり「年間」何人の患者が利用したかを表す指標であり、1日当たりではない。",
+      "平均在院日数が半分になると（365÷平均在院日数）は2倍になり、病床稼働率が半分になるとそれに1/2を乗じることになるため、2×1/2＝1で病床回転数は変わらない。"
+     ],
+     "point": "病床回転数は平均在院日数に反比例、病床稼働率に比例。意味＝1床を年間何人が使ったか。"
+    },
+    "sources": [
+     {
+      "ref": "x-gen-G8-S07-K1:hokudai-byoshokaitensu",
+      "title": "北海道大学病院 病院機能指標 69-1 病床回転数（一般病床）",
+      "url": "https://www.huhp.hokudai.ac.jp/wp-content/uploads/2026/04/69-1.pdf",
+      "locator": "69-1 病床回転数（一般病床） 算式",
+      "quote": "（３６５÷平均在院日数）×（病床稼働率（％）÷１００）"
+     },
+     {
+      "ref": "x-gen-G8-S07-K1:hokudai-byoshokaitensu",
+      "title": "北海道大学病院 病院機能指標 69-1 病床回転数（一般病床）",
+      "url": "https://www.huhp.hokudai.ac.jp/wp-content/uploads/2026/04/69-1.pdf",
+      "locator": "69-1 項目の解説",
+      "quote": "一般病床において、病床当たり、年間何人の患者が利用したかを表す指標です。"
+     }
+    ],
+    "asOf": "北海道大学病院 病院機能指標（令和６年度実績、2026年4月掲載）の定義による"
+   }
+  },
+  {
+   "key": "G8-S07-K1-05",
+   "verdict": "fix",
+   "checks": {
+    "answer": true,
+    "distractors": true,
+    "stem": true,
+    "explanations": false,
+    "sources": true,
+    "asOf": true,
+    "domain": true
+   },
+   "notes": "JHA QI『死亡退院患者率』（20210518版）：分子=分母のうち死亡退院、分母=退院患者数、除外=救急で処置室等死亡し入院とみなされるもの・緩和ケア等退院患者（*注で同様の病棟・診療科も含む）を確認。Dのみ正。ブラインド一致。",
+   "detail": "Bの解説の括弧書き「48時間以内の死亡を除く考え方は、いわゆる精死亡率で用いられる」は、キャッシュ済み資料のいずれにも根拠がない（grep で該当なし）ため削除。正誤判定は定義文だけで足りる。",
+   "fixed": {
+    "key": "G8-S07-K1-05",
+    "subject": "S07",
+    "subtopic": "その他の病院統計指標",
+    "format": "knowledge",
+    "difficulty": "standard",
+    "polarity": "positive",
+    "question": "日本病院会QIプロジェクトの指標「死亡退院患者率」の定義（20210518版）について、正しいものはどれか。",
+    "choices": [
+     "分母は新入院患者数である。",
+     "分子は、死亡退院患者数から入院後48時間以内の死亡を除いた数である。",
+     "救急患者として受け入れ、処置室等で死亡し専用病床に入院したものとみなされる患者は、分子に含めて計上する。",
+     "分母から、緩和ケア等退院患者を除外する。",
+     "除外する緩和ケア等退院患者は、診療報酬の算定が認可された緩和ケア病棟の退院患者に限られる。"
+    ],
+    "answer": 3,
+    "explanation": {
+     "correct": "死亡退院患者率は、分母＝退院患者数、分子＝分母のうちの死亡退院患者数である。分母からは、救急患者として受け入れ処置室・手術室等で死亡し専用病床に入院したものとみなされる患者と、緩和ケア等退院患者を除外する。",
+     "choiceNotes": [
+      "分母は退院患者数であり、新入院患者数ではない。",
+      "分子は「分母のうち、死亡退院患者数」であり、入院後48時間以内の死亡を除くという規定は定義にない。",
+      "このような患者は除外対象として示されており、分子にも分母にも計上しない。",
+      null,
+      "緩和ケア等には、診療報酬の算定を認可された病棟だけでなく、同様の病棟・診療科を設置している場合も含む。"
+     ],
+     "point": "死亡退院患者率＝死亡退院患者数÷退院患者数。除外：救急で死亡し入院とみなされた患者、緩和ケア等退院患者。"
+    },
+    "sources": [
+     {
+      "ref": "x-gen-G8-S07-K1:jha-qip-shibou-taiin",
+      "title": "日本病院会 QIプロジェクト 指標定義「死亡退院患者率」",
+      "url": "https://www.hospital.or.jp/qipro/pointer/file/1677214134.pdf",
+      "locator": "死亡退院患者率 分子・分母",
+      "quote": "分母のうち、死亡退院患者数"
+     },
+     {
+      "ref": "x-gen-G8-S07-K1:jha-qip-shibou-taiin",
+      "title": "日本病院会 QIプロジェクト 指標定義「死亡退院患者率」",
+      "url": "https://www.hospital.or.jp/qipro/pointer/file/1677214134.pdf",
+      "locator": "死亡退院患者率 除外",
+      "quote": "緩和ケア等には、診療報酬の算定を認可された病棟のみでなく、同様の病棟、 診療科を設置している場合も含む"
+     }
+    ],
+    "asOf": "日本病院会QIプロジェクト 指標定義（20210518版）"
+   }
+  },
+  {
+   "key": "G8-S07-K1-06",
+   "verdict": "pass",
+   "checks": {
+    "answer": true,
+    "distractors": true,
+    "stem": true,
+    "explanations": true,
+    "sources": true,
+    "asOf": true,
+    "domain": true
+   },
+   "notes": "mgmt:quality-outcome-process-h23 １（１）定義：アウトカム例=死亡率・回復率・再入院率・患者満足度、プロセス例=早期リハビリテーション開始率。validatorの正答長さ警告は、内容（過程か結果か）で判断する問題のため手がかりとはみなさない。ブラインド一致。"
+  },
+  {
+   "key": "G8-S07-K1-07",
+   "verdict": "pass",
+   "checks": {
+    "answer": true,
+    "distractors": true,
+    "stem": true,
+    "explanations": true,
+    "sources": true,
+    "asOf": true,
+    "domain": true
+   },
+   "notes": "ins:dpc-chosa-setsumei-2026 p.58-59 A000080：退院翌日又は転棟日から4週間以内、各再入院につき対応、前回退院時に未決定=計画外\"2\"、計画的化学療法=計画的③3、手術・処置の合併症の退院後発症=計画外⑤5。全choiceNotes一致。ブラインド一致。"
+  },
+  {
+   "key": "G8-S07-K1-08",
+   "verdict": "pass",
+   "checks": {
+    "answer": true,
+    "distractors": true,
+    "stem": true,
+    "explanations": true,
+    "sources": true,
+    "asOf": true,
+    "domain": true
+   },
+   "notes": "病院経営管理指標r04【参考１】機能性：外来／入院比=1日平均外来÷1日平均入院、1床当たり1日平均外来患者数=外来延数÷(365日×許可病床数)、紹介率=(紹介+救急)÷初診；図表Ⅲで単位「倍」。Eは分子減少で値減少。ブラインド一致。"
+  }
+ ]
+}

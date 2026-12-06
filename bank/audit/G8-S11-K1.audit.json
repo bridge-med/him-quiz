@@ -1,0 +1,155 @@
+{
+ "verdicts": [
+  {
+   "key": "G8-S11-K1-01",
+   "verdict": "pass",
+   "checks": {
+    "answer": true,
+    "distractors": true,
+    "stem": true,
+    "explanations": true,
+    "sources": true,
+    "asOf": true,
+    "domain": true
+   },
+   "notes": "icd:instruction 4.1.5（l.1695-1718）：直接死因＝Ⅰ欄最上欄の最初の病態から始め、下欄の最初の病態→引き起こし得なければ同じ欄の次の病態→仮の起因；引き起こし得る病態がなければ直接死因で終わる因果関係は存在しない。A/C/D/Eいずれも本文に反する。solver一致。"
+  },
+  {
+   "key": "G8-S11-K1-02",
+   "verdict": "pass",
+   "checks": {
+    "answer": true,
+    "distractors": true,
+    "stem": true,
+    "explanations": true,
+    "sources": true,
+    "asOf": true,
+    "domain": true
+   },
+   "notes": "icdbg:mhlw-icd-bukai7-material1 別紙1)②（l.85-90）：ICD-11も視野、ルール自体を大きく変えない範囲、コンピュータ処理を念頭、一般原則・選択ルール1～3・修正ルールA～D→SP1～8・M1～4、100頁超を確認。#2109/2110採択も一覧（l.303-304）で確認。Dのみ誤り。solver一致。"
+  },
+  {
+   "key": "G8-S11-K1-03",
+   "verdict": "pass",
+   "checks": {
+    "answer": true,
+    "distractors": true,
+    "stem": true,
+    "explanations": true,
+    "sources": true,
+    "asOf": true,
+    "domain": true
+   },
+   "notes": "icdbg:mhlw-icf-ja-2002 3-2（l.189-201）：2部門×各2構成要素、環境因子は生活機能と障害の全ての構成要素に影響、個人因子は背景因子だがICFでは分類されていない。a・bのみ正。solver一致。"
+  },
+  {
+   "key": "G8-S11-K1-04",
+   "verdict": "pass",
+   "checks": {
+    "answer": true,
+    "distractors": true,
+    "stem": true,
+    "explanations": true,
+    "sources": true,
+    "asOf": true,
+    "domain": true
+   },
+   "notes": "icdbg:mhlw-icf-ja-2002 構造的特徴(2)(5)(7)(8)（l.471-497）：文字の後に数字コード、評価点は小数点の後・最低1つ必要・なければ無意味、1＝軽度5-24％／4＝完全96-100％、促進因子は「＋」（e110＋2）。Cのみ正。solver一致（medium）だが根拠明確。"
+  },
+  {
+   "key": "G8-S11-K1-05",
+   "verdict": "pass",
+   "checks": {
+    "answer": true,
+    "distractors": true,
+    "stem": true,
+    "explanations": true,
+    "sources": true,
+    "asOf": true,
+    "domain": true
+   },
+   "notes": "cancer:hcr-standard-format-2016 [320]（l.1164-1182）：形態コード6桁＝組織型4＋性状1＋分化度等1、6桁目3＝異型度III・低分化、1＝I高分化、4＝IV未分化・退形成、5＝T細胞、5桁目3＝悪性。solver一致。choiceNotes[3]の括弧書き（リンパ腫・白血病）は表見出し「免疫学的表現型」以上の記載がないが事実として誤りではないためpass。"
+  },
+  {
+   "key": "G8-S11-K1-06",
+   "verdict": "fix",
+   "checks": {
+    "answer": true,
+    "distractors": true,
+    "stem": true,
+    "explanations": true,
+    "sources": true,
+    "asOf": true,
+    "domain": false
+   },
+   "notes": "icdbg:mhlw-icd11-reference-guide-ja 2.23.3（l.7721-7726）・2.23.3.1（l.7728-7744）で全選択肢を確認：Cのみ本文（診断情報だけでなく手順情報にも焦点）に反する。キー・解説は正しい。solver一致。",
+   "detail": "subtopicが「疾病統計と主要病態の選択」だが、内容はICD-11レファレンスガイドの質・患者安全での利用であり、S11の「ICD-11・ICF・ICD-O」に該当するため変更。本文・選択肢・解説・出典は変更なし。",
+   "fixed": {
+    "subject": "S11",
+    "subtopic": "ICD-11・ICF・ICD-O",
+    "format": "knowledge",
+    "difficulty": "standard",
+    "polarity": "negative",
+    "question": "ICD-11レファレンスガイド（日本語訳）の「質と患者の安全におけるICDの使用」の記載に照らして、誤っているものはどれか。",
+    "choices": [
+     "コードされた健康情報は、様々な病態の院内死亡率や有害事象率の報告に用いられる。",
+     "この種の医療情報の利用者には、保健省や健康保険会社などの医療制度の支払者が含まれる。",
+     "質と患者の安全に関する報告は診断情報だけを対象とし、手順（処置）の情報は扱わない。",
+     "ICDの質と安全のユースケースは、もともとICD-10に基づく多数の方法論ツールの可用性にもとづいている。",
+     "主要病態を指定するルールは、病院や管轄区域間での記録の比較可能性を向上させるコーディングルールの例に挙げられている。"
+    ],
+    "answer": 2,
+    "explanation": {
+     "correct": "レファレンスガイドは、質と患者の安全に関する報告が、国際疾病分類で入手可能な診断情報だけでなく、国固有の手順コーディングシステムでコードされた手順情報にも焦点を当てることがよくある、と述べている。",
+     "choiceNotes": [
+      "記載どおり（院内死亡率・有害事象率・患者安全指標の報告）。",
+      "記載どおり（支払者のほか、病院管理者、臨床指導者なども利用者）。",
+      null,
+      "記載どおり（チャールソン／エリクスハウザーの共疾病指数、AHRQの患者安全指標、病院標準化死亡比など）。",
+      "記載どおり（a）主要病態を指定するルール、b）1レコード当たりのコード数などが例示）。"
+     ],
+     "point": "コードされた疾病データは医療の質・患者安全の評価（院内死亡率、有害事象率、患者安全指標）に使われる。診断＋手順の情報を扱う。"
+    },
+    "sources": [
+     {
+      "ref": "icdbg:mhlw-icd11-reference-guide-ja",
+      "title": "ICD-11 死亡及び疾病統計のための国際疾病分類 第11回改訂版 レファレンスガイド（日本語訳）",
+      "url": "https://www.mhlw.go.jp/content/10700000/001637950.pdf",
+      "locator": "2.23.3 質と患者の安全における ICD の使用",
+      "quote": "コードされた健康情報は、ケアの質と患者の安全の様々な側面を測定及び報告するために使用される（例えば、様々な病態の院内死亡率又は有害事象率の報告"
+     },
+     {
+      "ref": "icdbg:mhlw-icd11-reference-guide-ja",
+      "title": "ICD-11 死亡及び疾病統計のための国際疾病分類 第11回改訂版 レファレンスガイド（日本語訳）",
+      "url": "https://www.mhlw.go.jp/content/10700000/001637950.pdf",
+      "locator": "2.23.3.1 ICD-11 の質と安全のユースケース",
+      "quote": "質と患者の安全に関する報告は、国際疾病分類で入手可能な診断情報だけでなく、現在様々な国固有の手順コーディングシステムでコードされている手順情報にも焦点を当てることがよくある。"
+     },
+     {
+      "ref": "icdbg:mhlw-icd11-reference-guide-ja",
+      "title": "ICD-11 死亡及び疾病統計のための国際疾病分類 第11回改訂版 レファレンスガイド（日本語訳）",
+      "url": "https://www.mhlw.go.jp/content/10700000/001637950.pdf",
+      "locator": "2.23.3.1 ICD-11 の質と安全のユースケース",
+      "quote": "病院の分離エピソードのコーディングルールに関する WHO の推奨事項は、病院や管轄区域間での記録の比較可能性を向上させる。"
+     }
+    ],
+    "asOf": "ICD-11レファレンスガイド日本語訳（2026-06-02）",
+    "key": "G8-S11-K1-06"
+   }
+  },
+  {
+   "key": "G8-S11-K1-07",
+   "verdict": "pass",
+   "checks": {
+    "answer": true,
+    "distractors": true,
+    "stem": true,
+    "explanations": true,
+    "sources": true,
+    "asOf": true,
+    "domain": true
+   },
+   "notes": "icd:instruction 4.4（l.6849-6861）：主要病態の定義（A）、その他の病態の定義（D）・別々に記載（E）・以前のエピソードの病態は記載しない（B）；4.4.2 一般的事項（l.6983-6985）：単一原因分析でも記録推奨（C）。locator正。solver一致。"
+  }
+ ]
+}
