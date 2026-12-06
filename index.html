@@ -17,9 +17,10 @@
   /* 顔料 */
   --kami:#FAFAF7; --kami-2:#F4F1E8; --kami-3:#EDE8DD;
   --sumi:#0A0A0F; --sumi-2:#2A2A35; --sumi-3:#6E6E78; --sumi-4:#B8B5A8;
-  --shu:#C8553D; --shu-deep:#A8442F; --shu-pale:#F4D5CB;
+  --shu:#C8553D; --shu-deep:#A0402C; --shu-pale:#F4D5CB;
   --ai:#1B4965; --ai-deep:#0F2D44; --ai-pale:#C5D4E0;
-  --moegi:#8A9A5B; --moegi-deep:#6B7A4F; --moegi-pale:#C8D4B0;
+  --moegi:#8A9A5B; --moegi-deep:#4F5C38; --moegi-pale:#C8D4B0;
+  /* -deep は文字の色。紙・古紙・同じ系の淡い地の上で 4.5:1 以上(2026-12 に濃くした。旧 朱 #A8442F・萌黄 #6B7A4F) */
   --taisha:#8B5A2B; --taisha-deep:#6B4420; --taisha-pale:#D4B896;
   /* 旧名互換 */
   --bg:var(--kami-2); --ink:var(--sumi); --red:var(--shu); --faint:var(--sumi-4); --mid:var(--sumi-3);
@@ -91,16 +92,17 @@ h1::before{content:'BRIDGE · Product 03';display:block;font:800 9px/1 var(--san
 .choice-btn.selected{border-color:var(--sumi);background:var(--kami-3)}
 .choice-btn.correct-choice{border-color:var(--moegi);background:var(--moegi-pale);color:var(--ink)}
 .choice-btn.correct-choice .result-icon{color:var(--moegi-deep)}
-.choice-btn.wrong-choice{border-color:var(--shu);background:var(--shu-pale);color:var(--shu-deep)}
+.choice-btn.wrong-choice{border-color:var(--shu);background:var(--shu-pale);color:var(--ink)}
+.choice-btn.wrong-choice .result-icon{color:var(--shu-deep)}
 .choice-btn[disabled]{cursor:default}
-.result-icon{display:inline-block;width:20px;font-weight:700;margin-right:2px}
+.result-icon{display:inline-block;min-width:20px;font-weight:700;margin-right:2px}
 .explanation{background:var(--expl);border-radius:var(--radius);padding:16px;margin-top:12px;font-size:.84rem;line-height:1.8;display:none}
 .explanation.show{display:block}
 .expl-section{margin-bottom:10px}
 .expl-section:last-child{margin-bottom:0}
 .expl-label{font-weight:700;font-size:.78rem;margin-bottom:2px}
 .expl-label.green{color:var(--green)}
-.expl-label.red{color:var(--red)}
+.expl-label.red{color:var(--shu-deep)}
 .expl-label.blue{color:var(--ai)}
 .expl-wrong-item{margin-left:8px;padding-left:8px;border-left:2px solid var(--faint);margin-bottom:4px}
 .bottom-nav{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--faint);padding:10px 16px;display:flex;justify-content:space-between;align-items:center;z-index:100}
@@ -224,6 +226,6 @@ footer{text-align:center;font-size:.72rem;color:var(--mid);padding:20px 0 40px}
 </div>
 <script src="data/bank.js?v=9dc624bc92"></script>
 <script src="js/core.js?v=cd48694527"></script>
-<script src="js/app.js?v=82d7c6ec5d"></script>
+<script src="js/app.js?v=9399ab7c11"></script>
 </body>
 </html>

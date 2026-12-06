@@ -289,7 +289,7 @@
     q.choices.forEach(function (c, i) {
       var cls = 'choice-btn';
       if (answered) { if (i === q.answer) cls += ' correct-choice'; else if (i === ans) cls += ' wrong-choice'; }
-      h += '<button class="' + cls + '"' + (answered ? ' disabled' : '') + ' onclick="HQ.select(' + i + ')"><span class="result-icon">' + (answered && i === q.answer ? '✓' : answered && i === ans ? '✗' : LABELS[i] + '.') + '</span> ' + esc(c) + '</button>';
+      h += '<button class="' + cls + '"' + (answered ? ' disabled' : '') + ' onclick="HQ.select(' + i + ')"><span class="result-icon">' + (answered && i === q.answer ? '✓ ' : answered && i === ans ? '✗ ' : '') + LABELS[i] + '.</span> ' + esc(c) + '</button>';
     });
     h += '</div>';
     if (answered) {
