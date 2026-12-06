@@ -22,11 +22,14 @@ jobs:
         run: node tools/build.mjs --check
       - name: テスト
         run: node --test tests/*.test.mjs
-      # 公開するのはアプリ本体だけ（問題の生成元・検証用ツール・テスト・文書は載せない）
+      # 公開するのは最新版のアプリ本体だけ。載せるものを名指しで選ぶ（除外を列挙しない）。
+      # 問題の生成元・検証用ツール・テスト・文書と、archive/ の旧版（誤りを含む）は載せない。
+      # 旧版の URL は 404.html（最新版への案内）になる。
       - name: 公開用ディレクトリを作る
         run: |
           mkdir -p _site
-          rsync -a --exclude '.git' --exclude '.github' --exclude '_site' --exclude 'bank' --exclude 'tools' --exclude 'tests' --exclude 'docs' --exclude 'node_modules' ./ _site/
+          cp index.html 404.html _site/
+          cp -R js data _site/
       - uses: actions/configure-pages@v4
       - uses: actions/upload-pages-artifact@v3
         with:

@@ -13,7 +13,7 @@ js/core.js, js/app.js ───────────────────�
 - **公開物**: `data/bank.js`。`verified` の問題だけ。直接編集しない。
 - **乖離の検出**: `node tools/build.mjs --check` が、生成元から作り直した内容と、コミットされている `data/bank.js`・`index.html` の読み込み版・`data/icd-ref.json` を比べる。違えば失敗する。
 - **CI**: `.github/workflows/check.yml`（PR と master への push）で `--check` と `node --test tests/*.test.mjs` を実行する。
-- **デプロイ**: `.github/workflows/deploy.yml`（master への push）。同じ検査とテストに通ったときだけ、アプリ本体（`bank/`・`tools/`・`tests/`・`docs/` を除いたもの）を GitHub Pages に公開する。
+- **デプロイ**: `.github/workflows/deploy.yml`（master への push）。同じ検査とテストに通ったときだけ、アプリ本体（`index.html`・`404.html`・`js/`・`data/`）を GitHub Pages に公開する。公開するものは名指しで選ぶ。アプリが新しいファイルを読むようにしたら、`deploy.yml` の一覧にも足す。
 
 ## 問題を追加・修正する手順
 
@@ -28,7 +28,7 @@ js/core.js, js/app.js ───────────────────�
 
 ## 旧ファイルについて
 
-`build.js`・`build.py` は、以前の版（`him-quiz-v2.html`）を作るためのスクリプトで、v8 のビルドには使わない。`v3.html`・`v7.html`・`him-quiz-v1.html`・`him-quiz-v2.html`・`questions.txt` などの旧版のファイルは、外部から参照されている可能性があるため残している（どれも v8 の問題バンクとは無関係）。
+旧版（`him-quiz-v1.html`・`him-quiz-v2.html`・`v3.html`・`v7.html`・`questions.txt` など）と、`him-quiz-v2.html` を作るスクリプト（`build.js`・`build.py`）は `archive/` に移した。旧版の問題には誤りがあるため、2026-12-06 に配信を止めた。`archive/` は公開しない。旧版の URL を開くと `404.html`（最新版への案内）が出る。一覧は `archive/README.md`。
 
 ## ツール一覧
 
