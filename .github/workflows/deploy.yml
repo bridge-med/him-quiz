@@ -2,6 +2,8 @@ name: Deploy to GitHub Pages
 on:
   push:
     branches: [master]
+  # 配信が GitHub 側の一時的な理由で失敗したときに、失敗したジョブの再実行(配信物が二重になる)ではなく新しい実行でやり直すため
+  workflow_dispatch:
 permissions:
   contents: read
   pages: write
