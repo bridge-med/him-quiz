@@ -20,7 +20,8 @@
   --shu:#C8553D; --shu-deep:#A0402C; --shu-pale:#F4D5CB;
   --ai:#1B4965; --ai-deep:#0F2D44; --ai-pale:#C5D4E0;
   --moegi:#8A9A5B; --moegi-deep:#4F5C38; --moegi-pale:#C8D4B0;
-  /* -deep は文字の色。紙・古紙・同じ系の淡い地の上で 4.5:1 以上(2026-12 に濃くした。旧 朱 #A8442F・萌黄 #6B7A4F) */
+  /* -deep は文字の色。紙・古紙・同じ系の淡い地の上で 4.5:1 以上(2026-12 に濃くした。旧 朱 #A8442F・萌黄 #6B7A4F)。
+     白い字を載せる朱の地(釦・帯・札)も --shu-deep(白で 6.4:1。朱 --shu の地は 4.35:1)。朱 --shu は線・罫・面の飾りに使う */
   --taisha:#8B5A2B; --taisha-deep:#6B4420; --taisha-pale:#D4B896;
   /* 旧名互換 */
   --bg:var(--kami-2); --ink:var(--sumi); --red:var(--shu); --faint:var(--sumi-4); --mid:var(--sumi-3);
@@ -37,17 +38,17 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:200;o
 ::selection{background:var(--shu);color:#fff}
 .container{max-width:720px;margin:0 auto;padding:16px}
 h1{font:900 28px/1.2 var(--serif-jp);text-align:center;margin:32px 0 8px;color:var(--sumi);letter-spacing:-0.02em}
-h1::before{content:'BRIDGE · Product 03';display:block;font:800 9px/1 var(--sans-en);color:var(--shu);letter-spacing:0.3em;text-transform:uppercase;margin-bottom:14px;text-align:center}
+h1::before{content:'BRIDGE · Product 03';display:block;font:800 9px/1 var(--sans-en);color:var(--shu-deep);letter-spacing:0.3em;text-transform:uppercase;margin-bottom:14px;text-align:center}
 .subtitle{text-align:center;color:var(--sumi-3);font:500 12px/1.6 var(--sans-jp);margin-bottom:24px;letter-spacing:0.04em}
 .stats-bar{display:flex;justify-content:center;gap:8px;margin-bottom:24px;font-size:.82rem;color:var(--sumi-3);flex-wrap:wrap}
 .stats-bar span{background:var(--kami);padding:5px 11px;border-radius:2px;border:1px solid var(--border,rgba(10,10,15,0.08));font:500 11px/1.4 var(--mono);letter-spacing:0.04em;color:var(--sumi-2)}
 .top-actions{display:flex;flex-direction:column;gap:10px;margin-bottom:24px}
 .btn{display:block;width:100%;padding:14px;border:none;border-radius:var(--radius);font-size:1rem;font-family:inherit;cursor:pointer;text-align:center;font-weight:500;transition:opacity .2s}
 .btn:active{opacity:.7}
-.btn-primary{background:var(--red);color:#fff}
+.btn-primary{background:var(--shu-deep);color:#fff}
 .btn-secondary{background:var(--card);color:var(--ink);border:1px solid var(--faint)}
 .btn-accent{background:var(--green);color:#fff}
-.badge{display:inline-block;background:var(--shu);color:#fff;font:700 10px/1.3 var(--sans-en);padding:2px 8px;border-radius:2px;margin-left:6px;vertical-align:middle;letter-spacing:0.14em;text-transform:uppercase}
+.badge{display:inline-block;background:var(--shu-deep);color:#fff;font:700 10px/1.3 var(--sans-en);padding:2px 8px;border-radius:2px;margin-left:6px;vertical-align:middle;letter-spacing:0.14em;text-transform:uppercase}
 .chapter-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:24px}
 @media(min-width:640px){.chapter-grid{grid-template-columns:1fr 1fr 1fr}}
 .ch-card{background:var(--card);border-radius:var(--radius);padding:14px;cursor:pointer;border:1px solid var(--faint);transition:box-shadow .2s}
@@ -108,7 +109,7 @@ h1::before{content:'BRIDGE · Product 03';display:block;font:800 9px/1 var(--san
 .bottom-nav{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--faint);padding:10px 16px;display:flex;justify-content:space-between;align-items:center;z-index:100}
 .nav-btn{padding:10px 24px;border:1px solid var(--faint);border-radius:var(--radius);background:var(--card);font-family:inherit;font-size:.9rem;cursor:pointer}
 .nav-btn:disabled{opacity:.3;cursor:default}
-.nav-btn.primary{background:var(--red);color:#fff;border-color:var(--red)}
+.nav-btn.primary{background:var(--shu-deep);color:#fff;border-color:var(--shu-deep)}
 .nav-center{font-size:.8rem;color:var(--mid)}
 .result-card{background:var(--card);border-radius:var(--radius);padding:24px;text-align:center;margin-bottom:16px}
 .result-score{font-size:2.5rem;font-weight:700;color:var(--green)}
@@ -160,7 +161,7 @@ footer{text-align:center;font-size:.72rem;color:var(--mid);padding:20px 0 40px}
 .asof{font-size:.72rem;color:var(--sumi-3);margin-top:4px}
 .rel-btn{margin-top:10px}
 .exam-timer{font:700 .85rem/1 var(--mono);color:var(--sumi-2);margin-right:4px}
-.exam-timer.low{color:var(--shu)}
+.exam-timer.low{color:var(--shu-deep)}
 .pal-open{border:1px solid var(--faint);background:var(--card);padding:6px 10px;font:600 .78rem/1 var(--sans-jp);border-radius:2px;cursor:pointer;min-height:36px}
 .q-card.exam{border-left-color:var(--ai)}
 .flag-btn{position:absolute;top:10px;right:10px;border:1px solid var(--faint);background:var(--kami-2);font:600 .72rem/1 var(--sans-jp);padding:7px 9px;border-radius:2px;cursor:pointer;color:var(--sumi-2)}
@@ -169,7 +170,7 @@ footer{text-align:center;font-size:.72rem;color:var(--mid);padding:20px 0 40px}
 .exam-note{font-size:.72rem;text-align:center;margin-top:4px}
 .modal.wide{max-width:520px}
 .modal-options.scroll{max-height:60vh;overflow-y:auto}
-.modal-opt.primary{background:var(--shu);color:#fff;border-color:var(--shu);text-align:center;font-weight:700}
+.modal-opt.primary{background:var(--shu-deep);color:#fff;border-color:var(--shu-deep);text-align:center;font-weight:700}
 .palette{display:grid;grid-template-columns:repeat(auto-fill,minmax(42px,1fr));gap:6px;margin:10px 0 12px;max-height:46vh;overflow-y:auto}
 .pal-btn{min-height:42px;border:1px solid var(--sumi-4);background:var(--kami);font:600 .82rem/1 var(--sans-en);cursor:pointer;border-radius:2px;position:relative;color:var(--sumi)}
 .pal-btn.ans{background:var(--ai-pale);border-color:var(--ai)}
@@ -184,7 +185,7 @@ footer{text-align:center;font-size:.72rem;color:var(--mid);padding:20px 0 40px}
 .mark{display:inline-block;width:1.4em;font-weight:700}
 .mark.ok{color:var(--green)}.mark.ng{color:var(--shu-deep)}
 .pass{margin-top:12px;padding:10px;font-weight:700;color:#fff;border-radius:var(--radius)}
-.pass.ok{background:var(--green)}.pass.ng{background:var(--shu)}
+.pass.ok{background:var(--green)}.pass.ng{background:var(--shu-deep)}
 .subj-table{margin-top:14px;text-align:left}
 .st-row{display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px solid var(--faint);font-size:.82rem}
 .st-row .ok{color:var(--green)}.st-row .ng{color:var(--shu-deep)}
@@ -204,7 +205,7 @@ footer{text-align:center;font-size:.72rem;color:var(--mid);padding:20px 0 40px}
 .spark{width:100%;height:56px;display:block;margin-bottom:6px}
 .spark-line{fill:none;stroke:var(--ai);stroke-width:2}
 .spark-60{stroke:var(--shu);stroke-width:1;stroke-dasharray:4 3}
-.data-btn.danger{color:var(--red);border-color:var(--red)}
+.data-btn.danger{color:var(--shu-deep);border-color:var(--red)}
 .ch-card.empty{opacity:.55;cursor:default}
 .data-note{font-size:.72rem;color:var(--sumi-3);margin-top:8px;line-height:1.6}
 .disclaimer{font-size:.7rem;color:var(--sumi-3);line-height:1.7;margin:8px 0 0}
