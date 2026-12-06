@@ -8,12 +8,15 @@
 // 取り方
 // - e-Gov 法令(laws.e-gov.go.jp/law/<法令ID>)は画面が JavaScript で組み立てられるため、法令 API v2 の JSON から本文を取る
 // - PDF は pdftotext(poppler-utils)でテキストにする。文の流れ順と -layout(表の行を保つ)の両方を残す(空白・改行の差は照合側の正規化が吸収する)
+//   日本語の PDF には poppler-data(CMap)が要る。無いと埋め込みでない和文フォントの文字が黙って抜ける
+//   (2026-12-07 の測定: 入れる前は引用 150 件が見つからず、入れた後は 30 件)。pdftotext が
+//   「Missing language pack」を出したら、その資料に warning を付け、最後に数を出す
 // - HTML は script・style を除いてタグを外す。文字コードは HTTP ヘッダか meta から(Shift_JIS・EUC-JP も読む)
 // 外部から取ったファイルは信頼しない: 実行しない・展開しない。新しい空のディレクトリに置くこと。
 // 注意: 取り直した本文は「今の版」。2026-11-24 の取得以後に改正・差し替えがあった資料は、引用が見つからなくなることがある
 import fs from 'node:fs';
 import path from 'node:path';
-import { execFileSync } from 'node:child_process';
+import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { loadRegistry, checkQuote } from './lib/sources.mjs';
 
@@ -103,6 +106,13 @@ async function fetchBuf(url) {
   throw lastErr;
 }
 
+function pdftotext(argv) {
+  const r = spawnSync('pdftotext', ['-enc', 'UTF-8', ...argv], { encoding: 'utf8', timeout: 120000, maxBuffer: 64 * 1024 * 1024 });
+  if (r.error) throw r.error;
+  if (r.status !== 0) throw new Error(`pdftotext が失敗(${r.status}): ${(r.stderr || '').slice(0, 200)}`);
+  return r.stderr || '';
+}
+
 const safe = (id) => id.replace(/[^\w぀-ヿ㐀-鿿-]+/g, '_').slice(0, 120);
 async function one(r) {
   const group = r.id.includes(':') ? r.id.split(':')[0] : 'misc';
@@ -124,11 +134,12 @@ async function one(r) {
     if (/pdf/i.test(type) || buf.subarray(0, 5).toString('latin1') === '%PDF-') {
       fs.writeFileSync(base + '.pdf', buf);
       // 文の流れ順(既定)と、表の行を保つ版(-layout)の両方を本文にする。表の引用(「09400 大動脈瘤及び解離 I71」等)は -layout でしか続かない
-      execFileSync('pdftotext', ['-enc', 'UTF-8', base + '.pdf', txt], { stdio: 'ignore', timeout: 120000 });
+      const err = pdftotext([base + '.pdf', txt]);
       const flow = fs.readFileSync(txt, 'utf8');
-      execFileSync('pdftotext', ['-enc', 'UTF-8', '-layout', base + '.pdf', txt], { stdio: 'ignore', timeout: 120000 });
+      const err2 = pdftotext(['-layout', base + '.pdf', txt]);
       text = flow + '\n\n' + fs.readFileSync(txt, 'utf8');
       kind = 'pdf';
+      if (/Missing language pack/i.test(err + err2)) entry.warning = 'pdftotext: 日本語の CMap(poppler-data)が無く、文字が抜けている可能性がある';
     } else {
       fs.writeFileSync(base + '.html', buf);
       text = htmlToText(decode(buf, sniffCharset(buf, type)));
@@ -138,7 +149,7 @@ async function one(r) {
   }
   if (!text || text.replace(/\s/g, '').length < 50) {
     fs.rmSync(txt, { force: true }); // 次の実行で「取得済み」と見なさないように
-    throw new Error(`本文がほとんど取れない(${kind}。画像だけの PDF など)`);
+    throw new Error(entry.warning ? `本文がほとんど取れない(${entry.warning})` : `本文がほとんど取れない(${kind}。画像だけの PDF など)`);
   }
   fs.writeFileSync(txt, text);
   return { ...entry, status: 'fetched', kind, chars: text.length, fetchedAt: new Date().toISOString() };
@@ -189,7 +200,9 @@ for (const f of fs.readdirSync(path.join(ROOT, 'bank/questions')).filter((f) => 
     }
   }
 }
-fs.writeFileSync(path.join(OUT, 'fetch-report.json'), JSON.stringify({ at: new Date().toISOString(), total: results.length, fetched: results.filter((r) => r.status === 'fetched').length, cached: results.filter((r) => r.status === 'cached').length, failed, quote }, null, 1));
+const warned = results.filter((r) => r.warning).map((r) => ({ id: r.id, warning: r.warning }));
+fs.writeFileSync(path.join(OUT, 'fetch-report.json'), JSON.stringify({ at: new Date().toISOString(), total: results.length, fetched: results.filter((r) => r.status === 'fetched').length, cached: results.filter((r) => r.status === 'cached').length, failed, warned, quote }, null, 1));
 console.log(`引用の照合(取った資料の分): ${quote.found}/${quote.checked} が本文に見つかった。見つからない ${quote.missing.length} 件は fetch-report.json の quote.missing`);
 console.log(`資料 ${results.length} 件: 取得 ${results.filter((r) => r.status === 'fetched').length} / 前回の控え ${results.filter((r) => r.status === 'cached').length} / 失敗 ${failed.length}`);
 for (const f of failed.slice(0, 30)) console.log(`  失敗 ${f.id}: ${f.error}  ${f.url}`);
+if (warned.length) console.log(`注意: ${warned.length} 件の PDF で日本語の文字が抜けている可能性(poppler-data が無い)。apt-get install -y poppler-data の後、--force --only で取り直す`);

@@ -56,6 +56,6 @@ node tools/fetch-sources.mjs --out /path/to/new-empty-dir      # verified の問
 HIMQ_SOURCES=/path/to/new-empty-dir node tools/validate.mjs bank/questions/S01.json
 ```
 
-- e-Gov の法令は法令 API v2 から、PDF は `pdftotext`（poppler-utils）で、HTML はタグを外してテキストにする。出力先に分類ごとの `registry.json` と本文を置き、取った資料の分だけ引用が本文に見つかるかを `fetch-report.json` に出す。二度目からは取得済みの資料を飛ばす（`--force` で取り直す）
+- e-Gov の法令は法令 API v2 から、PDF は `pdftotext`（poppler-utils。日本語の PDF には poppler-data も要る。無いと文字が黙って抜け、引用が見つからなくなる。そのときは `fetch-report.json` の `warned` に出る）で、HTML はタグを外してテキストにする。出力先に分類ごとの `registry.json` と本文を置き、取った資料の分だけ引用が本文に見つかるかを `fetch-report.json` に出す。二度目からは取得済みの資料を飛ばす（`--force` で取り直す）
 - 取り直した本文は実行した日の版になる。2026-11-24 の取得以後に改正・差し替え・削除があった資料は、引用が見つからなかったり、取れなかったりする。その一覧が問題を見直す候補になる
 - 外部から取ったファイルは新しい空のディレクトリに置き、実行しない
