@@ -193,10 +193,10 @@
      "quote": "医療機関等における PDCA（Plan-Do-Check-Act）サイクルの実施"
     },
     {
-     "ref": "info:mhlw-ebunsho-shiko-tsuchi",
-     "title": "e-文書法施行通知（医政発第0331009号ほか）",
-     "url": "https://www.mhlw.go.jp/web/t_doc?dataId=00tb2663&dataType=1&pageNo=1",
-     "locator": "運用管理規程",
+     "ref": "info:mhlw-anzen-gl52-honpen",
+     "title": "医療情報システムの安全管理に関するガイドライン 第5.2版（本編）（令和4年3月）※旧版",
+     "url": "https://www.mhlw.go.jp/content/10808000/000936160.pdf",
+     "locator": "10 運用管理について（運用管理規程書の推奨手順 ステップ3）",
      "quote": "策定(Plan)された管理規程に基づいた運用(Do)を行い、適切な監査(Check)を実施し、必要に応じて改善(Action)していかねばならない"
     }
    ],
@@ -221,7 +221,7 @@
      "auditor": "audit:L01a（医療管理・情報）"
     },
     "log": "bank/audit/legacy-L01a.audit.json#lg-01-09",
-    "notes": "GL第7.0版 経営管理編 2.2.2「PDCA（Plan-Do-Check-Act）」、e-文書施行通知で順序と各段階の意味を確認。solver一致。"
+    "notes": "GL第7.0版 経営管理編 2.2.2「PDCA（Plan-Do-Check-Act）」、e-文書施行通知で順序と各段階の意味を確認。solver一致。｜2026-12-06 出典の付け替え: 2件目の引用（策定(Plan)…改善(Action)）はe-文書法施行通知の本文になく、医療情報システムの安全管理に関するガイドライン第5.2版（本編）10 運用管理についての文であったため、出典を第5.2版に改めた（同文を確認。第2版・第3版にも同文）。"
    }
   },
   {

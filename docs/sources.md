@@ -1,6 +1,8 @@
 # 一次資料の一覧
 
-問題の根拠として取得・照合した資料 628 件（取得日 2026-11-24〜）。本文のテキストはリポジトリに含めず、作業環境のキャッシュで引用を機械照合した。「引用数」は verified の問題がその資料を根拠に挙げている数。
+問題の根拠として取得・照合した資料 630 件（取得日 2026-11-24〜）。本文のテキストはリポジトリに含めず、作業環境のキャッシュで引用を機械照合した。「引用数」は verified の問題がその資料を根拠に挙げている数。
+
+版の付け替え（2026-12-06）: 厚生労働省の令和8年度診療報酬改定の通知2件を「1202訂正後」の版に替えた。保医発0305第7号（基本診療料の施設基準等及びその届出に関する手続きの取扱いについて）は 001757361 から 001776040 へ、保医発0305第6号 別添1（医科診療報酬点数表に関する事項）は 001757385 から 001776038 へ。それまで引いていた「1007訂正後」の版が 404 になり、厚生労働省の「令和８年度診療報酬改定について」のページが両通知の現行の版として「1202訂正後」を掲げているためである。12月2日の訂正は、これらの問が引いている箇所に触れていない。付け替えた後、`tools/fetch-sources.mjs` で新しい版の本文を取り直し、verified の39問が引く83件の引用がすべて同じ文で見つかることを確かめた。問題の文・正解・解説は変えていない。各問の基準時点は、「10月7日訂正反映」のように版まで書いていた19問だけを「12月2日訂正反映」に改めた。
 
 ## 日本病院会（通信教育・認定試験）
 
@@ -150,12 +152,12 @@
 | ID | 資料 | 発行 | 基準時点 | 引用数 |
 |---|---|---|---|---:|
 | `ins:dpc-coding-text-v7` | [DPC／PDPS 傷病名コーディングテキスト 改定版（第７版）](https://www.mhlw.go.jp/content/12400000/001684575.pdf) | 厚生労働省保険局医療課 | 令和8年6月（第7版） | 82 |
-| `ins:r08-kihon-shisetsukijun-tsuchi` | [基本診療料の施設基準等及びその届出に関する手続きの取扱いについて（令和８年３月５日保医発0305第７号）](https://www.mhlw.go.jp/content/12400000/001757361.pdf) | 厚生労働省保険局医療課 | 令和8年3月5日（令和8年10月7日訂正反映版「1007訂正後」） | 66 |
+| `ins:r08-kihon-shisetsukijun-tsuchi` | [基本診療料の施設基準等及びその届出に関する手続きの取扱いについて（令和８年３月５日保医発0305第７号）](https://www.mhlw.go.jp/content/12400000/001776040.pdf) | 厚生労働省保険局医療課 | 令和8年3月5日（令和8年12月2日訂正反映版「1202訂正後」） | 66 |
 | `ins:dpc-chosa-setsumei-2026` | [2026年度 DPCの評価・検証等に係る調査（退院患者調査）実施説明資料](https://www.mhlw.go.jp/content/12400000/001679918.pdf) | 厚生労働省（令和8年度DPC調査事務局作成） | 2026年3月25日時点 | 50 |
 | `ins:r08-kaitei-gaiyo-dpc` | [令和８年度診療報酬改定の概要 ５.入院（DPC/PDPS）](https://www.mhlw.go.jp/content/12400000/001696832.pdf) | 厚生労働省保険局医療課 | unknown（令和8年度改定説明資料。対象病院数は令和8年6月1日時点見込み） | 38 |
 | `ins:r08-dpc-ryuijiko` | [厚生労働大臣が指定する病院の病棟における療養に要する費用の額の算定方法の一部改正等に伴う実施上の留意事項について（令和８年３月18日保医発0318第４号）](https://www.mhlw.go.jp/content/12400000/001676573.pdf) | 厚生労働省保険局医療課 | 令和8年3月18日（令和8年6月1日適用） | 24 |
 | `ins:dpc-gaiyo-kangaekata` | [DPC制度（DPC/PDPS）の概要と基本的な考え方](https://www.mhlw.go.jp/file/05-Shingikai-12404000-Hokenkyoku-Iryouka/0000142247.pdf) | 厚生労働省（中央社会保険医療協議会 資料） | 中医協 総-3-1（平成23年1月21日）／診調組 D-2-1（平成28年11月9日） | 21 |
-| `ins:r08-ika-ryuijiko` | [診療報酬の算定方法の一部改正に伴う実施上の留意事項について（令和８年３月５日保医発0305第６号）別添１ 医科診療報酬点数表に関する事項](https://www.mhlw.go.jp/content/12400000/001757385.pdf) | 厚生労働省保険局医療課 | 令和8年3月5日（令和8年10月7日訂正反映版「1007訂正後」） | 17 |
+| `ins:r08-ika-ryuijiko` | [診療報酬の算定方法の一部改正に伴う実施上の留意事項について（令和８年３月５日保医発0305第６号）別添１ 医科診療報酬点数表に関する事項](https://www.mhlw.go.jp/content/12400000/001776038.pdf) | 厚生労働省保険局医療課 | 令和8年3月5日（令和8年12月2日訂正反映版「1202訂正後」） | 17 |
 | `ins:wagakuni-iryouhoken` | [我が国の医療保険について（PDF版）](https://www.mhlw.go.jp/content/12400000/001416337.pdf) | 厚生労働省 | unknown（掲載データの最新時点は令和6年6月現在） | 15 |
 | `ins:hokengai-heiyou-page` | [保険外併用療養費制度について](https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/kenkou_iryou/iryouhoken/sensiniryo/index_00007.html) | 厚生労働省 | unknown（ページに更新日表記なし） | 10 |
 | `ins:r08-kisaiyoryo-betten1` | [「診療報酬請求書等の記載要領等について」等の一部改正について（令和８年３月27日保医発0327第２号）別添１](https://www.mhlw.go.jp/content/12400000/001757375.pdf) | 厚生労働省保険局医療課 | 令和8年3月27日（令和8年10月7日訂正反映版「1007訂正後」） | 10 |
@@ -207,6 +209,7 @@
 | `mgmt:jikocho-qa` | [医療事故調査制度に関するQ&A（全体版）](https://www.mhlw.go.jp/content/10800000/001732095.pdf) | 厚生労働省 | 平成27年9月28日更新 | 4 |
 | `mgmt:byouinhoukoku-r07-kekka` | [令和７(2025)年医療施設（動態）調査・病院報告の概況 Ⅱ病院報告](https://www.mhlw.go.jp/toukei/saikin/hw/iryosd/25/dl/03byouin07.pdf) | 厚生労働省政策統括官（総合政策、労使関係担当） | 令和7(2025)年 | 3 |
 | `mgmt:jqhyouka-summary` | [病院機能評価とは](https://www.jq-hyouka.jcqhc.or.jp/about/summary/) | 公益財団法人日本医療機能評価機構 | 2025-03-27（ページのmodified_time） | 3 |
+| `mgmt:jscp-bom2025-gaiyou` | [患者状態アウトカム用語集 Basic Outcome Master®（BOM）Version 2025 概要](https://www.jscp.gr.jp/img/publ/bom/bom2025_gaiyou.pdf) | 一般社団法人 日本クリニカルパス学会 医療情報委員会 | Version 2025（2025年5月12日） | 3 |
 | `mgmt:quality-taiseiseibi-r3` | [医療の質向上のための体制整備事業 〜現況について〜（第17回医療情報の提供内容等のあり方に関する検討会 資料2-2）](https://www.mhlw.go.jp/content/10800000/000796783.pdf) | 公益財団法人日本医療機能評価機構（厚生労働省検討会資料として掲載） | 令和3年6月24日 | 3 |
 | `mgmt:tokutei-kinou-gaiyou` | [特定機能病院制度の概要](https://www.mhlw.go.jp/content/10800000/001018535.pdf) | 厚生労働省 | 承認病院数は令和8年4月24日現在（88病院、うち大学病院本院79） | 3 |
 | `mgmt:tokutei-kinou-jikou-tsuchi` | [特定機能病院に関する事項について（医政発0424第9号）](https://www.mhlw.go.jp/content/10800000/000833195.pdf) | 厚生労働省 | 令和8年4月24日（改正 令和8年6月4日、最終改正 令和8年8月28日 医政発0828第13号） | 3 |
@@ -260,7 +263,7 @@
 | `info:ppc-iryoukaigo-guidance` | [医療・介護関係事業者における個人情報の適切な取扱いのためのガイダンス](https://www.ppc.go.jp/files/pdf/260401_iryoukaigo_guidance.pdf) | 個人情報保護委員会・厚生労働省 | 平成29年4月14日（令和8年4月一部改正） | 28 |
 | `info:mhlw-anzen-gl7-gaisetsu` | [医療情報システムの安全管理に関するガイドライン 第7.0版 概説編](https://www.mhlw.go.jp/content/10808000/001716290.pdf) | 厚生労働省 | 第7.0版（令和8年6月） | 22 |
 | `info:mhlw-anzen-gl7-kikaku` | [医療情報システムの安全管理に関するガイドライン 第7.0版 企画管理編](https://www.mhlw.go.jp/content/10808000/001716292.pdf) | 厚生労働省 | 第7.0版（MHLW掲載表記: 令和8年5月） | 20 |
-| `info:mhlw-ebunsho-shiko-tsuchi` | [民間事業者等が行う書面の保存等における情報通信の技術の利用に関する法律等の施行等について〔医療法〕](https://www.mhlw.go.jp/web/t_doc?dataId=00tb2663&dataType=1&pageNo=1) | 厚生労働省（医政局長・医薬食品局長・保険局長通知。厚生労働省法令等データベース） | 平成17年3月31日 医政発第0331009号・薬食発第0331020号・保発第0331005号（DB掲載本文。平成28年3月31日改正を反映） | 15 |
+| `info:mhlw-ebunsho-shiko-tsuchi` | [民間事業者等が行う書面の保存等における情報通信の技術の利用に関する法律等の施行等について〔医療法〕](https://www.mhlw.go.jp/web/t_doc?dataId=00tb2663&dataType=1&pageNo=1) | 厚生労働省（医政局長・医薬食品局長・保険局長通知。厚生労働省法令等データベース） | 平成17年3月31日 医政発第0331009号・薬食発第0331020号・保発第0331005号（DB掲載本文。平成28年3月31日改正を反映） | 14 |
 | `info:mhlw-anzen-gl7-qa` | [医療情報システムの安全管理に関するガイドライン Q&A（第7.0版）](https://www.mhlw.go.jp/content/10808000/001752355.pdf) | 厚生労働省 | 令和8年9月（MHLW掲載表記） | 13 |
 | `info:mhlw-online-shinryo-shishin` | [オンライン診療の適切な実施に関する指針](https://www.mhlw.go.jp/content/001685701.pdf) | 厚生労働省 | 平成30年3月（令和8年4月改訂） | 13 |
 | `info:mhlw-hs-standards-r0701` | [「保健医療情報分野の標準規格（厚生労働省標準規格）について」の一部改正について](https://www.mhlw.go.jp/content/10800000/001389373.pdf) | 厚生労働省（大臣官房参事官（情報化担当）・医薬産業振興・医療情報審議官） | 令和7年1月29日（情参発0129第1号・産情発0129第2号） | 12 |
@@ -288,6 +291,7 @@
 | `info:mhlw-iryoukaigo-qa` | [「医療・介護関係事業者における個人情報の適切な取扱いのためのガイダンス」に関するQ&A（事例集）](https://www.mhlw.go.jp/content/001685013.pdf) | 個人情報保護委員会・厚生労働省 | 平成29年5月30日（令和8年4月一部改正） | 2 |
 | `info:digital-myna-hokensho` | [マイナンバーカードの健康保険証利用](https://www.digital.go.jp/policies/mynumber/insurance-card) | デジタル庁 | 最終更新日: 2026年2月19日 | 1 |
 | `info:jami-ssmix2` | [SS-MIX2仕様書・ガイドライン](https://www.jami.jp/jamistd/ss-mix2/) | 日本医療情報学会（JAMI） | Ver.1.2j（2026.08.14発行） | 1 |
+| `info:mhlw-anzen-gl52-honpen` | [医療情報システムの安全管理に関するガイドライン 第5.2版（本編）](https://www.mhlw.go.jp/content/10808000/000936160.pdf) | 厚生労働省 | 第5.2版（令和4年3月）※第6.0版・第7.0版で改定済みの旧版 | 1 |
 | `info:mhlw-johoka-index` | [医療情報のデジタル化と利活用（医療分野の情報化の推進）](https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/kenkou_iryou/iryou/johoka/index.html) | 厚生労働省 | 更新情報の最新: 2026年4月21日（厚生労働省標準規格はHS043まで掲載） | 1 |
 | `info:mhlw-myna-hokensho` | [マイナンバーカードの健康保険証利用（マイナ保険証）について](https://www.mhlw.go.jp/stf/newpage_08277.html) | 厚生労働省 | 更新情報の最新: 2026年10月27日（取得時点） | 1 |
 | `info:cao-jisedai-gaiyou` | [次世代医療基盤法について（概要）](https://www8.cao.go.jp/iryou/gaiyou/gaiyou.html) | 内閣府 健康・医療戦略推進事務局 | unknown（取得時点。実績データ2026年9月末へのリンクあり） | 0 |
@@ -700,8 +704,8 @@
 | ID | 資料 | 発行 | 基準時点 | 引用数 |
 |---|---|---|---|---:|
 | `x-legacy-L01a:jma-lisbon` | [患者の権利に関する世界医師会リスボン宣言（日本医師会訳）](https://www.med.or.jp/doctor/international/wma/lisbon.html) | 日本医師会 | 1981年採択・1995年改訂・2005年編集上修正・2015年再確認（日本医師会掲載訳） | 7 |
-| `x-legacy-L01a:jscp-about` | [学会概要（日本クリニカルパス学会）—クリニカルパスの定義（2026）](http://www.jscp.gr.jp/about.html) | 一般社団法人 日本クリニカルパス学会 | クリニカルパスの定義（2026）掲載時点 | 5 |
 | `x-legacy-L01a:mhlw-team-iryou-h22` | [チーム医療の推進について（チーム医療の推進に関する検討会 報告書）](https://www.mhlw.go.jp/shingi/2010/03/dl/s0319-9a.pdf) | 厚生労働省 | 平成22年3月19日 | 5 |
+| `x-legacy-L01a:jscp-about` | [学会概要（日本クリニカルパス学会）—クリニカルパスの定義（2026）](http://www.jscp.gr.jp/about.html) | 一般社団法人 日本クリニカルパス学会 | クリニカルパスの定義（2026）掲載時点 | 4 |
 | `x-legacy-L01a:minds-glossary-2020` | [診療ガイドライン作成マニュアル2020 ver.3.0 重要用語集](https://minds.jcqhc.or.jp/docs/methods/cpg-development/minds-manual/pdf/glossary_manual_2020.pdf) | 公益財団法人 日本医療機能評価機構 EBM医療情報部（Minds） | 2020 ver.3.0 | 1 |
 
 ## 監査・生成の途中で追加した資料（x-legacy-L01b）
@@ -890,7 +894,7 @@
 
 | ID | 資料 | 発行 | 基準時点 | 引用数 |
 |---|---|---|---|---:|
-| `x-legacy-L12b:jami-jadite` | [医療情報技師育成部会（医療情報技師・上級医療情報技師・検定試験の案内）](https://www.jami.jp/jadite/) | 一般社団法人日本医療情報学会 | 取得時点（2026-11） | 2 |
+| `x-legacy-L12b:jami-jadite` | [医療情報技師育成部会（医療情報技師・上級医療情報技師・検定試験の案内）](https://www.hcit.or.jp/) | 一般社団法人日本医療情報学会 | 取得時点（2026-11。旧 URL www.jami.jp/jadite/ は 404。学会トップページからの移転先で同文を 2026-12-06 に確認） | 2 |
 | `x-legacy-L12b:mhlw-ai-ishihou17-h30` | [人工知能（AI）を用いた診断、治療等の支援を行うプログラムの利用と医師法第17条の規定との関係について（医政医発1219第1号）](https://www.mhlw.go.jp/content/10601000/000468150.pdf) | 厚生労働省医政局医事課 | 平成30年12月19日 | 2 |
 
 ## 監査・生成の途中で追加した資料（x-reaudit-legacy-L04a）

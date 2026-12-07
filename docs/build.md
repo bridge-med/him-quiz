@@ -42,5 +42,20 @@ js/core.js, js/app.js ───────────────────�
 | `tools/merge-results.mjs` | 監査結果を判定規則に沿って `bank/` へ反映（冪等。IDは固定） |
 | `tools/import-legacy.mjs` | 旧版360問の新形式への変換（一回限り） |
 | `tools/stats.mjs` | 集計表（`docs/bank-stats.md`）の生成 |
+| `tools/fetch-sources.mjs` | 一次資料キャッシュの取り直しと、取った分の引用の照合 |
+| `tools/sources-doc.mjs` | 一次資料の一覧（`docs/sources.md`）の生成。手で書く注記と登録簿の訂正は `docs/sources-notes.md` に書き、ここから取り込む |
 
-一次資料キャッシュ（法令の条文・厚生労働省等の文書のテキスト）はリポジトリに含めていない。資料の一覧と取得元URLは `docs/sources.md` にある。
+一次資料キャッシュ（法令の条文・厚生労働省等の文書のテキスト）はリポジトリに含めていない。資料の一覧と取得元URLは `docs/sources.md` にある。`docs/sources.md` は生成物なので直接直さない（注記は `docs/sources-notes.md`。`tests/sources-doc.test.mjs` が食い違いを落とす）。
+
+### 一次資料キャッシュを取り直す
+
+キャッシュのない環境で引用の照合をやり直すときは、`tools/fetch-sources.mjs` で取り直す。
+
+```
+node tools/fetch-sources.mjs --out /path/to/new-empty-dir      # verified の問題が引用している資料（--all で bank/ の全資料）
+HIMQ_SOURCES=/path/to/new-empty-dir node tools/validate.mjs bank/questions/S01.json
+```
+
+- e-Gov の法令は法令 API v2 から、PDF は `pdftotext`（poppler-utils。日本語の PDF には poppler-data も要る。無いと文字が黙って抜け、引用が見つからなくなる。そのときは `fetch-report.json` の `warned` に出る）で、HTML はタグを外してテキストにする。出力先に分類ごとの `registry.json` と本文を置き、取った資料の分だけ引用が本文に見つかるかを `fetch-report.json` に出す。二度目からは取得済みの資料を飛ばす（`--force` で取り直す）
+- 取り直した本文は実行した日の版になる。2026-11-24 の取得以後に改正・差し替え・削除があった資料は、引用が見つからなかったり、取れなかったりする。その一覧が問題を見直す候補になる
+- 外部から取ったファイルは新しい空のディレクトリに置き、実行しない

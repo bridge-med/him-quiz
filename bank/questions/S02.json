@@ -6865,26 +6865,26 @@
     {
      "ref": "ins:r08-ika-ryuijiko",
      "title": "診療報酬の算定方法の一部改正に伴う実施上の留意事項について（令和8年3月5日）",
-     "url": "https://www.mhlw.go.jp/content/12400000/001757385.pdf",
+     "url": "https://www.mhlw.go.jp/content/12400000/001776038.pdf",
      "locator": "B008 薬剤管理指導料 (1)",
      "quote": "直接服薬指導、服薬支援その他の薬学的管理指導"
     },
     {
      "ref": "ins:r08-kihon-shisetsukijun-tsuchi",
      "title": "基本診療料の施設基準等及びその届出に関する手続きの取扱いについて（令和8年3月5日）",
-     "url": "https://www.mhlw.go.jp/content/12400000/001757361.pdf",
+     "url": "https://www.mhlw.go.jp/content/12400000/001776040.pdf",
      "locator": "病棟薬剤業務実施加算1の施設基準 (5)",
      "quote": "医薬品情報管理室に薬剤師が常時配置されている必要はない"
     },
     {
      "ref": "ins:r08-ika-ryuijiko",
      "title": "診療報酬の算定方法の一部改正に伴う実施上の留意事項について（令和8年3月5日）",
-     "url": "https://www.mhlw.go.jp/content/12400000/001757385.pdf",
+     "url": "https://www.mhlw.go.jp/content/12400000/001776038.pdf",
      "locator": "B008 薬剤管理指導料 (5)",
      "quote": "最後の記入の日から最低３年間保存する"
     }
    ],
-   "asOf": "令和8年度診療報酬改定（令和8年3月5日通知、令和8年10月7日訂正反映版）",
+   "asOf": "令和8年度診療報酬改定（令和8年3月5日通知、令和8年12月2日訂正反映版）",
    "id": "s02-0094",
    "origin": {
     "batch": "G8-S02-K1",
