@@ -16,13 +16,15 @@
 :root{
   /* 顔料 */
   --kami:#FAFAF7; --kami-2:#F4F1E8; --kami-3:#EDE8DD;
-  --sumi:#0A0A0F; --sumi-2:#2A2A35; --sumi-3:#6E6E78; --sumi-4:#B8B5A8;
+  --sumi:#0A0A0F; --sumi-2:#2A2A35; --sumi-3:#65656F; --sumi-4:#B8B5A8;
+  /* 薄墨 --sumi-3 は小さい補足の文字(題の下の説明・問題番号・基準時点・データの注記・免責)。紙 5.51・生成 5.10・古紙(解説の地)4.72:1(2026-12 に濃くした。旧 #6E6E78 は生成 4.46・古紙 4.13:1)。灰 --sumi-4 は罫と枠だけ */
   --shu:#C8553D; --shu-deep:#A0402C; --shu-pale:#F4D5CB;
   --ai:#1B4965; --ai-deep:#0F2D44; --ai-pale:#C5D4E0;
   --moegi:#8A9A5B; --moegi-deep:#4F5C38; --moegi-pale:#C8D4B0;
   /* -deep は文字の色。紙・古紙・同じ系の淡い地の上で 4.5:1 以上(2026-12 に濃くした。旧 朱 #A8442F・萌黄 #6B7A4F)。
      白い字を載せる朱の地(釦・帯・札)も --shu-deep(白で 6.4:1。朱 --shu の地は 4.35:1)。朱 --shu は線・罫・面の飾りに使う */
-  --taisha:#8B5A2B; --taisha-deep:#6B4420; --taisha-pale:#D4B896;
+  --taisha:#8B5A2B; --taisha-deep:#66401E; --taisha-pale:#D4B896;
+  /* 濃い代赭は見直しの札(.flag-btn.on)の字。淡い代赭の上で 4.79:1(旧 #6B4420 は 4.49:1) */
   /* 旧名互換 */
   --bg:var(--kami-2); --ink:var(--sumi); --red:var(--shu); --faint:var(--sumi-4); --mid:var(--sumi-3);
   --green:var(--moegi-deep); --card:var(--kami); --expl:var(--kami-3);
