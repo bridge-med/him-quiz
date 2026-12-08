@@ -236,6 +236,25 @@ async function run(browserType, deviceName, ctxOpts) {
     await page.click('button.data-btn:has-text("バックアップから復元")'); await page.click('.modal-opt >> nth=0');
     await page.waitForSelector('.tiles');
   });
+  await check('ICD の版の表示（問題・解説）と免責の出典', async () => {
+    const d = await page.$eval('.disclaimer', (e) => ({ t: e.textContent, href: e.querySelector('a') ? e.querySelector('a').href : '' }));
+    assert(d.t.includes('ICD-11（2023年版）') && d.href === 'https://www.mhlw.go.jp/stf/toukei/goriyou/sippei.html', '免責に ICD-11 への切り替えと出典がない');
+    // ICD-10（2013年版）準拠の資料に基づく問 → ICD-11 の資料だけに基づく問（版は付けない）
+    await page.evaluate(() => window.HQ.practiceIds('s12-0165,s11-0082'));
+    await page.waitForSelector('.q-card');
+    const chips1 = await page.$$eval('.meta-chips .chip', (els) => els.map((e) => e.textContent));
+    assert(chips1.includes('ICD-10（2013年版）'), `版のチップがない: ${chips1.join('/')}`);
+    await page.click('.choice-btn >> nth=0'); await page.waitForSelector('.explanation');
+    const note = await page.$eval('.icd-edition', (e) => e.textContent);
+    assert(note === 'ICD の版: ICD-10（2013年版）準拠の資料に基づく', `解説の版: ${note}`);
+    await noOverflow(page, 'icd-edition');
+    await page.click('#nextBtn'); await page.waitForFunction(() => !document.querySelector('.explanation'));
+    const chips2 = await page.$$eval('.meta-chips .chip', (els) => els.map((e) => e.textContent));
+    assert(!chips2.some((c) => c.startsWith('ICD-10')), `版を付けない問にチップがある: ${chips2.join('/')}`);
+    await page.click('.choice-btn >> nth=0'); await page.waitForSelector('.explanation');
+    assert(!(await page.$('.icd-edition')), '版を付けない問の解説に版がある');
+    await page.evaluate(() => window.HQ.home()); await page.waitForSelector('.tiles');
+  });
   await check('JavaScript エラーなし', async () => { assert(errors.length === 0, errors.join(' | ')); });
   await page.screenshot({ path: path.join(os.tmpdir(), `himq-${deviceName.replace(/\W+/g, '_')}.png`) });
   await browser.close();
