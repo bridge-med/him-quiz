@@ -7,7 +7,8 @@ import vm from 'node:vm';
 import crypto from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { validateQuestion, loadCases } from '../tools/lib/schema.mjs';
+import { validateQuestion, loadCases, isIcdContext, icdCodesIn } from '../tools/lib/schema.mjs';
+import { icdEditionOf } from '../tools/lib/icd-edition.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const ctx = { window: {} };
@@ -102,4 +103,31 @@ test('正答位置が特定の記号に偏っていない', () => {
 
 test('生成物はソースと一致（node tools/build.mjs --check）', () => {
   execFileSync(process.execPath, [path.join(ROOT, 'tools', 'build.mjs'), '--check'], { stdio: 'pipe' });
+});
+
+test('ICD の版の表示は、根拠資料の名称と基準時点に書かれた版だけから付く', () => {
+  const src = new Map(SRC.map((q) => [q.id, q]));
+  for (const q of BANK.questions) {
+    const want = icdEditionOf(src.get(q.id));
+    assert.equal(q.icdEdition ?? null, want, `${q.id}: 版の表示`);
+    if (q.icdEdition) {
+      const ev = [q.asOf, ...q.sources.map((s) => s.title)].join(' ').normalize('NFKC');
+      assert.ok(/2013年版/.test(ev), `${q.id}: 根拠資料・基準時点に 2013年版 の記載がない`);
+    }
+  }
+  const by = new Map(BANK.questions.map((q) => [q.id, q]));
+  assert.equal(by.get('s12-0165').icdEdition, '10');      // 基準時点: ICD-10（2013年版）準拠
+  assert.equal(by.get('s11-0086').icdEdition, '10+11');   // ICD-11 MMS と ICD-10（2013年版）の章構成の比較
+  assert.equal(by.get('s11-0082').icdEdition, undefined); // ICD-11 準拠の告示だけが根拠
+});
+
+test('ICD コードを使う ICD の問には、版の表示がある（問の文が版を名指しするものを除く）', () => {
+  // s11-0039: 根拠資料は平成27年総務省告示第35号（名称に版の記載なし）。問の文が「ICD-10（2013年版）に準拠する」と名指しする
+  const EXEMPT = new Set(['s11-0039']);
+  const src = new Map(SRC.map((q) => [q.id, q]));
+  const missing = BANK.questions.filter((q) => {
+    const s = src.get(q.id);
+    return isIcdContext(s) && icdCodesIn(s).length > 0 && !q.icdEdition && !EXEMPT.has(q.id);
+  }).map((q) => q.id);
+  assert.deepEqual(Array.from(missing), []);
 });

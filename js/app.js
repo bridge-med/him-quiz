@@ -107,7 +107,7 @@
     h += '<button class="data-btn" onclick="HQ.restoreMenu()">バックアップから復元</button>';
     h += '<button class="data-btn danger" onclick="HQ.resetAll()">全リセット</button>';
     h += '</div><p class="data-note">記録はこの端末のブラウザにだけ保存されます。機種変更の前にエクスポートしてください。旧版の書き出しファイルも取り込めます。</p></div>';
-    h += '<p class="disclaimer">本アプリは日本病院会の公式教材・公式サービスではありません。問題は公開されている法令・厚生労働省等の資料をもとに作成したオリジナル問題で、各問に根拠資料と基準時点を示しています。試験の正式な情報は受講生サイト等の公式情報を確認してください。問題バンク ' + esc(BANK.version) + '</p>';
+    h += '<p class="disclaimer">本アプリは日本病院会の公式教材・公式サービスではありません。問題は公開されている法令・厚生労働省等の資料をもとに作成したオリジナル問題で、各問に根拠資料と基準時点を示しています。ICD の問題のうち、根拠資料に版が書かれているものには、その版を問題ごとに示しています。統計法に基づく統計分類「疾病、傷害及び死因の統計分類」は、2027年1月1日から ICD-11（2023年版）準拠のものに切り替わる予定です（令和8年1月19日総務省告示第11号）。出典: <a href="https://www.mhlw.go.jp/stf/toukei/goriyou/sippei.html" target="_blank" rel="noopener">厚生労働省「疾病、傷害及び死因の統計分類（ICD-11準拠）」</a>（2026年12月8日確認）。DPC やがん登録などでの扱いは、それぞれの制度の案内を確認してください。試験の正式な情報は受講生サイト等の公式情報を確認してください。問題バンク ' + esc(BANK.version) + '</p>';
     app.innerHTML = h;
     warnIfNotSaved();
   }
@@ -247,10 +247,22 @@
     var c = CASES[q.caseId];
     return '<details class="case-panel"' + (open ? ' open' : '') + '><summary>退院時要約（架空症例）' + (c.title ? '：' + esc(c.title) : '') + '</summary><div class="case-text">' + esc(c.text) + '</div></details>';
   }
+  // 問題が前提にした ICD の版（根拠資料と基準時点に版が書かれた問だけ。tools/lib/icd-edition.mjs）
+  var ICD_EDITION = { '10': 'ICD-10（2013年版）', '10+11': 'ICD-10（2013年版）・ICD-11' };
+  var ICD_EDITION_NOTE = { '10': 'ICD-10（2013年版）準拠の資料に基づく', '10+11': 'ICD-10（2013年版）と ICD-11 の資料に基づく' };
+  // 解説の「ICD の版」の行。基準時点にすでに版名が書かれている問では重ねて出さない（根拠資料の名称だけに版がある問で出す）
+  function icdEditionNote(q) {
+    var note = ICD_EDITION_NOTE[q.icdEdition];
+    if (!note) return '';
+    var a = String(q.asOf || '').normalize('NFKC');
+    var inAsOf = /ICD-10\s*[(（]?\s*2013年版/.test(a) && (q.icdEdition !== '10+11' || /ICD-11/.test(a));
+    return inAsOf ? '' : note;
+  }
   function metaHtml(q) {
     var s = SUBJ[q.subject];
     return '<div class="meta-chips"><span class="chip">' + esc(s ? s.short : q.subject) + '</span><span class="chip">' + esc(q.subtopic) + '</span><span class="chip">' + esc(DIFF[q.difficulty] || '') + '</span>' +
-      (q.format && q.format !== 'knowledge' ? '<span class="chip">' + esc(FORMAT[q.format] || q.format) + '</span>' : '') + '<span class="chip">' + q.choices.length + '択</span></div>';
+      (q.format && q.format !== 'knowledge' ? '<span class="chip">' + esc(FORMAT[q.format] || q.format) + '</span>' : '') + '<span class="chip">' + q.choices.length + '択</span>' +
+      (ICD_EDITION[q.icdEdition] ? '<span class="chip">' + esc(ICD_EDITION[q.icdEdition]) + '</span>' : '') + '</div>';
   }
   function explanationHtml(q) {
     var e = q.explanation || {};
@@ -265,7 +277,8 @@
       var srcs = q.sources.filter(function (s) { var k = s.title + '|' + (s.locator || '') + '|' + s.url; if (seenSrc[k]) return false; seenSrc[k] = 1; return true; });
       h += '<div class="expl-section src"><div class="expl-label">根拠資料</div><ul class="src-list">' + srcs.map(function (s) {
         return '<li><a href="' + esc(s.url) + '" target="_blank" rel="noopener">' + esc(s.title) + '</a>' + (s.locator ? ' ' + esc(s.locator) : '') + '</li>';
-      }).join('') + '</ul><div class="asof">基準時点: ' + esc(q.asOf) + ' ・ 問題ID ' + esc(q.id) + '</div></div>';
+      }).join('') + '</ul><div class="asof">基準時点: ' + esc(q.asOf) + ' ・ 問題ID ' + esc(q.id) + '</div>' +
+        (icdEditionNote(q) ? '<div class="asof icd-edition">ICD の版: ' + esc(icdEditionNote(q)) + '</div>' : '') + '</div>';
     }
     h += '</div>';
     return h;

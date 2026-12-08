@@ -9,6 +9,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { icdCodesIn, isIcdContext } from './lib/schema.mjs';
+import { icdEditionOf } from './lib/icd-edition.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
@@ -53,6 +54,7 @@ export function buildPublic({ subjects, cases, questions }, { dev = false } = {}
     explanation: { correct: q.explanation.correct, choiceNotes: q.explanation.choiceNotes, point: q.explanation.point },
     sources: (q.sources || []).map((s) => ({ title: s.title, locator: s.locator, url: s.url })),
     asOf: q.asOf || '', ...(q.caseId ? { caseId: q.caseId } : {}),
+    ...(icdEditionOf(q) ? { icdEdition: icdEditionOf(q) } : {}),
     verifiedAt: q.verification?.date || null,
   }));
   for (const q of pub) q.related = relatedOf(q, pub);
