@@ -33,8 +33,24 @@
   function saveSession() {
     if (!(state && (state.screen === 'quiz' || state.screen === 'exam'))) return;
     var now = Date.now();
-    if (isMock(state) && state.screen === 'exam') C.examCheckpoint(state.exam, now, true);
-    store.set(sessionKey(state), { mode: state.mode, title: state.title, ids: state.ids, idx: state.idx, answers: state.answers, conf: state.conf, exam: state.exam || null, at: now });
+    if (isMock(state)) {
+      // 別のタブで採点・破棄された後に、古いタブの保存で途中保存を復活させない
+      if (state.exam.saved && !C.sameMock(store.get(C.KEYS.mock, null), state.exam)) return false;
+      if (state.screen === 'exam') C.examCheckpoint(state.exam, now, true);
+    }
+    var ok = store.set(sessionKey(state), { mode: state.mode, title: state.title, ids: state.ids, idx: state.idx, answers: state.answers, conf: state.conf, exam: state.exam || null, at: now });
+    if (ok && isMock(state) && !state.exam.saved) { state.exam.saved = 1; ok = store.set(C.KEYS.mock, { mode: state.mode, title: state.title, ids: state.ids, idx: state.idx, answers: state.answers, conf: state.conf, exam: state.exam, at: now }); }
+    return ok;
+  }
+  // 240問の模擬試験が、別のタブで採点・破棄されていたら、このタブの試験を終える（採点も保存もしない）
+  function mockGone() {
+    if (!(isMock(state) && state.screen === 'exam' && state.exam.saved)) return false;
+    if (C.sameMock(store.get(C.KEYS.mock, null), state.exam)) return false;
+    stopTimer(); closeModal();
+    alert('この模擬試験は、別のタブまたはウィンドウで採点または破棄されています。この画面の試験は終了します。');
+    banner('別のタブで終了した模擬試験の画面を閉じました。結果は「学習の記録」で確認できます。');
+    renderHome();
+    return true;
   }
   function clearSession() { store.remove(sessionKey(state)); }
   function warnIfNotSaved() { if (!store.ok) banner('学習データを端末に保存できませんでした（容量不足またはプライベートブラウズ）。エクスポートで控えを取ってください。'); }
@@ -58,6 +74,7 @@
     var h = '<h1>診療情報管理士 模擬問題集</h1>';
     h += '<div class="subtitle">通信教育 専門課程 科目試験対策 ・ 検証済み ' + PRO.length + '問' + (BANK.questions.length > PRO.length ? '（ほか基礎課程の参考 ' + (BANK.questions.length - PRO.length) + '問）' : '') + '</div>';
     if (!storageOk) h += '<div class="banner warn">この端末では学習データを保存できません（プライベートブラウズ等）。閉じると記録は消えます。</div>';
+    if (!store.ok) { warnIfNotSaved(); store.ok = true; } // 保存の失敗は、その次のホームで必ず知らせる（次の失敗でまた出す）
     if (bannerMsg) { h += '<div class="banner warn">' + esc(bannerMsg) + '</div>'; bannerMsg = null; }
     if (migration.migrated && S.meta && S.meta.report && !S.meta.reportSeen) {
       var rp = S.meta.report;
@@ -440,7 +457,7 @@
       var el = document.getElementById('exam-timer');
       if (el) { el.textContent = fmtTime(rem); if (rem < 300) el.classList.add('low'); }
       if (rem <= 0) { stopTimer(); finishExam(true); }
-      else if (isMock(state) && ++tick % 15 === 0) saveSession(); // 閉じられても経過が大きくずれないよう、ときどき保存する
+      else if (isMock(state) && ++tick % 15 === 0) { if (!mockGone()) saveSession(); } // 閉じられても経過が大きくずれないよう、ときどき保存する
     }, 1000);
   }
   var tick = 0;
@@ -471,8 +488,8 @@
     nextBtn.textContent = state.idx === total - 1 ? '確認して終了' : '次へ →';
     navCenter.textContent = (state.idx + 1) + ' / ' + total;
   }
-  function examSelect(i) { var id = state.ids[state.idx]; state.answers[id] = i; saveSession(); renderExam(); }
-  function toggleFlag() { var id = state.ids[state.idx]; state.exam.flags[id] = !state.exam.flags[id]; saveSession(); renderExam(); }
+  function examSelect(i) { if (mockGone()) return; var id = state.ids[state.idx]; state.answers[id] = i; saveSession(); renderExam(); }
+  function toggleFlag() { if (mockGone()) return; var id = state.ids[state.idx]; state.exam.flags[id] = !state.exam.flags[id]; saveSession(); renderExam(); }
   function examPalette() {
     var total = state.ids.length, un = 0, fl = 0;
     var h = '<div class="modal-overlay" onclick="HQ.closeModal(event)"><div class="modal wide" role="dialog" aria-modal="true"><h3>解答状況</h3><div class="palette">';
@@ -488,12 +505,28 @@
   }
   function jump(i) { closeModal(); state.idx = i; renderExam(); window.scrollTo(0, 0); }
   function leaveExam() {
-    if (!confirm(isMock(state) ? '模擬試験を中断してホームに戻りますか？\n（途中の状態は保存され、ホームから再開できます。中断している間、時間は止まります）' : '模擬試験を中断してホームに戻りますか？\n（途中の状態は保存され、ホームから再開できます。時間は進み続けます）')) return;
-    saveSession();
-    if (isMock(state)) { C.examCheckpoint(state.exam, Date.now(), false); store.set(C.KEYS.mock, { mode: state.mode, title: state.title, ids: state.ids, idx: state.idx, answers: state.answers, conf: state.conf, exam: state.exam, at: Date.now() }); }
+    if (mockGone()) return;
+    var mock = isMock(state), now = Date.now();
+    // 先に保存してから尋ねる。保存できなかったときは「保存され」と言わず、中断させない（中断すると進行が消えるため）
+    var ok = saveSession();
+    if (ok && mock) { // 中断中は時間を止める
+      C.examCheckpoint(state.exam, now, false);
+      ok = store.set(C.KEYS.mock, { mode: state.mode, title: state.title, ids: state.ids, idx: state.idx, answers: state.answers, conf: state.conf, exam: state.exam, at: now });
+    }
+    if (!ok) {
+      if (mock) C.examResume(state.exam, Date.now());
+      alert('途中の状態を端末に保存できませんでした（容量不足など）。このまま中断すると、ここまでの解答が消えます。\n試験を続けて採点まで進めるか、「一覧」から採点してください。');
+      renderExam();
+      return;
+    }
+    if (!confirm(mock ? '途中の状態を保存しました。模擬試験を中断してホームに戻りますか？\n（ホームから再開できます。中断している間、時間は止まります）' : '途中の状態を保存しました。模擬試験を中断してホームに戻りますか？\n（ホームから再開できます。時間は進み続けます）')) {
+      if (mock) { C.examResume(state.exam, Date.now()); saveSession(); }
+      return;
+    }
     stopTimer(); renderHome();
   }
   function finishExam(timeUp) {
+    if (mockGone()) return;
     closeModal();
     if (!timeUp) {
       var un = state.ids.filter(function (id) { return state.answers[id] === undefined; }).length;

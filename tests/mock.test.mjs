@@ -259,3 +259,22 @@ test('保存キー: 240問の模擬試験の途中保存は専用の枠で、書
   C.restoreBackup(store, 'last', T0);
   assert.ok(store.get(C.KEYS.mock, null), 'バックアップから戻らない');
 });
+
+test('途中保存の持ち主: 別のタブで採点・破棄された後（保存なし）や、別の模擬試験の保存は、自分のものと見なさない', () => {
+  const exam = { pausable: true, seed: 111, startedAt: T0 };
+  assert.equal(C.sameMock({ ids: ['a'], exam: { pausable: true, seed: 111, startedAt: T0, elapsedMs: 5 } }, exam), true);
+  assert.equal(C.sameMock(null, exam), false, '採点・破棄で消えた後');
+  assert.equal(C.sameMock({ ids: ['a'], exam: { seed: 222, startedAt: T0 } }, exam), false, '別の種');
+  assert.equal(C.sameMock({ ids: ['a'], exam: { seed: 111, startedAt: T0 + 1 } }, exam), false, '同じ種で始め直した別の試験');
+  assert.equal(C.sameMock({ ids: ['a'] }, exam), false);
+});
+
+test('保存の失敗: 保存領域が一杯のとき Store.set は false を返す（呼ぶ側が中断を止める判断に使う）', () => {
+  const ls = memLS(); const real = ls.setItem;
+  ls.setItem = (k, v) => { if (k === C.KEYS.mock) throw new Error('QuotaExceededError'); real(k, v); };
+  const store = new C.Store(ls);
+  assert.equal(store.set(C.KEYS.mock, { ids: ['a'] }), false);
+  assert.equal(store.ok, false);
+  assert.equal(store.get(C.KEYS.mock, null), null);
+  assert.equal(store.set(C.KEYS.session, { ids: ['a'] }), true);
+});

@@ -451,6 +451,10 @@
     exam.runningSince = running === false ? null : now;
     return exam;
   }
+  // 途中保存（saved）が、いま解いている模擬試験（exam）のものか。別のタブで採点・破棄された後の古いタブを見分ける
+  function sameMock(saved, exam) {
+    return !!(saved && saved.exam && exam && saved.exam.seed === exam.seed && saved.exam.startedAt === exam.startedAt);
+  }
   // 保存から読み直したとき: 閉じていた間は数えない
   function examResume(exam, now) {
     if (exam.pausable) exam.runningSince = now;
@@ -567,7 +571,7 @@
     dayKey: dayKey, parseDate: parseDate, startOfDay: startOfDay, shuffle: shuffle, rng: rng,
     proQuestions: proQuestions, buildExam: buildExam, scoreExam: scoreExam,
     MOCK_CONFIG: MOCK_CONFIG, mockConfig: mockConfig, allocateMock: allocateMock, buildMock: buildMock,
-    examRemainingMs: examRemainingMs, examElapsedMs: examElapsedMs, examCheckpoint: examCheckpoint, examResume: examResume,
+    examRemainingMs: examRemainingMs, examElapsedMs: examElapsedMs, examCheckpoint: examCheckpoint, examResume: examResume, sameMock: sameMock,
     migrate: migrate, exportData: exportData, importData: importData, backupNow: backupNow, restoreBackup: restoreBackup, resetAll: resetAll,
   };
 });

@@ -293,6 +293,54 @@ async function run(browserType, deviceName, ctxOpts) {
     await page.click('.modal-cancel');
     await page.evaluate(() => { localStorage.removeItem('himq_v8_session'); window.HQ.home(); });
   });
+  await check('240問の模擬試験: 保存領域が一杯のときは中断させず、進行を消さない', async () => {
+    await page.click('button.btn-accent:has-text("模擬試験")'); await page.click('#mock-start'); await page.waitForSelector('#exam-timer');
+    await page.click('.choice-btn >> nth=0'); await page.click('#nextBtn'); await page.click('.choice-btn >> nth=0');
+    // 以後、途中保存の書き込みだけを失敗させる（容量不足の再現）
+    await page.evaluate(() => { const real = Storage.prototype.setItem; window.__realSet = real; Storage.prototype.setItem = function (k, v) { if (k === 'himq_v8_mock') throw new DOMException('full', 'QuotaExceededError'); return real.call(this, k, v); }; });
+    const seen = []; const onDialog = (d) => seen.push(d.message()); page.on('dialog', onDialog);
+    await page.click('#nextBtn'); await page.click('.choice-btn >> nth=0'); // 3問目（保存は失敗する）
+    await page.click('.back-btn');
+    await page.waitForFunction(() => window.HQ._state().screen === 'exam');
+    assert(await page.$('#exam-timer'), '保存に失敗したのに中断してホームへ戻った');
+    assert(seen.some((m) => /保存できませんでした/.test(m)), `保存の失敗を知らせていない: ${seen.join(' / ')}`);
+    assert(!seen.some((m) => /保存しました|保存され/.test(m)), `保存できていないのに保存したと言っている: ${seen.join(' / ')}`);
+    const st = await page.evaluate(() => { const s = window.HQ._state(); return { ans: Object.keys(s.answers).length, running: s.exam.runningSince !== null }; });
+    assert(st.ans === 3 && st.running, `進行が残っていない ${JSON.stringify(st)}`);
+    // 保存できるようになれば、確認の文は「保存しました」になり、中断できる
+    await page.evaluate(() => { Storage.prototype.setItem = window.__realSet; });
+    seen.length = 0;
+    await page.click('.back-btn'); await page.waitForSelector('#mock-banner');
+    assert(seen.some((m) => /途中の状態を保存しました/.test(m)), `確認の文: ${seen.join(' / ')}`);
+    assert(/解答 3\/240問/.test(await page.textContent('#mock-banner')), '中断後の表示');
+    assert(/保存できませんでした/.test(await page.textContent('.banner.warn')), 'ホームに保存の失敗の警告がない');
+    page.off('dialog', onDialog);
+  });
+  await check('240問の模擬試験: 別のタブで採点・破棄された後、古いタブの保存で「中断中」が復活しない', async () => {
+    await page.click('#mock-banner >> text=再開'); await page.waitForSelector('#exam-timer');
+    const before = await page.evaluate(() => (JSON.parse(localStorage.getItem('himq_v8_exams')) || []).length);
+    // 別のタブが採点して途中保存を消したことにする
+    await page.evaluate(() => localStorage.removeItem('himq_v8_mock'));
+    const seen = []; const onDialog = (d) => seen.push(d.message()); page.on('dialog', onDialog);
+    await page.click('.choice-btn >> nth=1'); // 古いタブでの操作（保存が走る）
+    await page.waitForSelector('.tiles');
+    assert(seen.some((m) => /別のタブ/.test(m)), `知らせていない: ${seen.join(' / ')}`);
+    assert(!(await page.$('#mock-banner')), '採点済みの模擬試験が「中断中」に出ている');
+    const after = await page.evaluate(() => ({ mock: localStorage.getItem('himq_v8_mock'), n: (JSON.parse(localStorage.getItem('himq_v8_exams')) || []).length }));
+    assert(after.mock === null, '途中保存が復活した');
+    assert(after.n === before, '古いタブが二重に採点した');
+    // 15秒ごとの自動保存と同じ経路（保存の関数）でも復活しない: 試験の画面のまま保存キーだけが消えた状態を作る
+    await page.click('button.btn-accent:has-text("模擬試験")'); await page.click('#mock-start'); await page.waitForSelector('#exam-timer');
+    await page.evaluate(() => localStorage.removeItem('himq_v8_mock'));
+    await page.evaluate(() => window.dispatchEvent(new Event('beforeunload'))); // 画面を閉じるときの保存
+    assert((await page.evaluate(() => localStorage.getItem('himq_v8_mock'))) === null, '閉じるときの保存で復活した');
+    await page.click('.pal-open').catch(() => {}); // 一覧 → 採点を押しても採点しない
+    await page.evaluate(() => window.HQ.finishExam());
+    await page.waitForSelector('.tiles');
+    assert((await page.evaluate(() => (JSON.parse(localStorage.getItem('himq_v8_exams')) || []).length)) === before, '消えた試験を採点した');
+    page.off('dialog', onDialog);
+    await page.evaluate(() => { window.HQ._store.ok = true; window.HQ.home(); });
+  });
   await check('弱点集中（サブトピック単位）', async () => {
     await page.evaluate(() => {
       const S = window.HQ._S, qs = window.HIMQ_BANK.questions;
