@@ -12,7 +12,7 @@
   var LOG_MAX = 300;
   var K = {
     meta: 'himq_v8_meta', q: 'himq_v8_q', bm: 'himq_v8_bm', exams: 'himq_v8_exams', log: 'himq_v8_log',
-    legacy: 'himq_v8_legacy', session: 'himq_v8_session', backupV7: 'himq_backup_v7', backupLast: 'himq_backup_last',
+    legacy: 'himq_v8_legacy', session: 'himq_v8_session', mock: 'himq_v8_mock', backupV7: 'himq_backup_v7', backupLast: 'himq_backup_last',
   };
   var CONF = { s: '自信あり', u: '迷った', g: '勘' };
 
@@ -289,10 +289,27 @@
     var pick = shuffle(a, rand).concat(shuffle(b, rand), shuffle(c, rand), shuffle(d, rand)).slice(0, count);
     return { ids: shuffle(pick, rand).map(function (q) { return q.id; }), weak: weak };
   };
-  State.prototype.wrongList = function (qs) {
-    var self = this;
-    return qs.filter(function (q) { var r = self.q[q.id]; return r && r.wf; })
+  // 誤答リスト。opts.dueOnly を付けると、次回復習推奨日（d）が来た問題だけを返す（間隔を空けて再出題するため）
+  State.prototype.wrongList = function (qs, opts) {
+    var self = this, dueOnly = !!(opts && opts.dueOnly), now = (opts && opts.now) || Date.now();
+    return qs.filter(function (q) { var r = self.q[q.id]; return r && r.wf && (!dueOnly || (r.d || 0) <= now); })
       .sort(function (x, y) { return (self.q[x.id].d || 0) - (self.q[y.id].d || 0); }).map(function (q) { return q.id; });
+  };
+  // 復習の予定: 誤答リストの問題を、次回復習推奨日ごとに数える（今日まで／明日／2〜7日後／それより先）
+  State.prototype.reviewSchedule = function (qs, now) {
+    now = now || Date.now();
+    var self = this, t0 = startOfDay(now), o = { due: 0, tomorrow: 0, week: 0, later: 0, total: 0 };
+    qs.forEach(function (q) {
+      var r = self.q[q.id];
+      if (!r || !r.wf) return;
+      o.total++;
+      var d = r.d || 0;
+      if (d <= now) o.due++;
+      else if (d < t0 + 2 * DAY) o.tomorrow++;
+      else if (d < t0 + 8 * DAY) o.week++;
+      else o.later++;
+    });
+    return o;
   };
 
   // ---------- 模擬試験 ----------
@@ -345,6 +362,103 @@
     });
     r.pct = r.total ? Math.round(r.correct / r.total * 100) : 0;
     return r;
+  }
+
+  // ---------- 240問の模擬試験（本アプリ独自の構成。設定で変えられる） ----------
+  // 認定試験・科目試験の問題数は公式の公開資料で確認できない（docs/exam-research.md §8）。ここの数字は公式の構成ではない。
+  // total: 出題数 / minutes: 制限時間 / course: 出題する課程 / split: 'equal'（科目に均等）か 'proportional'（バンクの問題数に比例）
+  // perSubject: { 科目ID: 問題数 } を書くと split より優先し、合計が出題数になる / order: 'subject'（科目順）か 'shuffled'
+  var MOCK_CONFIG = { type: 'mock240', title: '240問 模擬試験', total: 240, minutes: 288, course: '専門', split: 'equal', perSubject: null, order: 'subject' };
+  function mockConfig(over) {
+    var c = {}, k;
+    for (k in MOCK_CONFIG) c[k] = MOCK_CONFIG[k];
+    for (k in (over || {})) if (over[k] !== undefined) c[k] = over[k];
+    return c;
+  }
+  // 科目ごとの出題数を決める（乱数を使わない。同じ入力なら同じ結果）。avail: { 科目ID: 出題できる問題数 }
+  // ある科目の問題が配分に足りないときは、その科目は全問を出し、足りない分をほかの科目へ科目順に1問ずつ回す。
+  // バンク全体が出題数に足りないときは、あるだけを出す（complete: false）。
+  function allocateMock(avail, cfg) {
+    cfg = mockConfig(cfg);
+    var subs = Object.keys(avail).filter(function (s) { return avail[s] > 0; }).sort();
+    var want = {}, alloc = {}, total, sumAvail = 0;
+    subs.forEach(function (s) { sumAvail += avail[s]; want[s] = 0; });
+    if (cfg.perSubject) {
+      total = 0;
+      Object.keys(cfg.perSubject).sort().forEach(function (s) { var n = Math.max(0, Math.floor(cfg.perSubject[s]) || 0); want[s] = n; total += n; });
+    } else {
+      total = Math.max(0, Math.floor(cfg.total) || 0);
+      if (subs.length && cfg.split === 'proportional') { // 最大剰余法
+        var rest = total, fr = [];
+        subs.forEach(function (s) { var x = total * avail[s] / sumAvail; want[s] = Math.floor(x); rest -= want[s]; fr.push([s, x - Math.floor(x)]); });
+        fr.sort(function (a, b) { return b[1] - a[1] || (a[0] < b[0] ? -1 : 1); });
+        for (var i = 0; i < rest; i++) want[fr[i % fr.length][0]]++;
+      } else if (subs.length) { // 均等。割り切れない分は科目順に1問ずつ
+        var base = Math.floor(total / subs.length), rem = total - base * subs.length;
+        subs.forEach(function (s, j) { want[s] = base + (j < rem ? 1 : 0); });
+      }
+    }
+    var used = 0, shortages = [];
+    Object.keys(want).sort().forEach(function (s) {
+      var have = avail[s] || 0;
+      alloc[s] = Math.min(want[s], have); used += alloc[s];
+      if (want[s] > have) shortages.push({ subject: s, want: want[s], have: have });
+    });
+    var moved = 0, progressed = true;
+    while (used < total && progressed) {
+      progressed = false;
+      for (var k = 0; k < subs.length && used < total; k++) {
+        if (alloc[subs[k]] < avail[subs[k]]) { alloc[subs[k]]++; used++; moved++; progressed = true; }
+      }
+    }
+    Object.keys(alloc).forEach(function (s) { if (!alloc[s]) delete alloc[s]; });
+    return { alloc: alloc, want: want, total: used, requested: total, shortages: shortages, redistributed: moved, complete: used === total };
+  }
+  // 出題を組む。opts.seed を渡すと同じ出題を再現できる（渡さなければ種を作って返す）
+  function buildMock(bank, cfg, opts) {
+    cfg = mockConfig(cfg); opts = opts || {};
+    var seed = (opts.seed === undefined || opts.seed === null) ? (Math.floor(Math.random() * 4294967295) + 1) : opts.seed;
+    var rand = rng(seed), bySub = {}, avail = {};
+    bank.questions.forEach(function (q) { if (!cfg.course || q.course === cfg.course) (bySub[q.subject] = bySub[q.subject] || []).push(q); });
+    Object.keys(bySub).forEach(function (s) { avail[s] = bySub[s].length; });
+    var plan = allocateMock(avail, cfg), ids = [];
+    Object.keys(plan.alloc).sort().forEach(function (s) {
+      ids = ids.concat(shuffle(bySub[s], rand).slice(0, plan.alloc[s]).map(function (q) { return q.id; }));
+    });
+    if (cfg.order === 'shuffled') ids = shuffle(ids, rand);
+    // 出題数が規定より少ないときは時間も比例して短くする（1問あたりの時間は同じ）
+    var minutes = plan.complete || !plan.requested ? cfg.minutes : Math.max(5, Math.round(cfg.minutes * ids.length / plan.requested));
+    return { type: cfg.type, title: cfg.title, ids: ids, minutes: minutes, seed: seed, alloc: plan.alloc, requested: plan.requested, shortages: plan.shortages, complete: plan.complete };
+  }
+
+  // ---------- 模擬試験の時間 ----------
+  // 従来の模擬試験: 開始時刻からの経過（中断中も進む）。pausable な試験（240問）: 解いている間だけ進む。
+  // elapsedMs は保存した時点までの経過、runningSince はそこから先を数え始めた時刻（中断中は null）。
+  function examRemainingMs(exam, now) {
+    var limit = (exam.minutes || 0) * 60000;
+    if (!exam.pausable) return Math.max(0, (exam.startedAt || 0) + limit - now);
+    var run = exam.runningSince ? Math.max(0, now - exam.runningSince) : 0;
+    return Math.max(0, limit - (exam.elapsedMs || 0) - run);
+  }
+  function examElapsedMs(exam, now) {
+    if (!exam.pausable) return Math.max(0, now - (exam.startedAt || now));
+    return (exam.elapsedMs || 0) + (exam.runningSince ? Math.max(0, now - exam.runningSince) : 0);
+  }
+  // 経過を確定する（保存の直前に呼ぶ）。running=false で中断
+  function examCheckpoint(exam, now, running) {
+    if (!exam.pausable) return exam;
+    exam.elapsedMs = examElapsedMs(exam, now);
+    exam.runningSince = running === false ? null : now;
+    return exam;
+  }
+  // 途中保存（saved）が、いま解いている模擬試験（exam）のものか。別のタブで採点・破棄された後の古いタブを見分ける
+  function sameMock(saved, exam) {
+    return !!(saved && saved.exam && exam && saved.exam.seed === exam.seed && saved.exam.startedAt === exam.startedAt);
+  }
+  // 保存から読み直したとき: 閉じていた間は数えない
+  function examResume(exam, now) {
+    if (exam.pausable) exam.runningSince = now;
+    return exam;
   }
 
   // ---------- 旧版（v2: 章ID＋配列インデックス）からの移行 ----------
@@ -456,6 +570,8 @@
     Store: Store, State: State, nextRec: nextRec, isMastered: isMastered, isDue: isDue, level: level, emptyRec: emptyRec,
     dayKey: dayKey, parseDate: parseDate, startOfDay: startOfDay, shuffle: shuffle, rng: rng,
     proQuestions: proQuestions, buildExam: buildExam, scoreExam: scoreExam,
+    MOCK_CONFIG: MOCK_CONFIG, mockConfig: mockConfig, allocateMock: allocateMock, buildMock: buildMock,
+    examRemainingMs: examRemainingMs, examElapsedMs: examElapsedMs, examCheckpoint: examCheckpoint, examResume: examResume, sameMock: sameMock,
     migrate: migrate, exportData: exportData, importData: importData, backupNow: backupNow, restoreBackup: restoreBackup, resetAll: resetAll,
   };
 });
