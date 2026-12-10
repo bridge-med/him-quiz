@@ -27,8 +27,16 @@
   function pct(x) { return x === null || x === undefined ? '—' : Math.round(x * 100) + '%'; }
   function subjLabel(s) { return s.course === '専門' ? '第' + s.no + '科目' : '基礎課程'; }
   function qsOf(filter) { return BANK.questions.filter(filter); }
-  function saveSession() { if (state && state.screen === 'quiz' || state && state.screen === 'exam') store.set(C.KEYS.session, { mode: state.mode, title: state.title, ids: state.ids, idx: state.idx, answers: state.answers, conf: state.conf, exam: state.exam || null, at: Date.now() }); }
-  function clearSession() { store.remove(C.KEYS.session); }
+  // 途中の保存は2枠。240問の模擬試験（中断中は時間を止める）は専用の枠に置き、ほかの演習を始めても消えない
+  function isMock(st) { return !!(st && st.exam && st.exam.pausable); }
+  function sessionKey(st) { return isMock(st) ? C.KEYS.mock : C.KEYS.session; }
+  function saveSession() {
+    if (!(state && (state.screen === 'quiz' || state.screen === 'exam'))) return;
+    var now = Date.now();
+    if (isMock(state) && state.screen === 'exam') C.examCheckpoint(state.exam, now, true);
+    store.set(sessionKey(state), { mode: state.mode, title: state.title, ids: state.ids, idx: state.idx, answers: state.answers, conf: state.conf, exam: state.exam || null, at: now });
+  }
+  function clearSession() { store.remove(sessionKey(state)); }
   function warnIfNotSaved() { if (!store.ok) banner('学習データを端末に保存できませんでした（容量不足またはプライベートブラウズ）。エクスポートで控えを取ってください。'); }
   var bannerMsg = null;
   function banner(m) { bannerMsg = m; }
@@ -45,7 +53,7 @@
     var st = S.stats(PRO, now);
     var recent = S.recentAccuracy(50);
     var plan = S.plan(PRO, now);
-    var wrongN = S.wrongList(BANK.questions).length;
+    var sched = S.reviewSchedule(BANK.questions, now), wrongN = sched.total;
     var bmN = S.bm.filter(function (id) { return BY[id]; }).length;
     var h = '<h1>診療情報管理士 模擬問題集</h1>';
     h += '<div class="subtitle">通信教育 専門課程 科目試験対策 ・ 検証済み ' + PRO.length + '問' + (BANK.questions.length > PRO.length ? '（ほか基礎課程の参考 ' + (BANK.questions.length - PRO.length) + '問）' : '') + '</div>';
@@ -58,6 +66,10 @@
     var sess = store.get(C.KEYS.session, null);
     if (sess && sess.ids && sess.ids.length && Date.now() - (sess.at || 0) < 3 * C.DAY) {
       h += '<div class="banner">前回の続き: ' + esc(sess.title) + '（' + (Object.keys(sess.answers || {}).length) + '/' + sess.ids.length + '問）<span class="banner-actions"><button class="link-btn" onclick="HQ.resume()">再開</button><button class="link-btn" onclick="HQ.discardSession()">破棄</button></span></div>';
+    }
+    var mk = store.get(C.KEYS.mock, null);
+    if (mk && mk.ids && mk.ids.length && mk.exam) {
+      h += '<div class="banner" id="mock-banner">中断中の模擬試験: ' + esc(mk.title) + '（解答 ' + (Object.keys(mk.answers || {}).length) + '/' + mk.ids.length + '問 ・ 残り ' + fmtTime(Math.round(C.examRemainingMs(mk.exam, mk.at || Date.now()) / 1000)) + '）<span class="banner-actions"><button class="link-btn" onclick="HQ.resume(\'mock\')">再開</button><button class="link-btn" onclick="HQ.discardSession(\'mock\')">破棄</button></span></div>';
     }
     // ダッシュボード
     h += '<div class="tiles">';
@@ -85,6 +97,7 @@
     h += '<button class="btn btn-accent" onclick="HQ.examMenu()">模擬試験</button>';
     h += '<div class="two-col"><button class="btn btn-secondary" onclick="HQ.startWrong()">誤答の復習' + (wrongN ? '<span class="badge">' + wrongN + '</span>' : '') + '</button>';
     h += '<button class="btn btn-secondary" onclick="HQ.startBookmarks()">ブックマーク' + (bmN ? '<span class="badge">' + bmN + '</span>' : '') + '</button></div>';
+    if (wrongN) h += '<p class="muted review-sched" id="review-sched">誤答の復習の予定: 今日 ' + sched.due + '問 ・ 明日 ' + sched.tomorrow + '問 ・ 7日以内 ' + sched.week + '問' + (sched.later ? ' ・ それ以降 ' + sched.later + '問' : '') + '（正答したら間隔を空けて、もう一度出します）</p>';
     h += '<button class="btn btn-secondary" onclick="HQ.startRandom()">全科目ランダム</button>';
     h += '</div>';
     // 科目
@@ -223,11 +236,21 @@
     if (!r.ids.length) { alert('まだ弱点を判定できるほどの解答がありません。サブトピックごとに3問以上解くと、正答率の低いサブトピックと、その未演習の類題を集中して出題します。'); return; }
     startPractice('weak', '弱点集中', r.ids);
   }
+  // 誤答の復習: 次回復習推奨日が来た問題（今日の分）を先に出す。今日すでに正答した問題は、日を空けてから出す
   function startWrong() {
-    var ids = S.wrongList(BANK.questions);
-    if (!ids.length) { alert('誤答の復習対象はありません。'); return; }
-    startPractice('wrong', '誤答の復習', ids);
+    var all = S.wrongList(BANK.questions);
+    if (!all.length) { alert('誤答の復習対象はありません。'); return; }
+    var due = S.wrongList(BANK.questions, { dueOnly: true });
+    if (due.length === all.length) return startPractice('wrong', '誤答の復習', all);
+    var h = '<div class="modal-overlay" onclick="HQ.closeModal(event)"><div class="modal" role="dialog" aria-modal="true"><h3>誤答の復習</h3>';
+    h += '<div class="modal-sub">正答した問題は、間隔を空けてからもう一度出します。誤答リストから外れるのは、異なる2日に正答したときです。</div><div class="modal-options">';
+    if (due.length) h += '<button class="modal-opt" id="wrong-due" onclick="HQ.startWrongSet(true)"><span class="opt-num">今日の分 ' + due.length + '問</span> <span class="opt-desc">復習の日が来た問題</span></button>';
+    else h += '<p class="muted" id="wrong-none-due">今日の分は終わりました。残りの ' + all.length + '問は、復習の日が来てから出します。</p>';
+    h += '<button class="modal-opt" id="wrong-all" onclick="HQ.startWrongSet(false)"><span class="opt-num">すべて ' + all.length + '問</span> <span class="opt-desc">復習の日の前の問題も含める</span></button>';
+    h += '</div><button class="modal-cancel" onclick="HQ.closeModal()">キャンセル</button></div></div>';
+    closeModal(); var div = document.createElement('div'); div.id = 'modal-root'; div.innerHTML = h; document.body.appendChild(div);
   }
+  function startWrongSet(dueOnly) { closeModal(); startPractice('wrong', '誤答の復習', S.wrongList(BANK.questions, { dueOnly: dueOnly })); }
   function startBookmarks() {
     var ids = S.bm.filter(function (id) { return BY[id]; });
     if (!ids.length) { alert('ブックマークはありません。'); return; }
@@ -373,13 +396,27 @@
   function stopTimer() { if (timer) { clearInterval(timer); timer = null; } }
   function examMenu() {
     var h = '<div class="modal-overlay" onclick="HQ.closeModal(event)"><div class="modal" role="dialog" aria-modal="true"><h3>模擬試験</h3>';
-    h += '<div class="modal-sub">本アプリ独自の形式です。科目試験の公式な出題数・時間は公開資料で確認できないため、合格基準（各科目100点満点で60点以上）だけを目安に表示します。試験中は正誤と解説を表示しません。</div><div class="modal-options">';
+    var mc = C.MOCK_CONFIG, mp = C.allocateMock(countBySubject(mc.course), mc);
+    h += '<div class="modal-sub">本アプリ独自の形式です。科目試験・認定試験の公式な出題数は公開資料で確認できないため、合格基準（各科目100点満点で60点以上）だけを目安に表示します。試験中は正誤と解説を表示しません。</div><div class="modal-options scroll">';
+    h += '<button class="modal-opt" id="mock-start" onclick="HQ.startMock()"><span class="opt-num">' + mp.total + '問 ・ ' + mockMinutes(mp) + '分</span> <span class="opt-desc">専門課程' + Object.keys(mp.alloc).length + '科目から' + (mc.split === 'equal' && !mc.perSubject && !mp.shortages.length ? '各' + Math.floor(mp.total / Object.keys(mp.alloc).length) + '問' : '配分') + '。中断すると時間が止まり、続きから再開できます</span></button>';
     h += '<button class="modal-opt" onclick="HQ.startExam(\'full\')"><span class="opt-num">全範囲 50問 ・ 60分</span> <span class="opt-desc">専門課程12科目から配分</span></button>';
     h += '<button class="modal-opt" onclick="HQ.subjectExamMenu()"><span class="opt-num">科目別 20問 ・ 25分</span> <span class="opt-desc">科目を選ぶ</span></button>';
     h += '<button class="modal-opt" onclick="HQ.startExam(\'icd\')"><span class="opt-num">ICD-10集中 30問 ・ 40分</span> <span class="opt-desc">国際統計分類Ⅰ・Ⅱ</span></button>';
     h += '<button class="modal-opt" onclick="HQ.startExam(\'summary\')"><span class="opt-num">退院時要約集中 約16問 ・ 30分</span> <span class="opt-desc">架空症例の読み取り</span></button>';
     h += '</div><button class="modal-cancel" onclick="HQ.closeModal()">キャンセル</button></div></div>';
     closeModal(); var div = document.createElement('div'); div.id = 'modal-root'; div.innerHTML = h; document.body.appendChild(div);
+  }
+  function countBySubject(course) { var o = {}; BANK.questions.forEach(function (q) { if (!course || q.course === course) o[q.subject] = (o[q.subject] || 0) + 1; }); return o; }
+  function mockMinutes(plan) { var mc = C.MOCK_CONFIG; return plan.complete ? mc.minutes : Math.max(5, Math.round(mc.minutes * plan.total / plan.requested)); }
+  // 240問の模擬試験（構成は js/core.js の MOCK_CONFIG）。途中の状態は専用の枠に保存する
+  function startMock(seed) {
+    closeModal();
+    if (store.get(C.KEYS.mock, null) && !confirm('中断中の模擬試験があります。破棄して新しく始めますか？')) return;
+    var ex = C.buildMock(BANK, null, { seed: seed });
+    if (!ex.ids.length) { alert('この模擬試験に出題できる問題がまだありません。'); return; }
+    var now = Date.now();
+    state = { screen: 'exam', mode: 'exam', title: ex.title, ids: ex.ids, idx: 0, answers: {}, conf: {}, exam: { type: ex.type, subject: null, startedAt: now, minutes: ex.minutes, flags: {}, pausable: true, elapsedMs: 0, runningSince: now, seed: ex.seed, alloc: ex.alloc } };
+    saveSession(); startTimer(); renderExam();
   }
   function subjectExamMenu() {
     var h = '<div class="modal-overlay" onclick="HQ.closeModal(event)"><div class="modal" role="dialog" aria-modal="true"><h3>科目別模擬試験</h3><div class="modal-sub">20問・25分（独自形式）</div><div class="modal-options scroll">';
@@ -403,10 +440,15 @@
       var el = document.getElementById('exam-timer');
       if (el) { el.textContent = fmtTime(rem); if (rem < 300) el.classList.add('low'); }
       if (rem <= 0) { stopTimer(); finishExam(true); }
+      else if (isMock(state) && ++tick % 15 === 0) saveSession(); // 閉じられても経過が大きくずれないよう、ときどき保存する
     }, 1000);
   }
-  function remaining() { return Math.max(0, Math.round((state.exam.startedAt + state.exam.minutes * 60000 - Date.now()) / 1000)); }
-  function fmtTime(sec) { var m = Math.floor(sec / 60), s = sec % 60; return m + ':' + (s < 10 ? '0' : '') + s; }
+  var tick = 0;
+  function remaining() { return Math.round(C.examRemainingMs(state.exam, Date.now()) / 1000); }
+  function fmtTime(sec) { // 1時間以上は 時:分:秒
+    var hh = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), s = sec % 60;
+    return (hh ? hh + ':' + (m < 10 ? '0' : '') : '') + m + ':' + (s < 10 ? '0' : '') + s;
+  }
   function renderExam() {
     state.screen = 'exam';
     bnav.classList.remove('hidden');
@@ -417,6 +459,7 @@
     var prevQ = state.idx > 0 ? BY[state.ids[state.idx - 1]] : null;
     h += caseHtml(q, !prevQ || prevQ.caseId !== q.caseId);
     h += '<div class="q-card exam fade-in">';
+    if (isMock(state) && SUBJ[q.subject]) h += '<div class="meta-chips"><span class="chip">' + esc(subjLabel(SUBJ[q.subject])) + ' ' + esc(SUBJ[q.subject].short) + '</span></div>';
     h += '<button class="flag-btn' + (flagged ? ' on' : '') + '" aria-pressed="' + flagged + '" onclick="HQ.toggleFlag()">' + (flagged ? '見直し ✓' : '見直す') + '</button>';
     h += '<div class="q-text">Q' + (state.idx + 1) + '. ' + esc(q.question) + '</div><div class="choices">';
     q.choices.forEach(function (c, i) { h += '<button class="choice-btn' + (ans === i ? ' selected' : '') + '" aria-pressed="' + (ans === i) + '" onclick="HQ.select(' + i + ')"><span class="result-icon">' + LABELS[i] + '.</span> ' + esc(c) + '</button>'; });
@@ -445,8 +488,10 @@
   }
   function jump(i) { closeModal(); state.idx = i; renderExam(); window.scrollTo(0, 0); }
   function leaveExam() {
-    if (!confirm('模擬試験を中断してホームに戻りますか？\n（途中の状態は保存され、ホームから再開できます。時間は進み続けます）')) return;
-    saveSession(); stopTimer(); renderHome();
+    if (!confirm(isMock(state) ? '模擬試験を中断してホームに戻りますか？\n（途中の状態は保存され、ホームから再開できます。中断している間、時間は止まります）' : '模擬試験を中断してホームに戻りますか？\n（途中の状態は保存され、ホームから再開できます。時間は進み続けます）')) return;
+    saveSession();
+    if (isMock(state)) { C.examCheckpoint(state.exam, Date.now(), false); store.set(C.KEYS.mock, { mode: state.mode, title: state.title, ids: state.ids, idx: state.idx, answers: state.answers, conf: state.conf, exam: state.exam, at: Date.now() }); }
+    stopTimer(); renderHome();
   }
   function finishExam(timeUp) {
     closeModal();
@@ -458,7 +503,8 @@
     var res = C.scoreExam(BANK, state.ids, state.answers);
     var now = Date.now();
     res.at = now; res.title = state.title; res.type = state.exam.type; res.subject = state.exam.subject;
-    res.dur = Math.round((now - state.exam.startedAt) / 1000);
+    res.dur = Math.round(C.examElapsedMs(state.exam, now) / 1000);
+    if (isMock(state)) { res.seed = state.exam.seed; res.alloc = state.exam.alloc; res.minutes = state.exam.minutes; }
     res.timeUp = !!timeUp;
     // 模擬試験の解答も学習履歴に記録（未解答は記録しない）
     state.ids.forEach(function (id) { var a = state.answers[id]; if (a !== undefined) S.answer(id, a === BY[id].answer, { mode: 'exam', ts: now }); });
@@ -474,6 +520,7 @@
     h += '<div class="pass ' + (res.pct >= 60 ? 'ok' : 'ng') + '">' + (res.pct >= 60 ? '60%以上（合格基準の目安を超えています）' : '60%未満（合格基準の目安に届いていません）') + '</div>';
     if (res.unanswered) h += '<div class="muted">未解答 ' + res.unanswered + '問</div>';
     h += '<p class="muted small">合格基準「各科目100点満点で60点以上」は公式情報。この模擬試験の出題数・時間・配分は本アプリ独自です。</p>';
+    if (res.seed) h += '<p class="muted small" id="mock-seed">出題の番号 ' + esc(res.seed) + '（同じ番号で同じ出題を再現できます）</p>';
     h += '<div class="subj-table">';
     Object.keys(res.perSubject).sort().forEach(function (sid) { var p = res.perSubject[sid], r = p[1] ? Math.round(p[0] / p[1] * 100) : 0; h += '<div class="st-row"><span>' + esc(SUBJ[sid] ? SUBJ[sid].short : sid) + '</span><strong class="' + (r >= 60 ? 'ok' : 'ng') + '">' + p[0] + '/' + p[1] + '（' + r + '%）</strong></div>'; });
     h += '</div></div>';
@@ -497,13 +544,17 @@
   }
 
   // ================= 再開 =================
-  function resume() {
-    var s = store.get(C.KEYS.session, null); if (!s) return renderHome();
+  function resume(which) {
+    var s = store.get(which === 'mock' ? C.KEYS.mock : C.KEYS.session, null); if (!s) return renderHome();
     state = { screen: s.exam ? 'exam' : 'quiz', mode: s.mode, title: s.title, ids: s.ids.filter(function (id) { return BY[id]; }), idx: Math.min(s.idx || 0, s.ids.length - 1), answers: s.answers || {}, conf: s.conf || {}, snap: {}, exam: s.exam };
     if (!state.ids.length) { clearSession(); return renderHome(); }
-    if (state.exam) { if (remaining() <= 0) return finishExam(true); startTimer(); renderExam(); } else renderQuiz();
+    if (state.exam) { C.examResume(state.exam, Date.now()); if (remaining() <= 0) return finishExam(true); startTimer(); renderExam(); } else renderQuiz();
   }
-  function discardSession() { clearSession(); renderHome(); }
+  function discardSession(which) {
+    if (which === 'mock') { if (!confirm('中断中の模擬試験を破棄しますか？（解答は記録されません）')) return; store.remove(C.KEYS.mock); }
+    else store.remove(C.KEYS.session);
+    renderHome();
+  }
 
   // ================= データ =================
   function exportData() {
@@ -557,7 +608,7 @@
     home: renderHome, openSubject: openSubject, startSubject: startSubject, startSubjectSmart: startSubjectSmart, startSubtopic: startSubtopic,
     startRandom: startRandom, startToday: startToday, startSkima: startSkima, startWeak: startWeak, startWrong: startWrong, startBookmarks: startBookmarks,
     startRelated: startRelated, select: select, setConf: setConf, toggleBookmark: toggleBookmark, closeModal: closeModal, confirmCount: confirmCount,
-    examMenu: examMenu, subjectExamMenu: subjectExamMenu, startExam: startExam, examPalette: examPalette, jump: jump, toggleFlag: toggleFlag,
+    examMenu: examMenu, subjectExamMenu: subjectExamMenu, startExam: startExam, startMock: startMock, startWrongSet: startWrongSet, examPalette: examPalette, jump: jump, toggleFlag: toggleFlag,
     finishExam: function () { finishExam(false); }, leaveExam: leaveExam, reviewExam: reviewExam,
     backToResults: function () { if (state.result) renderExamResults(state.result); else renderHome(); },
     practiceIds: function (s) { startPractice('retry', '解き直し', s.split(',').filter(function (id) { return BY[id]; })); },

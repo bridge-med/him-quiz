@@ -140,7 +140,10 @@ async function run(browserType, deviceName, ctxOpts) {
     await page.click('.back-btn');
   });
   await check('誤答の復習（移行した誤答を含む）', async () => {
-    await page.click('button:has-text("誤答の復習")'); await page.waitForSelector('.q-card');
+    // 今日すでに正答した誤答（復習の日の前）があると、今日の分かすべてかを選ぶ画面が出る
+    await page.click('button:has-text("誤答の復習")');
+    await page.waitForSelector('.q-card, #wrong-all');
+    if (await page.$('#wrong-all')) { await page.click((await page.$('#wrong-due')) ? '#wrong-due' : '#wrong-all'); await page.waitForSelector('.q-card'); }
     await page.click('.back-btn');
   });
   await check('ブックマーク（移行分を含む）', async () => {
@@ -198,6 +201,97 @@ async function run(browserType, deviceName, ctxOpts) {
     await page.click('text=再開'); await page.waitForSelector('#exam-timer');
     await page.click('.pal-open'); await page.click('text=解答を終了して採点する'); await page.waitForSelector('.pass');
     await page.click('button:has-text("ホームに戻る")');
+  });
+  await check('240問の模擬試験: 開始 → 回答 → 中断 → 別の演習 → 再読み込み → 再開（時間は止まる）', async () => {
+    await page.click('button.btn-accent:has-text("模擬試験")');
+    const label = await page.textContent('#mock-start');
+    assert(/240問 ・ 288分/.test(label) && /12科目から各20問/.test(label), `メニューの表示: ${label}`);
+    await noOverflow(page, 'exam menu');
+    await page.click('#mock-start');
+    await page.waitForSelector('#exam-timer');
+    const st = await page.evaluate(() => { const s = window.HQ._state(); const by = {}; s.ids.forEach((id) => { const q = window.HIMQ_BANK.questions.find((x) => x.id === id); by[q.subject] = (by[q.subject] || 0) + 1; }); return { n: s.ids.length, uniq: new Set(s.ids).size, by, pausable: s.exam.pausable, seed: s.exam.seed, timer: document.getElementById('exam-timer').textContent, counter: document.getElementById('navCenter').textContent }; });
+    assert(st.n === 240 && st.uniq === 240, `出題数 ${st.n} / 重複なし ${st.uniq}`);
+    assert(Object.keys(st.by).length === 12 && Object.values(st.by).every((n) => n === 20), `科目の配分 ${JSON.stringify(st.by)}`);
+    assert(st.pausable === true && st.seed > 0, 'pausable/seed');
+    assert(/^4:4[78]:\d\d$/.test(st.timer), `残り時間の表示 ${st.timer}`);
+    assert(st.counter === '1 / 240', st.counter);
+    // 同じ種で同じ出題を再現できる
+    const same = await page.evaluate(() => { const s = window.HQ._state(); return JSON.stringify(window.HQCore.buildMock(window.HIMQ_BANK, null, { seed: s.exam.seed }).ids) === JSON.stringify(s.ids); });
+    assert(same, '種から同じ出題を再現できない');
+    // 3問に答える（1問目は正答、2問目は誤答、3問目は誤答）。試験中は正誤を出さない
+    for (let i = 0; i < 3; i++) {
+      const pick = await page.evaluate((i) => { const s = window.HQ._state(); const q = window.HIMQ_BANK.questions.find((x) => x.id === s.ids[s.idx]); return i === 0 ? q.answer : (q.answer + 1) % q.choices.length; }, i);
+      await page.click(`.choice-btn >> nth=${pick}`);
+      assert(!(await page.$('.explanation')) && !(await page.$('.correct-choice')), '試験中に正誤・解説が出ている');
+      await page.click('#nextBtn');
+    }
+    await noOverflow(page, 'mock exam');
+    await page.click('.pal-open'); await page.waitForSelector('.palette');
+    assert((await page.$$eval('.pal-btn', (e) => e.length)) === 240, '一覧が240問でない');
+    await noOverflow(page, 'mock palette');
+    await page.click('text=試験に戻る');
+    // 20分たったことにしてから中断する
+    await page.evaluate(() => { window.HQ._state().exam.runningSince -= 20 * 60000; });
+    await page.click('.back-btn');
+    await page.waitForSelector('#mock-banner');
+    const b1 = await page.textContent('#mock-banner');
+    assert(/解答 3\/240問/.test(b1) && /残り 4:2[78]:\d\d/.test(b1), `中断中の表示: ${b1}`);
+    const saved1 = await page.evaluate(() => JSON.parse(localStorage.getItem('himq_v8_mock')));
+    assert(saved1.exam.runningSince === null && saved1.exam.elapsedMs >= 20 * 60000, '中断で時間が止まっていない');
+    assert((await page.evaluate(() => JSON.parse(localStorage.getItem('himq_v8_exams')) || [])).every((e) => e.type !== 'mock240'), '採点の前に記録されている');
+    // 別の演習を始めて終えても、中断中の模擬試験は消えない
+    await page.click('.seg-btn >> text=5問'); await page.waitForSelector('.q-card');
+    await page.click('.choice-btn >> nth=0'); await page.waitForSelector('.explanation');
+    await page.click('.back-btn'); await page.waitForSelector('#mock-banner');
+    await page.click('button.link-btn:has-text("破棄") >> nth=0'); // 「前回の続き」（スキマ時間）の方を破棄
+    await page.waitForSelector('#mock-banner');
+    // 中断したまま2時間たったことにして、ページを読み直す
+    await page.evaluate(() => { const m = JSON.parse(localStorage.getItem('himq_v8_mock')); m.at -= 2 * 3600000; localStorage.setItem('himq_v8_mock', JSON.stringify(m)); });
+    await page.reload(); await page.waitForSelector('#mock-banner');
+    assert(/残り 4:2[78]:\d\d/.test(await page.textContent('#mock-banner')), '読み直しで残り時間が変わった');
+    await page.click('#mock-banner >> text=再開'); await page.waitForSelector('#exam-timer');
+    const st2 = await page.evaluate(() => { const s = window.HQ._state(); return { idx: s.idx, ans: Object.keys(s.answers).length, n: s.ids.length, timer: document.getElementById('exam-timer').textContent }; });
+    assert(st2.idx === 3 && st2.ans === 3 && st2.n === 240, `再開の位置 ${JSON.stringify(st2)}`);
+    assert(/^4:2[78]:\d\d$/.test(st2.timer), `再開後の残り時間 ${st2.timer}`);
+  });
+  await check('240問の模擬試験: 採点 → 科目別の結果 → 間違えた問題の復習', async () => {
+    await page.click('.pal-open'); await page.waitForSelector('.palette');
+    assert((await page.$$eval('.pal-btn.ans', (e) => e.length)) === 3, '解答済みの数');
+    await page.click('text=解答を終了して採点する');
+    await page.waitForSelector('.pass');
+    const score = await page.textContent('.result-score');
+    assert(score.replace(/\s/g, '') === '1/240', `得点 ${score}`);
+    assert((await page.$$eval('.st-row', (e) => e.length)) === 12, '科目別の結果が12行でない');
+    assert(await page.$('#mock-seed'), '出題の番号がない');
+    await noOverflow(page, 'mock result');
+    const rec = await page.evaluate(() => { const ex = JSON.parse(localStorage.getItem('himq_v8_exams')); return { last: ex[ex.length - 1], mock: localStorage.getItem('himq_v8_mock'), q: JSON.parse(localStorage.getItem('himq_v8_q')) }; });
+    assert(rec.last.type === 'mock240' && rec.last.total === 240 && rec.last.correct === 1 && rec.last.unanswered === 237, `記録 ${JSON.stringify({ t: rec.last.type, c: rec.last.correct, u: rec.last.unanswered })}`);
+    assert(rec.last.dur >= 20 * 60 && rec.last.dur < 22 * 60, `所要 ${rec.last.dur}秒（中断中と閉じていた間を数えていないこと）`);
+    assert(rec.mock === null, '採点の後に途中保存が残っている');
+    const [id1, a1, ok1] = rec.last.items[0], [id2, a2, ok2] = rec.last.items[1];
+    assert(ok1 === 1 && ok2 === 0 && a2 >= 0, '正誤の記録');
+    assert(rec.q[id2].wf === 1 && !rec.q[id1].wf, '誤答が誤答リストに入っていない');
+    assert(rec.last.items.slice(3).every((it) => it[1] === -1) && !rec.q[rec.last.items[5][0]], '未解答は学習の記録に入れない');
+    // 全問の見直し → 解説
+    await page.click('.btnlike >> nth=1'); await page.waitForSelector('.explanation');
+    await page.click('.back-btn'); await page.waitForSelector('.pass');
+    // 間違えた問題を解き直す（未解答を含む 239 問）
+    await page.click('button:has-text("間違えた問題を解き直す（239問）")'); await page.waitForSelector('.q-card');
+    assert((await page.textContent('#navCenter')) === '1 / 239', '解き直しの問題数');
+    const pick = await page.evaluate(() => { const s = window.HQ._state(); return window.HIMQ_BANK.questions.find((x) => x.id === s.ids[0]).answer; });
+    await page.click(`.choice-btn >> nth=${pick}`); await page.waitForSelector('.explanation');
+    await page.click('.back-btn'); await page.waitForSelector('.tiles');
+    // 誤答の復習: 正答した問題は今日の分から外れ、予定は明日に回る
+    const sched = await page.textContent('#review-sched');
+    assert(/今日 \d+問 ・ 明日 [1-9]\d*問/.test(sched), `復習の予定: ${sched}`);
+    const q2 = await page.evaluate((id) => { const r = window.HQ._S.q[id]; return { wf: r.wf, later: r.d > Date.now() }; }, id2);
+    assert(q2.wf === 1 && q2.later, '正答した誤答は、誤答リストに残り、次の出題は後日になる');
+    await page.click('button:has-text("誤答の復習")'); await page.waitForSelector('#wrong-all');
+    const due = await page.evaluate((id) => ({ inDue: window.HQ._S.wrongList(window.HIMQ_BANK.questions, { dueOnly: true }).includes(id), inAll: window.HQ._S.wrongList(window.HIMQ_BANK.questions).includes(id) }), id2);
+    assert(!due.inDue && due.inAll, `今日の分 ${JSON.stringify(due)}`);
+    await noOverflow(page, 'wrong modal');
+    await page.click('.modal-cancel');
+    await page.evaluate(() => { localStorage.removeItem('himq_v8_session'); window.HQ.home(); });
   });
   await check('弱点集中（サブトピック単位）', async () => {
     await page.evaluate(() => {
