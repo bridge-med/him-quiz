@@ -403,6 +403,24 @@ async function run(browserType, deviceName, ctxOpts) {
     await noOverflow(page, 'icd-edition');
     await page.evaluate(() => window.HQ.home()); await page.waitForSelector('.tiles');
   });
+  await check('改行を含む問題文（a〜e の記述など）が行に分かれて表示される', async () => {
+    // 組合せ問題の a〜e や死亡診断書の欄は、問題文の中の改行で区切っている。改行がつぶれると 1 つの段落になり読めない
+    const r = await page.evaluate(() => {
+      const qs = window.HIMQ_BANK.questions.filter((q) => /\n/.test(q.question));
+      window.HQ.practiceIds(qs.map((q) => q.id).join(','));
+      const st = window.HQ._state(); const bad = [];
+      for (let k = 0; k < st.ids.length; k++) {
+        st.idx = k; window.HQ.toggleBookmark(st.ids[k]); window.HQ.toggleBookmark(st.ids[k]); // 2 回で元に戻る（描き直すため）
+        const el = document.querySelector('.q-text'); const q = qs.find((x) => x.id === st.ids[k]);
+        const rows = Math.round(el.getBoundingClientRect().height / parseFloat(getComputedStyle(el).lineHeight));
+        if (rows < q.question.split('\n').length || document.documentElement.scrollWidth > window.innerWidth + 1) bad.push(q.id);
+      }
+      return { n: qs.length, bad };
+    });
+    assert(r.n > 0, '改行を含む問題文がない（このテストの前提が変わった）');
+    assert(r.bad.length === 0, `改行がつぶれている・はみ出している問: ${r.bad.slice(0, 5).join(', ')}`);
+    await page.evaluate(() => window.HQ.home()); await page.waitForSelector('.tiles');
+  });
   await check('JavaScript エラーなし', async () => { assert(errors.length === 0, errors.join(' | ')); });
   await page.screenshot({ path: path.join(os.tmpdir(), `himq-${deviceName.replace(/\W+/g, '_')}.png`) });
   await browser.close();

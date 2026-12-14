@@ -21,6 +21,7 @@
 - 構成とビルドの経路: [docs/build.md](docs/build.md)
 - 試験範囲の調査: [docs/exam-research.md](docs/exam-research.md)
 - 問題品質の監査: [docs/audit-report.md](docs/audit-report.md)、集計: [docs/bank-stats.md](docs/bank-stats.md)
+- 品質監査の記録（2026-12-14。機械検出と 120 問の解き直し）: [docs/quality-audit-2026-12-14.md](docs/quality-audit-2026-12-14.md)
 - 既存問題の修正・除外: [docs/legacy-changes.md](docs/legacy-changes.md)
 - 根拠資料の一覧: [docs/sources.md](docs/sources.md)
 - 変更履歴: [docs/CHANGELOG.md](docs/CHANGELOG.md)
