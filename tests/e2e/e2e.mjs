@@ -421,6 +421,37 @@ async function run(browserType, deviceName, ctxOpts) {
     assert(r.bad.length === 0, `改行がつぶれている・はみ出している問: ${r.bad.slice(0, 5).join(', ')}`);
     await page.evaluate(() => window.HQ.home()); await page.waitForSelector('.tiles');
   });
+  await check('押せる範囲は 44px 以上、文字は 12px 以上（ホーム・問題・解説・模擬試験・一覧）', async () => {
+    // ::after で押せる範囲を広げている釦は、その分を足して測る。文中のリンクは上下の padding を含む
+    const measure = () => page.evaluate(() => {
+      const vis = (el) => { const s = getComputedStyle(el); const b = el.getBoundingClientRect(); return s.display !== 'none' && s.visibility !== 'hidden' && b.width > 0 && b.height > 0; };
+      const small = [], tiny = [];
+      for (const el of document.querySelectorAll('button,a,summary,input:not([type=file]),select')) {
+        if (!vis(el)) continue;
+        const b = el.getBoundingClientRect(); const pa = getComputedStyle(el, '::after');
+        const ex = pa.content !== 'none' && pa.position === 'absolute' ? [pa.top, pa.right, pa.bottom, pa.left].map((v) => Math.max(0, -parseFloat(v) || 0)) : [0, 0, 0, 0];
+        const w = b.width + ex[1] + ex[3], h = b.height + ex[0] + ex[2];
+        if (w < 43.95 || h < 43.95) small.push(`${(el.innerText || el.tagName).trim().slice(0, 12)} ${Math.round(w)}x${Math.round(h)}`);
+      }
+      const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); let n;
+      while ((n = walker.nextNode())) { if (!n.textContent.trim()) continue; const el = n.parentElement; if (!vis(el)) continue; const fs = parseFloat(getComputedStyle(el).fontSize); if (fs < 11.95) tiny.push(`${n.textContent.trim().slice(0, 12)} ${fs}px`); }
+      const before = parseFloat(getComputedStyle(document.querySelector('h1') || document.body, '::before').fontSize);
+      if (document.querySelector('h1') && before < 11.95) tiny.push(`h1::before ${before}px`);
+      return { small, tiny };
+    });
+    const bad = [];
+    const step = async (name) => { const r = await measure(); if (r.small.length || r.tiny.length) bad.push(`${name}: ${[...r.small, ...r.tiny].slice(0, 4).join(' / ')}`); };
+    await page.evaluate(() => window.HQ.home()); await page.waitForSelector('.tiles'); await step('ホーム');
+    await page.evaluate(() => window.HQ.startSkima(5)); await page.waitForSelector('.choice-btn'); await step('問題');
+    await page.locator('.choice-btn').first().click(); await page.waitForSelector('.answer-line'); await step('解説');
+    await page.evaluate(() => window.HQ.home()); await page.waitForSelector('.tiles'); await step('中断のあるホーム');
+    await page.evaluate(() => window.HQ.examMenu()); await page.waitForSelector('.modal'); await step('模擬試験の選択');
+    await page.evaluate(() => { const m = document.getElementById('modal-root'); if (m) m.remove(); window.HQ.startExam('subject', 'S07'); }); await page.waitForSelector('.choice-btn'); await step('模擬試験の問題');
+    await page.evaluate(() => window.HQ.examPalette()); await page.waitForSelector('.pal-btn'); await step('一覧');
+    assert(bad.length === 0, bad.join(' ｜ '));
+    await page.evaluate(() => { const m = document.getElementById('modal-root'); if (m) m.remove(); window.HQ.discardSession('mock'); window.HQ.discardSession(); window.HQ.home(); });
+    await page.waitForSelector('.tiles');
+  });
   await check('JavaScript エラーなし', async () => { assert(errors.length === 0, errors.join(' | ')); });
   await page.screenshot({ path: path.join(os.tmpdir(), `himq-${deviceName.replace(/\W+/g, '_')}.png`) });
   await browser.close();

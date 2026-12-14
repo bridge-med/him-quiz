@@ -2,6 +2,7 @@
 // 公開用問題バンクのビルド（正規のビルド経路）。
 //   node tools/build.mjs          bank/ から data/bank.js を作り、index.html の読み込み版（?v=）を更新する
 //   node tools/build.mjs --check  生成物が bank/ とソースに一致しているかだけを検査（CI・デプロイ前）
+//   どちらも、検証台帳（bank/verification-ledger.json）と問題の id の対応を検査する
 //   node tools/build.mjs --dev --out DIR   開発用: provisional も含めた試験用バンクを DIR に書く（公開しない）
 // 公開バンクには status が verified の問題だけを入れる。
 import fs from 'node:fs';
@@ -10,6 +11,7 @@ import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { icdCodesIn, isIcdContext } from './lib/schema.mjs';
 import { icdEditionOf } from './lib/icd-edition.mjs';
+import { loadLedger, validateLedger, LEDGER_REL } from './lib/ledger.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
@@ -115,6 +117,11 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const { used: icdUsed, ref } = icdRef(bank.questions);
   const refPath = path.join(ROOT, 'data', 'icd-ref.json');
   const refJson = ref ? JSON.stringify(ref, null, 1) + '\n' : null;
+  // 検証台帳と問題の id の対応（台帳は公開バンクに入れない。対応が崩れていたら build も --check も止める）
+  if (!DEV) {
+    const ledgerErrs = fs.existsSync(path.join(ROOT, LEDGER_REL)) ? validateLedger(loadLedger(ROOT), bank.questions) : [`${LEDGER_REL} がない`];
+    if (ledgerErrs.length) { ledgerErrs.slice(0, 30).forEach((e) => console.error('NG: 検証台帳 ' + e)); console.error(`検証台帳の指摘 ${ledgerErrs.length} 件（node tools/ledger.mjs --sync で id をそろえる）`); process.exit(1); }
+  }
   if (ref && ref.codes.some((c) => c.name === null)) { console.error('NG: 基本分類表にないICDコード: ' + ref.codes.filter((c) => c.name === null).map((c) => c.code).join(', ')); if (!DEV) process.exit(1); }
   if (DEV) {
     fs.mkdirSync(path.join(OUT, 'data'), { recursive: true }); fs.mkdirSync(path.join(OUT, 'js'), { recursive: true });
