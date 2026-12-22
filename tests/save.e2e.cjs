@@ -1,12 +1,13 @@
 #!/usr/bin/env node
-// 保存の失敗・読めない保存先で、成功したように見えないか（Playwright の Chromium。CI では動かさない）:
-//   node tests/e2e/save.e2e.cjs [SITE_DIR]
+// 保存の失敗・読めない保存先で、成功したように見えないか（Playwright）:
+//   node tests/save.e2e.cjs [SITE_DIR]      BROWSER=chromium|firefox|webkit
 const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
-const { chromium } = require('playwright');
+const playwright = require('playwright');
+const ENGINE = process.env.BROWSER || 'chromium';
 
-const ROOT = path.resolve(process.argv[2] || path.join(__dirname, '..', '..'));
+const ROOT = path.resolve(process.argv[2] || path.join(__dirname, '..'));
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json' };
 const server = http.createServer((req, res) => {
   const p = path.join(ROOT, decodeURIComponent(req.url.split('?')[0]).replace(/^\/+/, '') || 'index.html');
@@ -62,7 +63,7 @@ async function download(p, sel) {
 async function main() {
   await new Promise((r) => server.listen(0, r));
   URL0 = `http://localhost:${server.address().port}/index.html`;
-  browser = await chromium.launch();
+  browser = await playwright[ENGINE].launch();
 
   await test('途中で保存に失敗: ホームでも知らせ続け、書き出しに未保存の解答が入り、やり直して保存できる', async (p) => {
     await p.click('.seg-btn >> text=5問'); await answerOne(p);
@@ -185,9 +186,49 @@ async function main() {
     assert(await p.evaluate(() => !window.__x && !window.__y), '命令が動いた');
   });
 
+  // 一部のキーだけ書けないまま採点 → 開き直して続きから採点しても、1 回だけ数える
+  const failKeys = (p, keys) => p.evaluate((ks) => { const s = Storage.prototype.setItem; window.__set = window.__set || s; Storage.prototype.setItem = function (k, v) { if (ks.includes(k)) throw new DOMException('full', 'QuotaExceededError'); return window.__set.call(this, k, v); }; }, keys);
+  const counts = (p) => p.evaluate(() => { const g = (k) => JSON.parse(localStorage.getItem(k)); return { n: Object.values(g('himq_v8_q') || {}).reduce((a, r) => a + r.n, 0), log: (g('himq_v8_log') || []).length, exams: (g('himq_v8_exams') || []).length }; });
+  async function answerExam(p, n) {
+    await p.click('button.btn-accent:has-text("模擬試験")'); await p.click('.modal-opt:has-text("全範囲 50問")');
+    for (let i = 0; i < n; i++) { await p.click('.choice-btn >> nth=0'); if (i < n - 1) await p.click('#nextBtn'); }
+  }
+  const grade = async (p) => { await p.click('.pal-open'); await p.click('.modal-opt.primary'); await p.waitForSelector('.result-score'); };
+  for (const keys of [['himq_v8_exams'], ['himq_v8_log', 'himq_v8_exams'], ['himq_v8_q']]) {
+    await test(`採点をやり直しても二重に数えない（書けない: ${keys.join(', ')}）`, async (p) => {
+      await answerExam(p, 4); await failKeys(p, keys); await grade(p);
+      await p.reload(); await p.waitForSelector('.today');
+      await p.click('#sess-row >> text=再開'); if (!(await p.locator('.result-score').count())) await grade(p);
+      await p.waitForSelector('.result-score');
+      const c = await counts(p);
+      assert(c.n === 4 && c.log === 4 && c.exams === 1, JSON.stringify(c));
+    });
+  }
+  await test('2つのタブ: 片方が保存に失敗して採点し、他方も採点してから、やり直しても 1 回', async (p) => {
+    await answerExam(p, 4);
+    const b = await p.context().newPage(); b.on('dialog', (d) => d.accept().catch(() => {})); await b.addInitScript(INIT); await b.goto(URL0); await b.waitForSelector('.today');
+    await b.click('#sess-row >> text=再開');
+    await failKeys(p, ['himq_v8_exams', 'himq_v8_q', 'himq_v8_log']); await grade(p);
+    await grade(b);
+    await p.evaluate(() => { Storage.prototype.setItem = window.__set; }); await p.click('#save-retry'); await notWarned(p);
+    const c = await counts(p);
+    assert(c.n === 4 && c.log === 4 && c.exams === 1, JSON.stringify(c));
+  });
+
+  await test('法令の改正の日を過ぎた問題は出題から外し、数を示す。ブックマークからは見られる', async (p) => {
+    await p.clock.setFixedTime(new Date(2027, 3, 2, 12, 0)); await p.reload(); await p.waitForSelector('.today');
+    assert(/6問は、出題していません/.test(await p.locator('.held-note').innerText()), '知らせがない');
+    assert(/1586問/.test(await p.locator('.subtitle').innerText()), '分母: ' + await p.locator('.subtitle').innerText());
+    await p.evaluate(() => window.HQ.practiceIds('s01-0014,s06-0052'));
+    assert(await p.evaluate(() => window.HQ._state().ids.join()) === 's06-0052', '解き直しに出る');
+    await p.evaluate(() => { window.HQ._S.toggleBookmark('s01-0014'); window.HQ.home(); });
+    await p.click('button:has-text("ブックマーク")'); await answerOne(p);
+    assert(await p.locator('.law-note').count() === 1, '改正の知らせがない');
+  });
+
   await browser.close(); server.close();
   for (const [ok, name, err] of results) console.log((ok ? 'ok   ' : 'NG   ') + name + (err ? '\n       ' + err : ''));
-  console.log(`\n${results.filter((r) => r[0]).length}/${results.length} passed`);
+  console.log(`\n[${ENGINE}] ${results.filter((r) => r[0]).length}/${results.length} passed`);
   process.exit(results.every((r) => r[0]) ? 0 : 1);
 }
 main();

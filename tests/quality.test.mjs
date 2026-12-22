@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { loadBank } from '../tools/build.mjs';
-import { errorsOf, biasOf } from '../tools/lib/quality.mjs';
+import { errorsOf, overdueOf, biasOf } from '../tools/lib/quality.mjs';
 
 const { questions, due } = loadBank();
 const today = process.env.HIMQ_TODAY || new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Tokyo' });
@@ -12,17 +12,13 @@ test('公開する問題に、形の誤り（正答の範囲・同じ選択肢�
   assert.deepEqual(errorsOf(questions), []);
 });
 
-test('法令の改正で見直す問題は、期限の日を過ぎたまま公開しない', () => {
+// 期限を過ぎても、試験も公開も止めない（画面が出題から外す。tests/review-due.test.mjs）。警告を出すだけ
+test('法令の改正で見直す問題の一覧は問題を指している。期限を過ぎたら警告する', (t) => {
   for (const d of due) assert.ok(questions.some((q) => q.id === d.id), `bank/review-due.json の ${d.id} が問題にない`);
-  assert.deepEqual(errorsOf(questions, { due, today }).filter((e) => e.check === 'review-overdue'), []);
-});
-
-test('期限の検査は、期限の日から失敗する', () => {
-  const day = (t) => errorsOf(questions, { due, today: t }).filter((e) => e.check === 'review-overdue').length;
-  const first = due.map((d) => d.date).sort()[0];
-  if (!first) return;
-  assert.equal(day(new Date(Date.parse(first) - 86400000).toISOString().slice(0, 10)), 0);
-  assert.ok(day(first) > 0);
+  for (const w of overdueOf(questions, due, today)) {
+    t.diagnostic(`${w.id}: ${w.detail}`);
+    if (process.env.GITHUB_ACTIONS) console.log(`::warning title=見直し期限::${w.id}: ${w.detail}`);
+  }
 });
 
 test('正答の位置が偏っていない（どの位置も、均等の 1.5 倍まで）', () => {

@@ -205,7 +205,8 @@
       Object.keys(mine).forEach(function (id) { if (!o[id] || (mine[id].l || 0) > (o[id].l || 0)) o[id] = mine[id]; });
       return o;
     }
-    var idOf = k === K.bm ? function (x) { return x; } : k === K.log ? function (x) { return x[0] + ' ' + x[1]; } : function (x) { return x.at; };
+    // 模擬試験の解答と結果は、開始時刻で同じものと見る（2 つのタブが別々に採点しても 1 回）
+    var idOf = k === K.bm ? function (x) { return x; } : k === K.log ? function (x) { return (x[5] || x[0]) + ' ' + x[1]; } : function (x) { return x.startedAt || x.at; };
     var have = {}, out = theirs.slice(); out.forEach(function (x) { have[idOf(x)] = 1; });
     mine.forEach(function (x) { if (!have[idOf(x)]) out.push(x); });
     if (k === K.log) out = out.sort(function (a, b) { return a[0] - b[0]; }).slice(-LOG_MAX);
@@ -247,8 +248,16 @@
     var ts = opts.ts || Date.now();
     if (!opts.defer) this.sync();
     var before = this.q[id] ? cloneRec(this.q[id]) : null;
-    this.q[id] = nextRec(before, correct, opts.conf || '', ts, opts.mode || '');
-    this.log.push([ts, id, correct ? 1 : 0, opts.conf || '', opts.mode || '']);
+    var entry = [ts, id, correct ? 1 : 0, opts.conf || '', opts.mode || ''];
+    // 模擬試験（opts.exam は開始時刻）の採点は、やり直しても 1 回だけ数える。q と log は別々に書くので、別々に確かめる
+    var ex = opts.exam, counted = ex && before && asArray(before.ex).indexOf(ex) >= 0;
+    var logged = ex && this.log.some(function (e) { return e[5] === ex && e[1] === id; });
+    if (ex) entry.push(ex);
+    if (!counted) {
+      this.q[id] = nextRec(before, correct, opts.conf || '', ts, opts.mode || '');
+      if (ex) this.q[id].ex = asArray(this.q[id].ex).concat(ex).slice(-3);
+    }
+    if (!logged) this.log.push(entry);
     if (this.log.length > LOG_MAX) this.log = this.log.slice(-LOG_MAX);
     if (!opts.defer) { this.saveRecords(); this.flush(); } // defer: 模擬試験の採点。まとめて 1 回だけ書く（saveRecords）
     return { before: before, after: this.q[id], ts: ts };
@@ -279,13 +288,31 @@
   };
   State.prototype.addExam = function (r) {
     this.sync();
+    if (r.startedAt && this.exams.some(function (e) { return e.startedAt === r.startedAt; })) { if (this.dirty[K.exams]) this.put(K.exams, this.exams); return; }
     this.exams.push(r);
     if (this.exams.length > 30) this.exams = this.exams.slice(-30);
     this.put(K.exams, this.exams);
   };
 
+  // 模擬試験の採点を記録する。res は scoreExam の結果に at・startedAt を足したもの。戻り値はすべて保存できたか
+  State.prototype.recordExam = function (res) {
+    var self = this;
+    this.sync();
+    res.items.forEach(function (it) { if (it[1] >= 0) self.answer(it[0], !!it[2], { mode: 'exam', ts: res.at, exam: res.startedAt, defer: true }); });
+    this.saveRecords();
+    this.addExam(res);
+    return !this.unsaved();
+  };
+
   // ---------- 集計 ----------
   function proQuestions(bank) { return bank.questions.filter(function (q) { return q.course === '専門'; }); }
+  // 法令の改正の日を過ぎて、まだ見直していない問題は、新しく出題しない（記録は消さない）
+  function expired(q, now) { return !!(q.review && dayKey(now || Date.now()) >= q.review.date); }
+  function activeBank(bank, now) {
+    var o = {}; for (var k in bank) o[k] = bank[k];
+    o.questions = bank.questions.filter(function (q) { return !expired(q, now); });
+    return o;
+  }
   State.prototype.stats = function (qs, now) {
     now = now || Date.now();
     var self = this, o = { total: qs.length, seen: 0, firstCorrect: 0, n: 0, c: 0, mastered: 0, review: 0, due: 0 };
@@ -789,7 +816,7 @@
     DAY: DAY, INTERVALS: INTERVALS, MASTER_BOX: MASTER_BOX, KEYS: K, CONF: CONF, MIN_SUBJECT: MIN_SUBJECT, MIN_UNIT: MIN_UNIT, EXAM_TYPES: EXAM_TYPES,
     Store: Store, State: State, nextRec: nextRec, isMastered: isMastered, isDue: isDue, level: level, emptyRec: emptyRec,
     dayKey: dayKey, parseDate: parseDate, startOfDay: startOfDay, shuffle: shuffle, rng: rng,
-    proQuestions: proQuestions, buildExam: buildExam, scoreExam: scoreExam, examUnits: examUnits, sessionOk: sessionOk, importSummary: importSummary,
+    proQuestions: proQuestions, expired: expired, activeBank: activeBank, buildExam: buildExam, scoreExam: scoreExam, examUnits: examUnits, sessionOk: sessionOk, importSummary: importSummary,
     MOCK_CONFIG: MOCK_CONFIG, mockConfig: mockConfig, allocateMock: allocateMock, buildMock: buildMock,
     examRemainingMs: examRemainingMs, examElapsedMs: examElapsedMs, examCheckpoint: examCheckpoint, examResume: examResume, sameMock: sameMock,
     migrate: migrate, exportData: exportData, importData: importData, backupNow: backupNow, restoreBackup: restoreBackup, resetAll: resetAll,

@@ -15,8 +15,8 @@
 | 公開バンクの生成 | `node tools/build.mjs` |
 | 生成物とソースの乖離チェック | `node tools/build.mjs --check` |
 | テスト | `node --test tests/*.test.mjs` |
-| ブラウザテスト（Playwright） | `node tests/e2e/e2e.mjs` |
-| 保存に失敗したときの動き（Playwright） | `node tests/e2e/save.e2e.cjs` |
+| ブラウザテスト（Playwright） | `node tests/e2e/e2e.mjs`（`BROWSER=firefox` / `webkit` で切り替え） |
+| 保存に失敗したときの動き（Playwright） | `node tests/save.e2e.cjs` |
 | 問題の品質の詳しい点検 | `node tools/audit.mjs` |
 | 集計表 | `node tools/stats.mjs > docs/bank-stats.md` |
 | 検証の台帳の検査と集計 | `node tools/ledger.mjs` |

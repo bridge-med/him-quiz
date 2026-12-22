@@ -8,7 +8,7 @@ import path from 'node:path';
 import { execFile } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { loadBank } from './build.mjs';
-import { errorsOf, warningsOf, biasOf, daysUntil } from './lib/quality.mjs';
+import { errorsOf, overdueOf, warningsOf, biasOf, daysUntil } from './lib/quality.mjs';
 import { loadLedger, summarize } from './lib/ledger.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -22,12 +22,12 @@ if (args.includes('--urls')) await checkUrls(args[args.indexOf('--urls') + 1]);
 else report();
 
 function report() {
-  const errors = errorsOf(questions, { due, today }), warnings = warningsOf(questions, { gone }), bias = biasOf(questions);
+  const errors = errorsOf(questions), warnings = overdueOf(questions, due, today).concat(warningsOf(questions, { gone })), bias = biasOf(questions);
   const ledger = summarize(loadLedger(ROOT));
   fs.writeFileSync(path.join(ROOT, 'bank', 'quality-report.json'), JSON.stringify({ date: today, published: pub.length, errors, warnings, bias, verification: ledger, reviewDue: due }, null, 1) + '\n');
   const by = {};
   for (const w of warnings) (by[w.check] = by[w.check] || []).push(w);
-  const NAME = { 'answer-much-longer': '正答だけが極端に長い', 'note-contradiction': '解説と正答の食い違いの疑い', 'old-term': '名前が変わった制度・用語が出てくる（旧称の説明なら問題ない）', 'relative-time': '問題文に「現在・最新・現行」などがある', 'old-basis': '基準時点が 2020 年以前', 'source-gone': '出典の掲載元が削除されている', similar: 'よく似た問題（文字の重なり 0.6 以上）' };
+  const NAME = { 'review-overdue': '見直しの期限を過ぎた（出題から外れている）', 'answer-much-longer': '正答だけが極端に長い', 'note-contradiction': '解説と正答の食い違いの疑い', 'old-term': '名前が変わった制度・用語が出てくる（旧称の説明なら問題ない）', 'relative-time': '問題文に「現在・最新・現行」などがある', 'old-basis': '基準時点が 2020 年以前', 'source-gone': '出典の掲載元が削除されている', similar: 'よく似た問題（文字の重なり 0.6 以上）' };
   const L = ['# 問題の品質の点検', '', `\`node tools/audit.mjs\` が作る（手で直さない）。${today} 時点。公開 ${pub.length} 問。`, '',
     '機械が拾えるのは形だけで、正答が正しいことは確かめていない。「確認」は人が読んで判断する一覧で、誤りの指摘ではない。', '',
     '## 誤り（直すまで CI を通さない）', '', errors.length ? errors.map((e) => `- ${e.id} ${e.check}: ${e.detail}`).join('\n') : 'なし', '',

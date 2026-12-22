@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // ブラウザテスト（Playwright）。CI では動かさず、手元で実行する:
 //   node tests/e2e/e2e.mjs [SITE_DIR]      SITE_DIR 既定はリポジトリ直下（静的ホスティングと同じ構成で配信）
-// iPhone 13（WebKit がない環境では Chromium で iPhone の画面・UA・タッチを再現）と PC（1280×800）で確認する。
+// iPhone 13 の画面・UA・タッチの再現と PC（1280×800）で確認する。BROWSER=chromium|firefox|webkit。実機ではない。
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -9,7 +9,9 @@ import os from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
-const { chromium, webkit, devices } = require('playwright');
+const playwright = require('playwright');
+const { devices } = playwright;
+const ENGINE = process.env.BROWSER || 'chromium';
 
 const ROOT = path.resolve(process.argv[2] || path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..'));
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json', '.css': 'text/css', '.png': 'image/png' };
@@ -574,10 +576,10 @@ async function run(browserType, deviceName, ctxOpts) {
   await browser.close();
 }
 
-let wk = null;
-try { const b = await webkit.launch(); await b.close(); wk = webkit; } catch (e) { /* WebKit 未導入 */ }
-await run(wk || chromium, wk ? 'iPhone 13 (WebKit)' : 'iPhone 13 (Chromium emulation)', devices['iPhone 13']);
-await run(chromium, 'Desktop 1280x800', { viewport: { width: 1280, height: 800 } });
+// スマートフォンの画面と PC の画面。Firefox は isMobile を指定できないので外す
+const { defaultBrowserType, isMobile, ...phone } = devices['iPhone 13'];
+await run(playwright[ENGINE], `iPhone 13 (${ENGINE} emulation)`, ENGINE === 'firefox' ? phone : { ...phone, isMobile });
+await run(playwright[ENGINE], `Desktop 1280x800 (${ENGINE})`, { viewport: { width: 1280, height: 800 } });
 server.close();
 const ng = results.filter((r) => !r.ok);
 for (const r of results) console.log(`${r.ok ? 'ok  ' : 'FAIL'} ${r.name}${r.ok ? '' : ' — ' + r.err}`);
