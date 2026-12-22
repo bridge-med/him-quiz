@@ -147,7 +147,8 @@ footer{text-align:center;font-size:var(--text-min);color:var(--mid);padding:20px
 .link-btn{background:none;border:none;color:var(--ai);font:inherit;font-weight:700;cursor:pointer;padding:4px 2px;text-decoration:underline;text-underline-offset:3px;position:relative}
 .link-btn::after{content:"";position:absolute;inset:-8px -10px} /* 見た目は変えず、押せる範囲を 44px に広げる */
 .tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:12px}
-.tiles.tiles-3{grid-template-columns:repeat(3,1fr)}
+.tiles.tiles-3{grid-template-columns:repeat(auto-fit,minmax(min(100%,5.25rem),1fr))}
+.tile{min-width:0;overflow-wrap:anywhere}
 .tile{background:var(--kami);border:1px solid var(--hair);padding:7px 6px 6px;min-width:0}
 .tile-num{font-variant-numeric:tabular-nums;font:700 17px/1.2 var(--sans-en);color:var(--sumi)}
 .tile-label{font:700 var(--text-min)/1.35 var(--sans-jp);color:var(--sumi-2);margin-top:1px;white-space:nowrap}
@@ -265,6 +266,8 @@ footer a{display:inline-block;min-height:var(--tap-min);padding:12px 4px}
 .choice-btn:focus-visible,button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible,.btn:focus-visible,.seg-btn:focus-visible,.conf-btn:focus-visible,.pal-btn:focus-visible,.ch-card:focus-visible{outline:2px solid var(--ai);outline-offset:2px}
 .bottom-nav{padding-bottom:calc(10px + env(safe-area-inset-bottom))}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* 印刷・PDF: 下に固定した前後の釦とデータの操作は紙に出さない */
+@media print{.bottom-nav,.data-area,.pal-open,.back-btn{display:none!important}.fade-in{animation:none!important}body{padding-bottom:0!important}}
 @media(max-width:350px){.two-col .btn{padding:12px 6px;font-size:.92rem}.today{padding:12px}}
 </style>
 </head>
