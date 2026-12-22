@@ -72,6 +72,9 @@
     var r = cloneRec(prev);
     var first = r.n === 0;
     var today = dayKey(ts);
+    // 端末の時計が進んでいた間の記録（未来の日付）は、「同じ日」「別の日」の判定に使わない
+    if (r.lc > ts + DAY) r.lc = 0;
+    r.cd = r.cd.filter(function (d) { return d <= today; });
     var sameDayAsLastCorrect = r.lc ? dayKey(r.lc) === today : false;
     r.n++;
     if (first) r.f = correct ? 1 : 0;
@@ -99,8 +102,9 @@
   }
   function isMastered(r) { return !!r && r.b >= MASTER_BOX && r.s >= 2 && !r.wf && r.cf !== 'g'; }
   // 復習の日が来たか。時刻ではなく日付で見る（夜に解いた問題も、翌日の朝から復習に出す）
-  function dayCame(r, now) { return startOfDay(r.d || 0) <= now; }
-  function isDue(r, now) { return !!r && r.n > 0 && (r.wf === 1 || !isMastered(r)) && dayCame(r, now); }
+  // 時計が進んでいた間に付いた記録（解答が未来の日付）は、いつまでも出てこなくならないよう、すぐ復習に出す
+  function dayCame(r, now) { return startOfDay(r.d || 0) <= now || (r.l || 0) > now + DAY || r.d > now + (INTERVALS[INTERVALS.length - 1] + 1) * DAY; }
+  function isDue(r, now) { return !!r && r.n > 0 && dayCame(r, now); } // 習熟した問題も、次の間隔の日が来たら復習に数える
   function level(r) {
     if (!r || !r.n) return 'new';
     if (r.wf) return 'review';
@@ -111,6 +115,33 @@
   // ---------- 状態 ----------
   function asObject(v) { return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; }
   function asArray(v) { return Array.isArray(v) ? v : []; }
+  // 記録の1件ずつの形。壊れた1件で画面が止まらないよう、読むときは外し（元は控える）、取り込みでは断る
+  function isObj(v) { return !!v && typeof v === 'object' && !Array.isArray(v); }
+  function isNum(v) { return typeof v === 'number' && isFinite(v); }
+  function every(v, f) { return Array.isArray(v) && v.every(f); }
+  var ITEM = {};
+  ITEM[K.q] = function (r) {
+    return isObj(r) && isNum(r.n) && ['c', 'w', 's', 'b', 'd', 'wf', 'l', 'lc'].every(function (k) { return r[k] === undefined || isNum(r[k]); }) && (r.b === undefined || (r.b >= 0 && r.b < INTERVALS.length)) &&
+      (r.cd === undefined || every(r.cd, function (d) { return typeof d === 'string'; })) && (r.h === undefined || every(r.h, function (h) { return Array.isArray(h) && isNum(h[0]) && isNum(h[1]); }));
+  };
+  ITEM[K.bm] = function (id) { return typeof id === 'string'; };
+  ITEM[K.log] = function (e) { return Array.isArray(e) && isNum(e[0]) && typeof e[1] === 'string' && isNum(e[2]); };
+  ITEM[K.exams] = function (e) {
+    return isObj(e) && isNum(e.at) && typeof e.title === 'string' && isNum(e.pct) && isNum(e.correct) && isNum(e.total) &&
+      (e.items === undefined || every(e.items, function (it) { return Array.isArray(it) && typeof it[0] === 'string' && isNum(it[1]); })) &&
+      (e.perSubject === undefined || (isObj(e.perSubject) && Object.keys(e.perSubject).every(function (s) { return every(e.perSubject[s], isNum) && e.perSubject[s].length === 2; })));
+  };
+  function itemsOk(k, v) { return !ITEM[k] || (Array.isArray(v) ? v.every(ITEM[k]) : Object.keys(v).every(function (id) { return ITEM[k](v[id]); })); }
+  function clean(k, v) {
+    if (itemsOk(k, v)) return v;
+    if (Array.isArray(v)) return v.filter(ITEM[k]);
+    var o = {}; Object.keys(v).forEach(function (id) { if (ITEM[k](v[id])) o[id] = v[id]; }); return o;
+  }
+  // 途中の保存（演習・模擬試験）として開ける形か
+  function sessionOk(s) {
+    return isObj(s) && s.ids && every(s.ids, function (id) { return typeof id === 'string'; }) && s.ids.length > 0 && (!s.answers || isObj(s.answers)) && (!s.conf || isObj(s.conf)) && (!s.snap || isObj(s.snap)) &&
+      (!s.exam || (isObj(s.exam) && isNum(s.exam.startedAt) && isNum(s.exam.minutes) && isObj(s.exam.flags)));
+  }
   // 読めない記録があれば、空で上書きする前に元の文字列を控える。戻り値は読めなかったキー
   function keepBroken(store) {
     var bad = {};
@@ -118,7 +149,7 @@
       var raw = store.raw(x[0]);
       if (raw === null || raw === undefined || raw === 'null') return;
       var v; try { v = JSON.parse(raw); } catch (e) { v = undefined; }
-      if (v === undefined || x[1](v) !== v) bad[x[0]] = raw;
+      if (v === undefined || x[1](v) !== v || !itemsOk(x[0], v)) bad[x[0]] = raw;
     });
     var keys = Object.keys(bad);
     if (keys.length) {
@@ -137,20 +168,37 @@
   }
   State.prototype.load = function () {
     this.broken = keepBroken(this.st);
-    this.meta = this.st.get(K.meta, null);
-    this.q = asObject(this.st.get(K.q, {}));
-    this.bm = asArray(this.st.get(K.bm, []));
-    this.exams = asArray(this.st.get(K.exams, []));
-    this.log = asArray(this.st.get(K.log, []));
+    this.meta = this.st.get(K.meta, null); if (!isObj(this.meta)) this.meta = null;
+    this.q = clean(K.q, asObject(this.st.get(K.q, {})));
+    this.bm = clean(K.bm, asArray(this.st.get(K.bm, [])));
+    this.exams = clean(K.exams, asArray(this.st.get(K.exams, [])));
+    this.log = clean(K.log, asArray(this.st.get(K.log, [])));
+    var self = this; this.seen = {}; SHARED.forEach(function (k) { self.seen[k] = self.st.raw(k); });
     this.legacy = this.st.get(K.legacy, null);
   };
-  State.prototype.saveQ = function () { return this.st.set(K.q, this.q); };
+  // 別のタブが書いた記録を、古い内容で上書きしない: 書く前に、保存の中身が前に見たものと違えば読み直す。読み直したら true
+  var SHARED = [K.meta, K.q, K.bm, K.exams, K.log];
+  State.prototype.sync = function () {
+    var self = this;
+    if (SHARED.every(function (k) { return self.st.raw(k) === self.seen[k]; })) return false;
+    var broken = this.broken;
+    this.load();
+    this.broken = broken.concat(this.broken.filter(function (k) { return broken.indexOf(k) < 0; }));
+    return true;
+  };
+  State.prototype.put = function (k, v) {
+    var s = JSON.stringify(v), ok = this.st.setRaw(k, s);
+    if (ok) this.seen[k] = s;
+    return ok;
+  };
+  State.prototype.saveMeta = function () { return this.put(K.meta, this.meta); };
+  State.prototype.saveQ = function () { return this.put(K.q, this.q); };
   State.prototype.saveAll = function () {
-    var ok = this.st.set(K.q, this.q);
-    ok = this.st.set(K.bm, this.bm) && ok;
-    ok = this.st.set(K.exams, this.exams) && ok;
-    ok = this.st.set(K.log, this.log) && ok;
-    if (this.meta) ok = this.st.set(K.meta, this.meta) && ok;
+    var ok = this.put(K.q, this.q);
+    ok = this.put(K.bm, this.bm) && ok;
+    ok = this.put(K.exams, this.exams) && ok;
+    ok = this.put(K.log, this.log) && ok;
+    if (this.meta) ok = this.put(K.meta, this.meta) && ok;
     return ok;
   };
   State.prototype.rec = function (id) { return this.q[id] || null; };
@@ -159,35 +207,42 @@
   State.prototype.answer = function (id, correct, opts) {
     opts = opts || {};
     var ts = opts.ts || Date.now();
+    this.sync();
     var before = this.q[id] ? cloneRec(this.q[id]) : null;
     this.q[id] = nextRec(before, correct, opts.conf || '', ts, opts.mode || '');
     this.log.push([ts, id, correct ? 1 : 0, opts.conf || '', opts.mode || '']);
     if (this.log.length > LOG_MAX) this.log = this.log.slice(-LOG_MAX);
-    this.st.set(K.q, this.q); this.st.set(K.log, this.log);
+    this.put(K.q, this.q); this.put(K.log, this.log);
     return { before: before, after: this.q[id], ts: ts };
   };
   // 解答後に自信度を付けた（付け直した）とき: 解答前の記録から計算し直す
   State.prototype.setConfidence = function (id, before, correct, conf, ts, mode) {
+    this.sync();
+    if (this.q[id] && this.q[id].l > ts) return this.q[id]; // その後に（別のタブで）解き直した記録を巻き戻さない
     this.q[id] = nextRec(before, correct, conf, ts, mode);
     for (var i = this.log.length - 1; i >= 0; i--) { if (this.log[i][1] === id && this.log[i][0] === ts) { this.log[i][3] = conf; break; } }
-    this.st.set(K.q, this.q); this.st.set(K.log, this.log);
+    this.put(K.q, this.q); this.put(K.log, this.log);
     return this.q[id];
   };
   State.prototype.toggleBookmark = function (id) {
+    var want = this.bm.indexOf(id) < 0; // 画面に見えている状態を反対にする
+    this.sync();
     var i = this.bm.indexOf(id);
-    if (i >= 0) this.bm.splice(i, 1); else this.bm.push(id);
-    this.st.set(K.bm, this.bm);
-    return i < 0;
+    if (want && i < 0) this.bm.push(id); else if (!want && i >= 0) this.bm.splice(i, 1);
+    this.put(K.bm, this.bm);
+    return want;
   };
   State.prototype.setExamDate = function (s) {
+    this.sync();
     this.meta = this.meta || { schema: 8 };
     this.meta.examDate = s || null;
-    this.st.set(K.meta, this.meta);
+    this.saveMeta();
   };
   State.prototype.addExam = function (r) {
+    this.sync();
     this.exams.push(r);
     if (this.exams.length > 30) this.exams = this.exams.slice(-30);
-    this.st.set(K.exams, this.exams);
+    this.put(K.exams, this.exams);
   };
 
   // ---------- 集計 ----------
@@ -269,12 +324,29 @@
     };
   };
   // 学習した日ごとの解答数（新しい日から）。残している解答の記録の範囲だけ
-  State.prototype.studyDays = function (k) {
-    var by = {}, order = [];
-    this.log.forEach(function (e) { var d = dayKey(e[0]); if (!by[d]) { by[d] = { day: d, n: 0, c: 0 }; order.push(d); } by[d].n++; by[d].c += e[2]; });
+  State.prototype.studyDays = function (k, now) {
+    var by = {}, order = [], today = dayKey(now || Date.now());
+    this.log.forEach(function (e) { var d = dayKey(e[0]); if (d > today) return; /* 時計が進んでいた間の記録 */ if (!by[d]) { by[d] = { day: d, n: 0, c: 0 }; order.push(d); } by[d].n++; by[d].c += e[2]; });
     return order.sort().reverse().slice(0, k || 7).map(function (d) { return by[d]; });
   };
-  // 復習の日が来た問題（誤答リスト・迷った・勘・習熟の前）。誤答を先に、日の早い順
+  // 今日解く復習を n 問まで選ぶ。誤答 → 迷った・勘 → 習熟の前 → 習熟した問題（間隔の日が来たもの）の順。
+  // 誤答が溜まっていても習熟した問題の確認が止まらないよう、3問以上なら 5問に1問（最低1問）は確認に回す
+  State.prototype.reviewQueue = function (qs, n, now) {
+    now = now || Date.now();
+    var self = this, main = [[], [], []], check = [];
+    qs.forEach(function (q) {
+      var r = self.q[q.id];
+      if (!isDue(r, now)) return;
+      if (r.wf) main[0].push(q); else if (isMastered(r)) check.push(q); else main[r.cf === 'u' || r.cf === 'g' ? 1 : 2].push(q);
+    });
+    var byDue = function (a, b) { return (self.q[a.id].d || 0) - (self.q[b.id].d || 0); };
+    var unsure = function (q) { return self.q[q.id].cf === 'u' ? 1 : 0; };
+    main = main[0].sort(byDue).concat(main[1].sort(byDue), main[2].sort(byDue));
+    check.sort(function (a, b) { return unsure(b) - unsure(a) || byDue(a, b); });
+    var k = Math.min(check.length, Math.max(n >= 3 ? Math.max(1, Math.floor(n / 5)) : 0, n - main.length));
+    return main.slice(0, Math.max(0, n - k)).concat(check.slice(0, k)).slice(0, n);
+  };
+  // 復習の日が来た問題（誤答リスト・迷った・勘・習熟の前・習熟後の確認）。誤答を先に、日の早い順
   State.prototype.dueList = function (qs, now) {
     now = now || Date.now();
     var self = this;
@@ -304,32 +376,27 @@
   }
   function shuffle(arr, rand) { rand = rand || Math.random; var a = arr.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(rand() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
 
-  // スキマ時間・今日の学習: 復習対象（誤答→自信なし→未習得の期日到来）と未演習を半分ずつ。足りなければ互いに補う
+  // スキマ時間・今日の学習: 復習対象（reviewQueue の順）と未演習を半分ずつ。足りなければ互いに補う
   State.prototype.smartSession = function (qs, count, opts) {
     opts = opts || {};
     var now = opts.now || Date.now(), rand = rng(opts.seed), self = this;
-    var t1 = [], t2 = [], t3 = [], t4 = [], unseen = [], later = [], mastered = [];
+    var due = 0, unseen = [], later = [], mastered = [];
     qs.forEach(function (q) {
       var r = self.q[q.id];
       if (!r || !r.n) unseen.push(q);
-      else if (r.wf && dayCame(r, now)) t1.push(q);
-      else if ((r.cf === 'g' || r.cf === 'u') && !isMastered(r) && dayCame(r, now)) t2.push(q);
-      else if (!isMastered(r) && dayCame(r, now)) t3.push(q);
-      else if (isMastered(r) && dayCame(r, now)) t4.push(q); // 習熟した問題も、3・7・14・30日の間隔で確かめる
+      else if (isDue(r, now)) due++;
       else if (!isMastered(r)) later.push(q);
       else mastered.push(q);
     });
-    var byDue = function (a, b) { return (self.q[a.id].d || 0) - (self.q[b.id].d || 0); };
-    var review = t1.sort(byDue).concat(t2.sort(byDue), t3.sort(byDue), t4.sort(byDue));
     // 未演習は弱いサブトピックの類題を先に
     var weakKeys = {};
     this.weakSubtopics(qs, 5).forEach(function (m) { weakKeys[m.key] = 1; });
     var u = shuffle(unseen, rand);
     u = u.filter(function (q) { return weakKeys[q.subject + '|' + q.subtopic]; }).concat(u.filter(function (q) { return !weakKeys[q.subject + '|' + q.subtopic]; }));
-    var nReview = Math.min(review.length, Math.ceil(count / 2));
+    var nReview = Math.min(due, Math.ceil(count / 2));
     var nNew = Math.min(u.length, count - nReview);
-    nReview = Math.min(review.length, count - nNew);
-    var pick = review.slice(0, nReview).concat(u.slice(0, nNew));
+    nReview = Math.min(due, count - nNew);
+    var pick = this.reviewQueue(qs, nReview, now).concat(u.slice(0, nNew));
     var fill = shuffle(later, rand).concat(shuffle(mastered, rand));
     for (var i = 0; pick.length < count && i < fill.length; i++) pick.push(fill[i]);
     return shuffle(pick, rand).map(function (q) { return q.id; });
@@ -356,16 +423,16 @@
     return qs.filter(function (q) { var r = self.q[q.id]; return r && r.wf && (!dueOnly || dayCame(r, now)); })
       .sort(function (x, y) { return (self.q[x.id].d || 0) - (self.q[y.id].d || 0); }).map(function (q) { return q.id; });
   };
-  // 復習の予定: 誤答リストの問題を、次回復習推奨日ごとに数える（今日まで／明日／2〜7日後／それより先）
-  State.prototype.reviewSchedule = function (qs, now) {
+  // 復習の予定: 誤答リストの問題（all なら復習に回るすべての問題）を、次回復習推奨日ごとに数える（今日まで／明日／2〜7日後／それより先）
+  State.prototype.reviewSchedule = function (qs, now, all) {
     now = now || Date.now();
     var self = this, t0 = startOfDay(now), o = { due: 0, tomorrow: 0, week: 0, later: 0, total: 0 };
     qs.forEach(function (q) {
       var r = self.q[q.id];
-      if (!r || !r.wf) return;
+      if (!r || !(all ? r.n > 0 : r.wf)) return;
       o.total++;
       var d = r.d || 0;
-      if (startOfDay(d) <= now) o.due++;
+      if (dayCame(r, now)) o.due++;
       else if (d < t0 + 2 * DAY) o.tomorrow++;
       else if (d < t0 + 8 * DAY) o.week++;
       else o.later++;
@@ -509,7 +576,7 @@
   // elapsedMs は保存した時点までの経過、runningSince はそこから先を数え始めた時刻（中断中は null）。
   function examRemainingMs(exam, now) {
     var limit = (exam.minutes || 0) * 60000;
-    if (!exam.pausable) return Math.max(0, (exam.startedAt || 0) + limit - now);
+    if (!exam.pausable) return Math.min(limit, Math.max(0, (exam.startedAt || 0) + limit - now));
     var run = exam.runningSince ? Math.max(0, now - exam.runningSince) : 0;
     return Math.max(0, limit - (exam.elapsedMs || 0) - run);
   }
@@ -618,24 +685,31 @@
   function parsed(v) { return typeof v === 'string' ? JSON.parse(v) : v; }
   // 壊れたファイルで、いまの記録を置き換えない
   function checkImport(data, keys) {
+    // 全部の書き出しには必ず設定（meta）が入る。解いた記録も設定もない断片で、いまの記録を置き換えない
+    if (keys.some(function (k) { return k.indexOf('himq_v8_') === 0; }) && data[K.q] === undefined && data[K.meta] === undefined) throw new Error('学習の記録がそろっていません');
     keys.forEach(function (k) {
       var v; try { v = parsed(data[k]); } catch (e) { throw new Error('ファイルの中の記録（' + k + '）が壊れています'); }
-      if ((k === K.q && asObject(v) !== v) || ((k === K.bm || k === K.exams || k === K.log) && asArray(v) !== v)) throw new Error('ファイルの中の記録（' + k + '）の形が違います');
+      if ((k === K.q && asObject(v) !== v) || ((k === K.bm || k === K.exams || k === K.log || k === 'himq_wrong' || k === 'himq_bookmarks') && asArray(v) !== v) || (k === K.meta && !isObj(v))) throw new Error('ファイルの中の記録（' + k + '）の形が違います');
+      if (!itemsOk(k, v) || ((k === K.session || k === K.mock) && v !== null && !sessionOk(v))) throw new Error('ファイルの中の記録（' + k + '）に、読めない項目があります');
     });
   }
-  // 取り込む前に見せる中身の要約
+  function importKeys(data) {
+    if (!isObj(data)) throw new Error('形式が違います');
+    var keys = Object.keys(data).filter(function (k) { return k.indexOf('himq_') === 0 && k.indexOf('himq_backup_') !== 0; });
+    if (!keys.length) throw new Error('HIM Quiz の学習データが含まれていません');
+    checkImport(data, keys);
+    return keys;
+  }
+  // 取り込む前に見せる中身の要約。取り込めないファイルは、確認を出す前にここで断る
   function importSummary(data) {
-    if (!data || typeof data !== 'object') throw new Error('形式が違います');
+    importKeys(data);
     var get = function (k, d) { try { return data[k] === undefined ? d : parsed(data[k]); } catch (e) { return d; } };
     var q = asObject(get(K.q, {}));
     return { questions: Object.keys(q).filter(function (id) { return q[id] && q[id].n > 0; }).length, exams: asArray(get(K.exams, [])).length, legacyWrong: asArray(get('himq_wrong', [])).length, at: data._exportDate || null, v8: Object.keys(data).some(function (k) { return k.indexOf('himq_v8_') === 0; }) };
   }
   // 旧版(v2)・v8 どちらの書き出しファイルも受け付ける。取り込み前の状態は himq_backup_last に退避
   function importData(store, bank, data, now) {
-    if (!data || typeof data !== 'object') throw new Error('形式が違います');
-    var keys = Object.keys(data).filter(function (k) { return k.indexOf('himq_') === 0 && k.indexOf('himq_backup_') !== 0; });
-    if (!keys.length) throw new Error('HIM Quiz の学習データが含まれていません');
-    checkImport(data, keys);
+    var keys = importKeys(data);
     var before = backupNow(store, '取り込み前', now);
     if (!replaceAll(store, data)) { replaceAll(store, before.data); throw new Error('端末の空きが足りず取り込めませんでした。記録は取り込み前のままです'); }
     var hasV8 = keys.some(function (k) { return k.indexOf('himq_v8_') === 0; });
@@ -662,7 +736,7 @@
     DAY: DAY, INTERVALS: INTERVALS, MASTER_BOX: MASTER_BOX, KEYS: K, CONF: CONF, MIN_SUBJECT: MIN_SUBJECT, MIN_UNIT: MIN_UNIT, EXAM_TYPES: EXAM_TYPES,
     Store: Store, State: State, nextRec: nextRec, isMastered: isMastered, isDue: isDue, level: level, emptyRec: emptyRec,
     dayKey: dayKey, parseDate: parseDate, startOfDay: startOfDay, shuffle: shuffle, rng: rng,
-    proQuestions: proQuestions, buildExam: buildExam, scoreExam: scoreExam, examUnits: examUnits, importSummary: importSummary,
+    proQuestions: proQuestions, buildExam: buildExam, scoreExam: scoreExam, examUnits: examUnits, sessionOk: sessionOk, importSummary: importSummary,
     MOCK_CONFIG: MOCK_CONFIG, mockConfig: mockConfig, allocateMock: allocateMock, buildMock: buildMock,
     examRemainingMs: examRemainingMs, examElapsedMs: examElapsedMs, examCheckpoint: examCheckpoint, examResume: examResume, sameMock: sameMock,
     migrate: migrate, exportData: exportData, importData: importData, backupNow: backupNow, restoreBackup: restoreBackup, resetAll: resetAll,

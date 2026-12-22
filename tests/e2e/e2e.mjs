@@ -186,7 +186,7 @@ async function run(browserType, deviceName, ctxOpts) {
   await check('模擬試験: 制限時間で自動採点', async () => {
     await page.click('button.btn-accent:has-text("模擬試験")'); await page.click('text=ICD-10集中');
     await page.waitForSelector('#exam-timer');
-    await page.evaluate(() => { window.HQ._state().exam.startedAt = Date.now() - 999 * 60000; });
+    await page.evaluate(() => { const s = window.HQ._state(); s.exam.startedAt = Date.now() - 999 * 60000; window.HQ._store.set('himq_v8_session', { ...JSON.parse(localStorage.getItem('himq_v8_session')), exam: s.exam }); });
     await page.waitForSelector('.pass', { timeout: 5000 });
     const ex = await page.evaluate(() => JSON.parse(localStorage.getItem('himq_v8_exams')));
     assert(ex[ex.length - 1].timeUp === true, 'timeUp');
@@ -283,8 +283,8 @@ async function run(browserType, deviceName, ctxOpts) {
     await page.click(`.choice-btn >> nth=${pick}`); await page.waitForSelector('.explanation');
     await page.click('.back-btn'); await page.waitForSelector('.tiles');
     // 誤答の復習: 正答した問題は今日の分から外れ、予定は明日に回る
-    const sched = await page.textContent('#review-sched');
-    assert(/今日 \d+問 ・ 明日 [1-9]\d*問/.test(sched), `復習の予定: ${sched}`);
+    const sched = await page.textContent('#due-row');
+    assert(/明日は [1-9]\d*問/.test(sched), `復習の予定: ${sched}`);
     const q2 = await page.evaluate((id) => { const r = window.HQ._S.q[id]; return { wf: r.wf, later: r.d > Date.now() }; }, id2);
     assert(q2.wf === 1 && q2.later, '正答した誤答は、誤答リストに残り、次の出題は後日になる');
     await page.click('button:has-text("誤答の復習")'); await page.waitForSelector('#wrong-all');
@@ -407,6 +407,62 @@ async function run(browserType, deviceName, ctxOpts) {
     }
     await page.setViewportSize(vp);
     await page.evaluate(() => { window.HQ._store.remove('himq_v8_session'); window.HQ.home(); });
+  });
+  await check('過去の模試の見直しで、途中の模試が消えない。前の版が残した「見直し」の保存からも戻れる', async () => {
+    await page.evaluate(() => { window.HQ.startExam('full'); for (let i = 0; i < 12; i++) { window.HQ.jump(i); window.HQ.select(0); } window.HQ.leaveExam(); });
+    assert(/12\/50問/.test(await page.textContent('#sess-row')), '中断の表示');
+    await page.click('details.record summary'); await page.click('.record .link-btn:has-text("結果") >> nth=0');
+    await page.click('.result-list-item.btnlike >> nth=0'); await page.click('#nextBtn'); await page.click('#nextBtn');
+    await page.evaluate(() => window.dispatchEvent(new Event('pagehide')));
+    await page.click('.back-btn'); await page.waitForSelector('.pass'); await page.click('.back-btn');
+    await page.reload(); await page.click('#sess-row >> text=再開'); await page.waitForSelector('#exam-timer');
+    assert((await page.evaluate(() => Object.keys(window.HQ._state().answers).length)) === 12, '12問の解答が残っていない');
+    await page.evaluate(() => { window.HQ.finishExam(); window.HQ.reviewExam(0); const s = window.HQ._state(); window.HQ._store.set('himq_v8_session', { mode: 'review', title: '見直し', ids: s.ids, idx: s.ids.length - 1, answers: s.answers, at: Date.now() }); window.HQ.home(); });
+    await page.click('#sess-row >> text=再開'); await page.click('#nextBtn'); await page.waitForSelector('.pass');
+    await page.evaluate(() => { window.HQ._store.set('himq_v8_session', { mode: 'review', title: '見直し', ids: ['s06-0052'], idx: 0, answers: { 's06-0052': 0 }, at: Date.now() }); window.HQ.home(); });
+    await page.click('#sess-row >> text=再開'); await page.click('.back-btn'); await page.waitForSelector('.today');
+    assert(!(await page.$('#sess-row')), '結果のない見直しが残っている');
+  });
+  await check('終わった演習は、再読み込みで「前回の続き」に戻らない。開始直後は問題文にフォーカス', async () => {
+    await page.click('.seg-btn >> text=5問'); await page.waitForSelector('.q-card');
+    assert(await page.evaluate(() => document.activeElement.classList.contains('q-text')), '開始直後のフォーカス');
+    for (let i = 0; i < 5; i++) { await page.click('.choice-btn >> nth=0'); await page.click('#nextBtn'); }
+    await page.waitForSelector('.result-score'); await page.reload(); await page.waitForSelector('.today');
+    assert(!(await page.$('#sess-row')), '前回の続きに出ている');
+  });
+  await check('時間切れの後に開いた模試: 所要は制限時間まで', async () => {
+    await page.evaluate(() => { window.HQ.startExam('icd'); window.HQ.select(0); window.HQ._state().exam.startedAt -= 5 * 86400000; window.HQ._store.set('himq_v8_session', { ...JSON.parse(localStorage.himq_v8_session), exam: window.HQ._state().exam }); window.HQ.home(); });
+    await page.click('#sess-row >> text=再開'); await page.waitForSelector('.pass');
+    assert(/所要 40:00（時間切れ）/.test(await page.textContent('.result-label')), await page.textContent('.result-label'));
+    await page.evaluate(() => window.HQ.home());
+  });
+  await check('2つのタブ: 古いタブが、新しい記録と途中の模試を消さない', async () => {
+    await page.click('.seg-btn >> text=5問'); await page.click('.choice-btn >> nth=0');
+    const p2 = await ctx.newPage(); p2.on('pageerror', (e) => errors.push(e.message)); p2.on('dialog', accept);
+    await p2.addInitScript(() => sessionStorage.setItem('seeded', '1')); await p2.goto(URL0); await p2.waitForSelector('.today');
+    // 同じ演習を2つ目で再開して解くと、1つ目にも反映される
+    await p2.click('#sess-row >> text=再開'); await p2.click('#nextBtn'); await p2.click('.choice-btn >> nth=0');
+    await page.waitForFunction(() => Object.keys(window.HQ._state().answers).length === 2);
+    // 2つ目で模試を始めて中断 → 1つ目が解いて閉じても、模試も両方の記録も残る
+    await p2.evaluate(() => { window.HQ.home(); window.HQ.startExam('icd'); for (let i = 0; i < 4; i++) { window.HQ.jump(i); window.HQ.select(0); } });
+    const before = await p2.evaluate(() => JSON.parse(localStorage.himq_v8_log).length);
+    await page.click('#nextBtn').catch(() => {}); await page.evaluate(() => { const s = window.HQ._state(); s.idx = 2; window.HQ.select(0); window.dispatchEvent(new Event('pagehide')); });
+    const r = await p2.evaluate(() => { const s = JSON.parse(localStorage.himq_v8_session); return { exam: !!s.exam, n: Object.keys(s.answers).length, log: JSON.parse(localStorage.himq_v8_log).length }; });
+    assert(r.exam && r.n === 4 && r.log === before + 1, JSON.stringify(r));
+    // 2つ目で破棄すると、1つ目のホームにも反映される
+    await page.evaluate(() => window.HQ.home()); await page.waitForSelector('#sess-row');
+    await p2.evaluate(() => { window.HQ.home(); window.HQ.discardSession(); });
+    await page.waitForFunction(() => !document.querySelector('#sess-row')); await p2.close();
+  });
+  await check('容量不足は、解いている画面で知らせる', async () => {
+    await page.evaluate(() => { const real = Storage.prototype.setItem; window.__realSet = real; Storage.prototype.setItem = function () { throw new DOMException('full', 'QuotaExceededError'); }; });
+    await page.click('.seg-btn >> text=5問'); await page.click('.choice-btn >> nth=0');
+    assert(await page.isVisible('#save-warn'), '警告がない'); await noOverflow(page, 'save-warn');
+    const [d] = await Promise.all([page.waitForEvent('download'), page.click('#save-warn .link-btn')]);
+    const id = await page.evaluate(() => window.HQ._state().ids[0]);
+    const out = JSON.parse(fs.readFileSync(await d.path(), 'utf8')), seen = JSON.parse(out.himq_v8_log).at(-1);
+    assert(seen[1] === id, '保存できていない解答が書き出しに入っていない');
+    await page.evaluate(() => { Storage.prototype.setItem = window.__realSet; window.HQ._store.ok = true; window.HQ._store.remove('himq_v8_session'); window.HQ.home(); });
   });
   await check('掲載元が消えた根拠資料は、リンクにせずに示す', async () => {
     await page.evaluate(() => window.HQ.practiceIds('s06-0052')); await page.click('.choice-btn >> nth=0');

@@ -69,7 +69,7 @@ test('これまでの版の記録（v8 の形、解答の記録 300 件まで）
   const old = { q0: { n: 3, c: 2, w: 1, s: 2, b: 2, d: NIGHT, wf: 0, cd: [], h: [[NIGHT, 1, '', 'today']], f: 0, l: NIGHT, cf: '', lc: NIGHT }, q1: { n: 1, c: 0, w: 1, s: 0, b: 0, d: NIGHT, wf: 1, cd: [], h: [], lw: 1, f: 0 } };
   const { S } = mk({ himq_v8_meta: '{"schema":8,"examDate":"2027-01-10"}', himq_v8_q: JSON.stringify(old), himq_v8_bm: '["q9"]', himq_v8_log: JSON.stringify([[NIGHT, 'q0', 1, '', 'today']]), himq_v8_exams: '[{"at":1,"title":"x","pct":50,"correct":1,"total":2}]' });
   assert.deepEqual(S.q, old); assert.deepEqual(S.broken, []); assert.equal(S.bm[0], 'q9'); assert.equal(S.exams.length, 1);
-  assert.equal(S.studyDays()[0].n, 1); assert.deepEqual(S.dueList(S.bank.questions, MORNING), ['q1']);
+  assert.equal(S.studyDays(7, MORNING)[0].n, 1); assert.deepEqual(S.dueList(S.bank.questions, MORNING), ['q1', 'q0'], '誤答が先、日の来た習熟問題が後');
 });
 
 test('読めない記録は、上書きする前に元の文字列を控え、書き出しにも入れる', () => {
@@ -94,6 +94,68 @@ test('壊れたファイル・控えが取れない・途中で容量が尽き�
 });
 
 test('読み込む前の要約: v8 の形と旧版の形', () => {
-  assert.deepEqual(C.importSummary({ himq_v8_q: '{"a":{"n":1},"b":{"n":0}}', himq_v8_exams: '[{}]', _exportDate: '2026-12-01T00:00:00Z' }), { questions: 1, exams: 1, legacyWrong: 0, at: '2026-12-01T00:00:00Z', v8: true });
+  assert.deepEqual(C.importSummary({ himq_v8_q: '{"a":{"n":1},"b":{"n":0}}', himq_v8_exams: '[{"at":1,"title":"x","pct":50,"correct":1,"total":2}]', _exportDate: '2026-12-01T00:00:00Z' }), { questions: 1, exams: 1, legacyWrong: 0, at: '2026-12-01T00:00:00Z', v8: true });
   assert.equal(C.importSummary({ himq_wrong: '[{"chId":1,"qIdx":0}]' }).legacyWrong, 1);
+});
+
+test('習熟した問題に「迷った」を付けると、次の復習は明日。翌日は復習に数え、誤答が溜まっていても今日の学習に入る', () => {
+  const { S } = mk();
+  S.answer('q0', true, { ts: NIGHT - 2 * DAY }); S.answer('q0', true, { ts: NIGHT - DAY });
+  const r = S.answer('q0', true, { ts: NIGHT }); S.setConfidence('q0', r.before, true, 'u', r.ts, '');
+  assert.ok(C.isMastered(S.rec('q0'))); assert.deepEqual(S.dueList(S.bank.questions, NIGHT + 60e3), []);
+  assert.deepEqual(S.dueList(S.bank.questions, MORNING), ['q0']);
+  for (let i = 1; i < 28; i++) S.answer(`q${i}`, false, { ts: NIGHT });
+  for (const n of [5, 10, 20]) assert.ok(S.smartSession(S.bank.questions, n, { now: MORNING, seed: n }).includes('q0'), `${n}問`);
+  const rq = S.reviewQueue(S.bank.questions, 10, MORNING); assert.equal(rq.length, 10); assert.equal(rq.at(-1).id, 'q0');
+  assert.equal(S.dueList(S.bank.questions, MORNING).length, S.reviewSchedule(S.bank.questions, MORNING, true).due, '数え方がそろっている');
+  assert.deepEqual(S.reviewQueue(S.bank.questions, 100, MORNING).map((q) => q.id).sort(), S.dueList(S.bank.questions, MORNING).sort(), '多めに求めると復習の全部になる');
+});
+
+test('2つのタブ: 古いタブの解答・ブックマーク・試験日・模試の記録が、新しいタブの記録を消さない', () => {
+  const l = ls(), a = new C.State(new C.Store(l), bank()), b = new C.State(new C.Store(l), bank());
+  b.answer('q1', true, { ts: NIGHT }); b.toggleBookmark('q1'); b.setExamDate('2027-02-01'); b.addExam({ at: 1, title: 'x', pct: 50, correct: 1, total: 2 });
+  a.answer('q2', false, { ts: NIGHT + 1 }); a.toggleBookmark('q2'); a.addExam({ at: 2, title: 'y', pct: 50, correct: 1, total: 2 });
+  const s = new C.State(new C.Store(l), bank());
+  assert.deepEqual(Object.keys(s.q).sort(), ['q1', 'q2']); assert.deepEqual(s.bm, ['q1', 'q2']); assert.equal(s.log.length, 2);
+  assert.deepEqual(s.exams.map((e) => e.at), [1, 2]); assert.equal(s.meta.examDate, '2027-02-01');
+  // 別のタブで解き直した後に、古いタブで自信度を付けても巻き戻さない
+  const r = b.answer('q3', false, { ts: NIGHT }); a.answer('q3', true, { ts: NIGHT + DAY });
+  b.setConfidence('q3', r.before, false, 's', r.ts, ''); assert.equal(b.rec('q3').n, 2);
+});
+
+test('保存に失敗した解答は、次の解答でも画面側に残る', () => {
+  const { S, l } = mk(); const real = l.setItem; S.answer('q0', true, { ts: NIGHT });
+  l.setItem = () => { throw new Error('quota'); }; S.answer('q1', true, { ts: NIGHT }); assert.equal(S.st.ok, false);
+  l.setItem = real; S.answer('q2', true, { ts: NIGHT });
+  assert.deepEqual(Object.keys(JSON.parse(l._m.himq_v8_q)), ['q0', 'q1', 'q2']);
+});
+
+test('形だけ正しい壊れたファイル・無関係な JSON は、確認を出す前（要約の時点）に断る', () => {
+  const ok = { himq_v8_meta: '{"schema":8}', himq_v8_q: '{}' };
+  const bad = [null, [1], {}, { foo: 1 }, { himq_v8_bm: '[]' }, { ...ok, himq_v8_q: '[1]' }, { ...ok, himq_v8_q: '{"q0":null}' }, { ...ok, himq_v8_q: '{"q0":{"n":"1"}}' }, { ...ok, himq_v8_q: '{"q0":{"n":1,"h":[null]}}' },
+    { ...ok, himq_v8_log: '[null]' }, { ...ok, himq_v8_exams: '[null]' }, { ...ok, himq_v8_exams: '[{"at":1,"title":"x","pct":1,"correct":1,"total":1,"items":[null]}]' }, { ...ok, himq_v8_bm: '[null]' }, { ...ok, himq_v8_session: '{"ids":[null]}' }, { ...ok, himq_v8_meta: '[]' }, { himq_wrong: '{}' }];
+  for (const d of bad) {
+    assert.throws(() => C.importSummary(d), undefined, JSON.stringify(d));
+    const { st, l } = mk({ himq_v8_meta: '{"schema":8}', himq_v8_q: '{"q0":{"n":1}}' });
+    assert.throws(() => C.importData(st, bank(), d)); assert.equal(l._m.himq_v8_q, '{"q0":{"n":1}}');
+  }
+  // 自分の書き出しは必ず読める
+  const a = mk(), b = mk(); a.st.set('himq_v8_meta', { schema: 8 }); a.S.load(); a.S.answer('q0', false, { ts: NIGHT, conf: 'g' }); a.S.toggleBookmark('q4'); a.st.set('himq_v8_session', null);
+  C.importData(b.st, bank(), JSON.parse(JSON.stringify(C.exportData(a.st, bank())))); b.S.load(); assert.deepEqual(b.S.q, a.S.q);
+});
+
+test('端末に壊れた1件があっても、ほかの記録は使え、元は控える', () => {
+  const { S, l } = mk({ himq_v8_q: '{"q0":{"n":1,"c":1},"q1":null}', himq_v8_exams: '[null]', himq_v8_log: '[null,[1,"q0",1,"",""]]' });
+  assert.deepEqual(Object.keys(S.q), ['q0']); assert.equal(S.exams.length, 0); assert.equal(S.log.length, 1);
+  assert.deepEqual(S.broken, ['himq_v8_q', 'himq_v8_exams', 'himq_v8_log']);
+  assert.match(JSON.parse(l._m.himq_backup_broken).items[0].data.himq_v8_q, /"q1":null/);
+});
+
+test('時計が進んでいた間の記録: すぐ復習に出し、解き直すと正しい日付に戻る。学習した日にも出さない', () => {
+  const { S } = mk(); const F = NIGHT + 400 * DAY;
+  S.answer('q0', true, { ts: F }); S.answer('q1', false, { ts: F }); S.answer('q1', true, { ts: F });
+  assert.deepEqual(S.dueList(S.bank.questions, NIGHT).sort(), ['q0', 'q1']);
+  assert.deepEqual(S.studyDays(7, NIGHT), []);
+  const r = S.answer('q1', true, { ts: NIGHT }).after; assert.equal(r.d, NIGHT + 3 * DAY); assert.equal(r.wf, 1, '未来の正答日は「別の日」に数えない');
+  assert.equal(C.examRemainingMs({ minutes: 60, startedAt: F }, NIGHT), 3600e3, '残り時間は制限時間まで');
 });
