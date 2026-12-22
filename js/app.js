@@ -749,7 +749,7 @@
       h += '<button class="result-list-item btnlike" onclick="HQ.reviewExam(' + i + ')"><span class="mark ' + (it[2] ? 'ok' : 'ng') + '">' + (it[2] ? '○' : it[1] < 0 ? '−' : '✗') + '</span> Q' + (i + 1) + '. ' + esc(q.question.length > 60 ? q.question.slice(0, 60) + '…' : q.question) + '</button>';
     });
     h += '</div>';
-    var wrongIds = res.items.filter(function (it) { return !it[2] && BY[it[0]]; }).map(function (it) { return it[0]; });
+    var wrongIds = res.items.filter(function (it) { return !it[2] && BY[it[0]] && !C.expired(BY[it[0]]); }).map(function (it) { return it[0]; });
     if (wrongIds.length) h += '<button class="btn btn-secondary" onclick="HQ.practiceIds(\'' + wrongIds.join(',') + '\')">間違えた問題を解き直す（' + wrongIds.length + '問）</button>';
     h += '<button class="btn btn-primary" onclick="HQ.home()" style="margin-top:10px">ホームに戻る</button>';
     app.innerHTML = h; window.scrollTo(0, 0);
