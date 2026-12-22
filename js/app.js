@@ -5,10 +5,14 @@
   var app = document.getElementById('app');
   var bnav = document.getElementById('bottomNav'), prevBtn = document.getElementById('prevBtn'), nextBtn = document.getElementById('nextBtn'), navCenter = document.getElementById('navCenter');
 
-  // ---------- 保存先（プライベートブラウズ等で使えないときはメモリ） ----------
-  var storageOk = true, ls;
-  try { ls = window.localStorage; ls.setItem('himq__probe', '1'); ls.removeItem('himq__probe'); } catch (e) { storageOk = false; }
-  if (!storageOk) {
+  // ---------- 保存先 ----------
+  // 触るだけで例外になる（ブラウザの設定）ときはメモリで動かす。読めるが書けないとき（容量不足など）は本物を使い、
+  // これまでの記録を見せたまま、書けないことを知らせる
+  var storageOk = true, writable = true, ls;
+  try { ls = window.localStorage; ls.getItem('himq_v8_meta'); } catch (e) { storageOk = false; }
+  function probe() { try { ls.setItem('himq__probe', '1'); ls.removeItem('himq__probe'); return true; } catch (e) { return false; } }
+  if (storageOk) writable = probe();
+  else {
     var mem = {};
     ls = { getItem: function (k) { return Object.prototype.hasOwnProperty.call(mem, k) ? mem[k] : null; }, setItem: function (k, v) { mem[k] = String(v); }, removeItem: function (k) { delete mem[k]; }, key: function (i) { return Object.keys(mem)[i] || null; }, get length() { return Object.keys(mem).length; } };
   }
@@ -30,13 +34,17 @@
   // 途中の保存は2枠。240問の模擬試験（中断中は時間を止める）は専用の枠に置き、ほかの演習を始めても消えない
   function isMock(st) { return !!(st && st.exam && st.exam.pausable); }
   function sessionKey(st) { return isMock(st) ? C.KEYS.mock : C.KEYS.session; }
-  function savedSession(key) { var s = store.get(key || C.KEYS.session, null); return C.sessionOk(s) ? s : null; }
+  // 採点は画面に出たが記録を書けていない試験。書けるまで途中の保存は消さず、続きとしても出さない
+  var graded = null, sessionUnsaved = false, saveNote = '';
+  function savedSession(key) { var s = store.get(key || C.KEYS.session, null); return C.sessionOk(s) && !(graded && C.sameMock(s, graded.exam)) ? s : null; }
   // 途中の保存が、いまこの画面で解いているものか
   function sameSession(saved, st) { return !!saved && (st.exam ? C.sameMock(saved, st.exam) : !saved.exam && saved.mode !== 'review' && saved.sid === st.sid); }
+  function sessionData(now) { return { sid: state.sid, mode: state.mode, title: state.title, ids: state.ids, idx: state.idx, answers: state.answers, conf: state.conf, snap: state.snap || null, exam: state.exam || null, at: now }; }
   function putSession(now) {
     var had = state.exam && state.exam.saved;
     if (state.exam) state.exam.saved = 1;
-    var ok = store.set(sessionKey(state), { sid: state.sid, mode: state.mode, title: state.title, ids: state.ids, idx: state.idx, answers: state.answers, conf: state.conf, snap: state.snap || null, exam: state.exam || null, at: now });
+    var ok = store.set(sessionKey(state), sessionData(now));
+    sessionUnsaved = !ok;
     if (ok) { state.saved = 1; state.at = now; } else if (state.exam && !had) delete state.exam.saved;
     return ok;
   }
@@ -63,15 +71,41 @@
     renderHome();
     return true;
   }
-  function clearSession() { if (sameSession(savedSession(sessionKey(state)), state)) store.remove(sessionKey(state)); }
-  // 保存できなかったことを、解いている画面でも知らせる
+  function clearSession() { sessionUnsaved = false; if (sameSession(savedSession(sessionKey(state)), state)) store.remove(sessionKey(state)); }
+  // ---------- 保存できていないことの知らせ ----------
+  function unsaved() { return S.unsaved() || sessionUnsaved; }
+  // 保存できていない間は、どの画面にも出し続ける。保存できたら消える
   function saveWarn() {
-    if (store.ok) return '';
-    return '<div class="banner warn" id="save-warn" role="alert">端末の空きが足りないなどの理由で、解答を保存できていません。このまま閉じると、保存できなかった分は消えます。<button class="link-btn" onclick="HQ.exportNow()">いまの記録を書き出す</button></div>';
+    var note = saveNote; saveNote = '';
+    var exportBtn = '<button class="link-btn" onclick="HQ.exportNow()">いまの記録を書き出す</button>';
+    if (!storageOk) return '<div class="banner warn" id="save-warn">この端末では学習データを保存できません（ブラウザの設定など）。このタブを閉じると記録は消えます。' + exportBtn + '</div>';
+    if (!unsaved()) return note ? '<div class="banner" role="status">' + esc(note) + '</div>' : '';
+    return '<div class="banner warn" id="save-warn" role="alert">' + (note ? esc(note) : '端末の空きが足りないなどの理由で、保存できていない内容があります。') + 'このまま閉じると、その分は消えます。<button class="link-btn" id="save-retry" onclick="HQ.retrySave()">もう一度保存する</button>' + exportBtn + '</div>';
   }
-  function warnIfNotSaved() { if (!store.ok) banner('学習データを端末に保存できませんでした（容量不足またはプライベートブラウズ）。エクスポートで控えを取ってください。'); }
+  // 保存できるようになっていれば、書けていない分を書く
+  function flushSaves() {
+    if (!unsaved() && !graded) return;
+    if (!probe()) return;
+    writable = true;
+    if (!S.flush()) return;
+    if (graded) { var s = store.get(graded.key, null); if (s && C.sameMock(s, graded.exam)) store.remove(graded.key); graded = null; }
+    if (state.screen === 'quiz' || state.screen === 'exam') saveSession(); else sessionUnsaved = false;
+  }
+  function retrySave() {
+    flushSaves();
+    saveNote = unsaved() ? 'まだ保存できません。端末の空きを作ってから、もう一度お試しください。' : '保存しました。';
+    rerender();
+  }
   var bannerMsg = null;
   function banner(m) { bannerMsg = m; }
+  function rerender() {
+    if (state.screen === 'quiz') renderQuiz();
+    else if (state.screen === 'exam') renderExam();
+    else if (state.screen === 'examResult') renderExamResults(state.result);
+    else if (state.screen === 'result') renderResults();
+    else if (state.screen === 'subject') openSubject(state.subject);
+    else renderHome();
+  }
 
   // ---------- モーダル（開いたら中へフォーカス、Esc で閉じる、Tab は中で回す、閉じたら元へ戻す） ----------
   var modalFrom = null;
@@ -95,7 +129,13 @@
   function focusOn(sel) { var el = app.querySelector(sel); if (el) el.focus({ preventScroll: true }); }
 
   var state = { screen: 'home' };
-  window.addEventListener('beforeunload', function () { saveSession(true); });
+  window.addEventListener('beforeunload', function (e) {
+    saveSession(true);
+    if (unsaved() || (!storageOk && S.log.length)) { e.preventDefault(); e.returnValue = ''; } // 保存できていないまま離れる前に確かめる
+  });
+  // 開いたまま日付をまたいだら、ホームの「今日やること」を作り直す
+  var shownDay = '';
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && state.screen === 'home' && !document.getElementById('modal-root') && shownDay !== C.dayKey(Date.now())) renderHome(); });
   window.addEventListener('pagehide', function () { saveSession(true); }); // iOS は beforeunload が来ないことがある
 
   // 別のタブで記録が変わったら読み直す。同じ演習・試験を開いているときは、向こうで解いた分も取り込む
@@ -118,16 +158,17 @@
     stopTimer();
     state = { screen: 'home' };
     bnav.classList.add('hidden');
-    S.sync();
-    var now = Date.now();
+    S.sync(); flushSaves();
+    var now = Date.now(); shownDay = C.dayKey(now);
     var st = S.stats(PRO, now);
     var recent = S.recentAccuracy(50);
     var plan = S.plan(PRO, now);
     var sched = S.reviewSchedule(BANK.questions, now, true), wrongSched = S.reviewSchedule(BANK.questions, now), wrongN = wrongSched.total;
     var bmN = S.bm.filter(function (id) { return BY[id]; }).length;
     var h = '<header class="home-head"><h1>診療情報管理士 模擬問題集</h1><p class="subtitle">通信教育 専門課程の科目試験に向けた ' + PRO.length + '問' + (BANK.questions.length > PRO.length ? '（ほかに基礎課程の参考 ' + (BANK.questions.length - PRO.length) + '問）' : '') + '</p></header>';
-    if (!storageOk) h += '<div class="banner warn">この端末では学習データを保存できません（プライベートブラウズ等）。閉じると記録は消えます。</div>';
-    if (!store.ok) { warnIfNotSaved(); store.ok = true; } // 保存の失敗は、その次のホームで必ず知らせる（次の失敗でまた出す）
+    h += saveWarn();
+    if (storageOk && !writable && !unsaved()) h += '<div class="banner warn" id="ro-banner">いまは端末に保存できません（空きが足りないなど）。これまでの記録は読めています。このまま解いた分は、保存できるようになるまで残りません。</div>';
+    if (migration.reason === 'no-space') h += '<div class="banner warn">旧版の学習データの引き継ぎが、端末に保存できず終わっていません。旧版の記録は残っています。空きを作ってから、このページを再読み込みしてください。</div>';
     if (S.broken && S.broken.length) h += '<div class="banner warn" id="broken-banner">端末に保存された記録の一部が読めませんでした。元の内容は消さずに控えてあり、「書き出し」のファイルにも入ります。以前に書き出したファイルがあれば、下の「読み込み」で戻せます。</div>';
     if (bannerMsg) { h += '<div class="banner warn" role="status">' + esc(bannerMsg) + '</div>'; bannerMsg = null; }
     if (migration.migrated && S.meta && S.meta.report && !S.meta.reportSeen) {
@@ -200,7 +241,6 @@
     h += '<p>ICD の問題のうち、根拠資料に版が書かれているものには、その版を示しています。統計法に基づく「疾病、傷害及び死因の統計分類」は、2026年12月31日まで ICD-10（2013年版）準拠、2027年1月1日から ICD-11（2023年版）準拠です（令和8年1月19日総務省告示第11号）。科目試験・認定試験がどちらの版で出題されるかは、日本病院会の案内で確かめてください。出典: <a href="https://www.mhlw.go.jp/stf/toukei/goriyou/sippei.html" target="_blank" rel="noopener">厚生労働省「疾病、傷害及び死因の統計分類（ICD-11準拠）」</a>（2026年12月22日確認）</p>';
     h += '<p>問題バンク ' + esc(BANK.version) + '</p></div>';
     app.innerHTML = h;
-    warnIfNotSaved();
   }
   function row(label, text, actions, id) { return '<div class="today-row"' + (id ? ' id="' + id + '"' : '') + '><div class="tr-main"><span class="tr-label">' + label + '</span><span class="tr-text">' + text + '</span></div>' + (actions ? '<span class="banner-actions">' + actions + '</span>' : '') + '</div>'; }
   function subtopicCall(sid, name) { return 'HQ.startSubtopic(\'' + sid + '\',' + esc(JSON.stringify(name)) + ')'; }
@@ -268,7 +308,7 @@
     bnav.classList.add('hidden');
     var qs = qsOf(function (q) { return q.subject === sid; });
     var st = S.stats(qs), recent = S.recentAccuracy(30, idSet(qs));
-    var h = '<div class="quiz-header"><button class="back-btn" aria-label="ホームへ" onclick="HQ.home()">←</button><span class="quiz-title">' + esc(subjLabel(s)) + ' ' + esc(s.name) + '</span></div>';
+    var h = '<div class="quiz-header"><button class="back-btn" aria-label="ホームへ" onclick="HQ.home()">←</button><span class="quiz-title">' + esc(subjLabel(s)) + ' ' + esc(s.name) + '</span></div>' + saveWarn();
     h += '<div class="tiles tiles-3">' + tile(st.seen, '解いた問題', '全' + st.total + '問') + tile(st.mastered, '習熟', '別の2日に正答') + tile(st.seen >= C.MIN_SUBJECT ? pct(st.cumAcc) : '—', '正答率', st.seen >= C.MIN_SUBJECT ? st.n + '回' + (recent && recent.n >= C.MIN_SUBJECT ? ' ・ 直近' + pct(recent.acc) : '') : C.MIN_SUBJECT + '問から表示') + '</div>';
     h += '<div class="top-actions">';
     h += '<button class="btn btn-primary" onclick="HQ.startSubject(\'' + sid + '\')">この科目を演習</button>';
@@ -472,7 +512,6 @@
     var ok = i === q.answer;
     var r = S.answer(id, ok, { mode: state.mode });
     state.snap[id] = { before: r.before, ts: r.ts, ok: ok };
-    if (!store.ok) warnIfNotSaved();
     saveSession(); renderQuiz(); focusOn('.answer-line');
   }
   function setConf(k) {
@@ -540,7 +579,7 @@
   // 240問の模擬試験（構成は js/core.js の MOCK_CONFIG）。途中の状態は専用の枠に保存する
   function startMock(seed) {
     closeModal();
-    if (store.get(C.KEYS.mock, null) && !confirm('中断中の模擬試験があります。破棄して新しく始めますか？')) return;
+    if (savedSession(C.KEYS.mock) && !confirm('中断中の模擬試験があります。破棄して新しく始めますか？')) return;
     var ex = C.buildMock(BANK, null, { seed: seed });
     if (!ex.ids.length) { alert('この模擬試験に出題できる問題がまだありません。'); return; }
     var now = Date.now();
@@ -632,7 +671,7 @@
       renderExam();
       return;
     }
-    if (!confirm(mock ? '途中の状態を保存しました。模擬試験を中断してホームに戻りますか？\n（ホームから再開できます。中断している間、時間は止まります）' : '途中の状態を保存しました。模擬試験を中断してホームに戻りますか？\n（ホームから再開できます。時間は進み続けます）')) {
+    if (!confirm(!storageOk ? 'この端末では保存できないため、途中の状態はこのタブを閉じるまでしか残りません。ホームに戻りますか？' : mock ? '途中の状態を保存しました。模擬試験を中断してホームに戻りますか？\n（ホームから再開できます。中断している間、時間は止まります）' : '途中の状態を保存しました。模擬試験を中断してホームに戻りますか？\n（ホームから再開できます。時間は進み続けます）')) {
       if (mock) { C.examResume(state.exam, Date.now()); saveSession(); }
       return;
     }
@@ -646,6 +685,7 @@
       if (!confirm((un ? '未解答が ' + un + '問あります。' : '') + '解答を終了して採点しますか？')) return;
     } else alert('時間切れです。採点します。');
     stopTimer();
+    var key = sessionKey(state);
     var res = C.scoreExam(BANK, state.ids, state.answers);
     var now = Date.now();
     res.at = now; res.title = state.title; res.type = state.exam.type; res.subject = state.exam.subject;
@@ -653,9 +693,11 @@
     if (isMock(state)) { res.seed = state.exam.seed; res.alloc = state.exam.alloc; res.minutes = state.exam.minutes; }
     res.timeUp = !!timeUp;
     // 模擬試験の解答も学習履歴に記録（未解答は記録しない）
-    state.ids.forEach(function (id) { var a = state.answers[id]; if (a !== undefined) S.answer(id, a === BY[id].answer, { mode: 'exam', ts: now }); });
+    S.sync();
+    state.ids.forEach(function (id) { var a = state.answers[id]; if (a !== undefined) S.answer(id, a === BY[id].answer, { mode: 'exam', ts: now, defer: true }); });
+    S.saveRecords();
     S.addExam(res);
-    clearSession();
+    if (S.unsaved()) { graded = { key: key, exam: state.exam }; sessionUnsaved = false; } else clearSession();
     renderExamResults(res);
   }
   function renderExamResults(res) {
@@ -714,26 +756,34 @@
   }
   function discardSession(which) {
     if (which === 'mock') { if (!confirm('中断中の模擬試験を破棄しますか？（解答は記録されません）')) return; store.remove(C.KEYS.mock); }
-    else { var s0 = store.get(C.KEYS.session, null); if (s0 && s0.exam && !confirm('途中の模擬試験を破棄しますか？（解答は記録されません）')) return; store.remove(C.KEYS.session); }
+    else { var s0 = savedSession(); if (s0 && s0.exam && !confirm('途中の模擬試験を破棄しますか？（解答は記録されません）')) return; store.remove(C.KEYS.session); }
     renderHome();
   }
 
   // ================= データ =================
-  function exportData(unsaved) {
-    var data = C.exportData(store, BANK);
-    // 保存できていないときは、画面に残っている記録の方を書き出す
-    if (unsaved) [[C.KEYS.q, S.q], [C.KEYS.log, S.log], [C.KEYS.bm, S.bm], [C.KEYS.exams, S.exams]].forEach(function (x) { data[x[0]] = JSON.stringify(x[1]); });
+  function exportData() {
+    // 保存できていない分は、画面に残っている内容を書き出す
+    var data = C.exportData(store, BANK, Date.now(), S);
+    if (sessionUnsaved && (state.screen === 'quiz' || state.screen === 'exam') && state.mode !== 'review') data[sessionKey(state)] = JSON.stringify(sessionData(Date.now()));
     var blob = new Blob([JSON.stringify(data, null, 1)], { type: 'application/json' });
     var url = URL.createObjectURL(blob), a = document.createElement('a');
     a.href = url; a.download = 'him-quiz-progress-' + C.dayKey(Date.now()) + '.json';
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
   }
+  // 記録を入れ替える操作の前に、書けていない分を片付ける。残るときは中止する
+  function readyToReplace() {
+    flushSaves();
+    if (!unsaved()) return true;
+    alert('保存できていない内容があるため、中止しました。先に「いまの記録を書き出す」で控えを取り、端末の空きを作ってください。');
+    return false;
+  }
   function importData(ev) {
     var file = ev.target.files[0]; if (!file) return;
     var reader = new FileReader();
     reader.onload = function (e) {
       try {
+        if (!readyToReplace()) return;
         var data = JSON.parse(e.target.result);
         var sm = C.importSummary(data), at = sm.at ? new Date(sm.at) : null;
         var what = sm.v8 ? '解いた問題 ' + sm.questions + '問・模擬試験 ' + sm.exams + '回' : '旧版の記録（間違えた問題 ' + sm.legacyWrong + '件）';
@@ -743,7 +793,7 @@
         S.load();
         banner('読み込みました（' + what + '）' + (r.migrated ? '。旧版の形式だったため新しい問題IDに移しました' : '') + '。');
         renderHome();
-      } catch (err) { alert('ファイルを読み込めませんでした: ' + err.message); }
+      } catch (err) { S.load(); renderHome(); alert('ファイルを読み込めませんでした: ' + err.message); }
     };
     reader.readAsText(file);
     ev.target.value = '';
@@ -760,16 +810,18 @@
   function restore(which) {
     if (!confirm('バックアップの内容に戻しますか？')) return;
     closeModal();
+    if (!readyToReplace()) return;
     try {
       C.restoreBackup(store, which);
       if (which === 'v7') C.migrate(store, BANK); // 旧版の形式に戻したので、もう一度移行する
       S.load(); banner('バックアップから復元しました。'); renderHome();
-    } catch (e) { alert(e.message); }
+    } catch (e) { S.load(); renderHome(); alert(e.message); }
   }
   function resetAll() {
+    if (!readyToReplace()) return;
     if (!confirm('すべての学習データをリセットしますか？（直前の状態は「バックアップから復元」で戻せます）')) return;
     try { C.resetAll(store); } catch (e) { alert(e.message); return; }
-    S.load(); renderHome();
+    S.load(); banner('学習データをリセットしました。'); renderHome();
   }
 
   window.HQ = {
@@ -781,7 +833,7 @@
     backToResults: backToResults,
     practiceIds: function (s) { startPractice('retry', '解き直し', s.split(',').filter(function (id) { return BY[id]; })); },
     practiceSet: function (k) { var ids = S.stubborn(BANK.questions)[k] || []; startPractice('retry', k === 'sure' ? '自信ありで間違えた問題' : 'くり返し間違えた問題', ids.slice(0, 20)); },
-    resume: resume, discardSession: discardSession, exportData: function () { exportData(); }, exportNow: function () { exportData(true); }, importData: importData, restoreMenu: restoreMenu, restore: restore, resetAll: resetAll,
+    resume: resume, discardSession: discardSession, exportData: exportData, exportNow: exportData, retrySave: retrySave, importData: importData, restoreMenu: restoreMenu, restore: restore, resetAll: resetAll,
     setExamDate: function (v) { S.setExamDate(v); renderHome(); },
     dismissReport: function () { S.sync(); S.meta.reportSeen = true; S.saveMeta(); renderHome(); },
     _state: function () { return state; }, _S: S, _store: store,

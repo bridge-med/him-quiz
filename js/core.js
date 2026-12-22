@@ -30,7 +30,7 @@
   }
 
   // ---------- 保存 ----------
-  function Store(ls) { this.ls = ls; this.ok = true; this.lastError = null; }
+  function Store(ls) { this.ls = ls; this.ok = true; this.locked = {}; } // locked: 読めない中身の控えが取れていないので、上書きしないキー
   Store.prototype.raw = function (k) { try { return this.ls.getItem(k); } catch (e) { return null; } };
   Store.prototype.get = function (k, d) {
     var v = this.raw(k);
@@ -38,7 +38,8 @@
     try { return JSON.parse(v); } catch (e) { return d; }
   };
   Store.prototype.setRaw = function (k, v) {
-    try { this.ls.setItem(k, v); return true; } catch (e) { this.ok = false; this.lastError = e; return false; }
+    if (this.locked[k]) return false;
+    try { this.ls.setItem(k, v); return true; } catch (e) { this.ok = false; return false; }
   };
   Store.prototype.set = function (k, v) { return this.setRaw(k, JSON.stringify(v)); };
   Store.prototype.remove = function (k) { try { this.ls.removeItem(k); } catch (e) { /* noop */ } };
@@ -142,10 +143,13 @@
     return isObj(s) && s.ids && every(s.ids, function (id) { return typeof id === 'string'; }) && s.ids.length > 0 && (!s.answers || isObj(s.answers)) && (!s.conf || isObj(s.conf)) && (!s.snap || isObj(s.snap)) &&
       (!s.exam || (isObj(s.exam) && isNum(s.exam.startedAt) && isNum(s.exam.minutes) && isObj(s.exam.flags)));
   }
-  // 読めない記録があれば、空で上書きする前に元の文字列を控える。戻り値は読めなかったキー
+  // 読めない記録があれば、空で上書きする前に元の文字列を控える。戻り値は読めなかったキー。
+  // 控えが書けなかったキーは、書き込めるようになって控えが取れるまで上書きしない
   function keepBroken(store) {
     var bad = {};
-    [[K.meta, asObject], [K.q, asObject], [K.bm, asArray], [K.exams, asArray], [K.log, asArray]].forEach(function (x) {
+    var asSession = function (v) { return sessionOk(v) ? v : null; };
+    store.locked = {};
+    [[K.meta, asObject], [K.q, asObject], [K.bm, asArray], [K.exams, asArray], [K.log, asArray], [K.session, asSession], [K.mock, asSession]].forEach(function (x) {
       var raw = store.raw(x[0]);
       if (raw === null || raw === undefined || raw === 'null') return;
       var v; try { v = JSON.parse(raw); } catch (e) { v = undefined; }
@@ -155,7 +159,7 @@
     if (keys.length) {
       var prev = asObject(store.get(K.broken, null)), items = asArray(prev.items);
       var same = items.some(function (it) { return JSON.stringify(it.data) === JSON.stringify(bad); });
-      if (!same) store.set(K.broken, { items: items.concat([{ at: Date.now(), data: bad }]).slice(-3) });
+      if (!same && !store.set(K.broken, { items: items.concat([{ at: Date.now(), data: bad }]).slice(-3) })) keys.forEach(function (k) { store.locked[k] = 1; });
     }
     return keys;
   }
@@ -167,6 +171,7 @@
     this.load();
   }
   State.prototype.load = function () {
+    this.dirty = {}; // 書き込みに失敗して、画面の側にしかないキー
     this.broken = keepBroken(this.st);
     this.meta = this.st.get(K.meta, null); if (!isObj(this.meta)) this.meta = null;
     this.q = clean(K.q, asObject(this.st.get(K.q, {})));
@@ -176,23 +181,56 @@
     var self = this; this.seen = {}; SHARED.forEach(function (k) { self.seen[k] = self.st.raw(k); });
     this.legacy = this.st.get(K.legacy, null);
   };
-  // 別のタブが書いた記録を、古い内容で上書きしない: 書く前に、保存の中身が前に見たものと違えば読み直す。読み直したら true
+  // 別のタブが書いた記録を、古い内容で上書きしない: 書く前に、保存の中身が前に見たものと違えば読み直す。読み直したら true。
+  // このタブで保存できていない分は、読み直した中身に重ねて残す（別のタブで全リセットした場合を除く）
   var SHARED = [K.meta, K.q, K.bm, K.exams, K.log];
+  var PROP = {}; PROP[K.meta] = 'meta'; PROP[K.q] = 'q'; PROP[K.bm] = 'bm'; PROP[K.exams] = 'exams'; PROP[K.log] = 'log';
   State.prototype.sync = function () {
     var self = this;
     if (SHARED.every(function (k) { return self.st.raw(k) === self.seen[k]; })) return false;
-    var broken = this.broken;
+    var broken = this.broken, mine = {}, dirty = Object.keys(this.dirty), created = this.meta && this.meta.createdAt;
+    dirty.forEach(function (k) { mine[k] = self[PROP[k]]; });
     this.load();
     this.broken = broken.concat(this.broken.filter(function (k) { return broken.indexOf(k) < 0; }));
+    if (dirty.length && (this.meta && this.meta.createdAt) === created) {
+      dirty.forEach(function (k) { self[PROP[k]] = mergeRecords(k, self[PROP[k]], mine[k]); self.dirty[k] = 1; });
+    }
     return true;
   };
+  // 保存できていない分（mine）を、別のタブが書いた中身（theirs）に重ねる。同じ問題は、後に解いた方を残す
+  function mergeRecords(k, theirs, mine) {
+    if (k === K.meta) return mine || theirs;
+    if (k === K.q) {
+      var o = {}; Object.keys(theirs).forEach(function (id) { o[id] = theirs[id]; });
+      Object.keys(mine).forEach(function (id) { if (!o[id] || (mine[id].l || 0) > (o[id].l || 0)) o[id] = mine[id]; });
+      return o;
+    }
+    var idOf = k === K.bm ? function (x) { return x; } : k === K.log ? function (x) { return x[0] + ' ' + x[1]; } : function (x) { return x.at; };
+    var have = {}, out = theirs.slice(); out.forEach(function (x) { have[idOf(x)] = 1; });
+    mine.forEach(function (x) { if (!have[idOf(x)]) out.push(x); });
+    if (k === K.log) out = out.sort(function (a, b) { return a[0] - b[0]; }).slice(-LOG_MAX);
+    if (k === K.exams) out = out.sort(function (a, b) { return a.at - b.at; }).slice(-30);
+    return out;
+  }
+  // 保存する。成功なら true。失敗したキーは dirty に残し、flush でやり直す
   State.prototype.put = function (k, v) {
     var s = JSON.stringify(v), ok = this.st.setRaw(k, s);
-    if (ok) this.seen[k] = s;
+    if (ok) { this.seen[k] = s; delete this.dirty[k]; } else this.dirty[k] = 1;
     return ok;
+  };
+  State.prototype.unsaved = function () { return Object.keys(this.dirty).length > 0; };
+  // 保存できていない分をもう一度書く。すべて書けたら true
+  State.prototype.flush = function () {
+    if (!this.unsaved()) return true;
+    this.sync();
+    if (Object.keys(this.st.locked).length) keepBroken(this.st);
+    var self = this;
+    Object.keys(this.dirty).forEach(function (k) { self.put(k, self[PROP[k]]); });
+    return !this.unsaved();
   };
   State.prototype.saveMeta = function () { return this.put(K.meta, this.meta); };
   State.prototype.saveQ = function () { return this.put(K.q, this.q); };
+  State.prototype.saveRecords = function () { var ok = this.put(K.q, this.q); return this.put(K.log, this.log) && ok; };
   State.prototype.saveAll = function () {
     var ok = this.put(K.q, this.q);
     ok = this.put(K.bm, this.bm) && ok;
@@ -207,12 +245,12 @@
   State.prototype.answer = function (id, correct, opts) {
     opts = opts || {};
     var ts = opts.ts || Date.now();
-    this.sync();
+    if (!opts.defer) this.sync();
     var before = this.q[id] ? cloneRec(this.q[id]) : null;
     this.q[id] = nextRec(before, correct, opts.conf || '', ts, opts.mode || '');
     this.log.push([ts, id, correct ? 1 : 0, opts.conf || '', opts.mode || '']);
     if (this.log.length > LOG_MAX) this.log = this.log.slice(-LOG_MAX);
-    this.put(K.q, this.q); this.put(K.log, this.log);
+    if (!opts.defer) { this.saveRecords(); this.flush(); } // defer: 模擬試験の採点。まとめて 1 回だけ書く（saveRecords）
     return { before: before, after: this.q[id], ts: ts };
   };
   // 解答後に自信度を付けた（付け直した）とき: 解答前の記録から計算し直す
@@ -221,7 +259,7 @@
     if (this.q[id] && this.q[id].l > ts) return this.q[id]; // その後に（別のタブで）解き直した記録を巻き戻さない
     this.q[id] = nextRec(before, correct, conf, ts, mode);
     for (var i = this.log.length - 1; i >= 0; i--) { if (this.log[i][1] === id && this.log[i][0] === ts) { this.log[i][3] = conf; break; } }
-    this.put(K.q, this.q); this.put(K.log, this.log);
+    this.saveRecords(); this.flush();
     return this.q[id];
   };
   State.prototype.toggleBookmark = function (id) {
@@ -234,7 +272,8 @@
   };
   State.prototype.setExamDate = function (s) {
     this.sync();
-    this.meta = this.meta || { schema: 8 };
+    // 旧版の引き継ぎが終わっていないときは、済みの印（schema）を付けない
+    this.meta = this.meta || (legacyKeys(this.st).length ? {} : { schema: 8 });
     this.meta.examDate = s || null;
     this.saveMeta();
   };
@@ -617,7 +656,9 @@
     }
     // 1) 移行前のデータを丸ごと退避（復元できるように）
     var backup = { at: now, reason: '旧版からの移行前', data: store.snapshot(true) };
-    if (!store.get(K.backupV7, null)) store.set(K.backupV7, backup);
+    // 控えと移した記録が書けなければ、済みの印を付けない（次に開いたときにやり直す。旧版の記録は消さない）
+    var failed = { migrated: false, reason: 'no-space' };
+    if (!store.get(K.backupV7, null) && !store.set(K.backupV7, backup)) return failed;
     var map = bank.legacyMap || {};
     var q = store.get(K.q, {}) || {};
     function resolve(item, bucket) {
@@ -649,15 +690,16 @@
       var m = /^himq_score_(\d+)$/.exec(k);
       if (m) { chapters[m[1]] = store.get(k, { correct: 0, total: 0 }); report.scores++; }
     });
-    store.set(K.q, q); store.set(K.bm, bm);
-    store.set(K.legacy, { chapters: chapters, chapterNames: bank.legacyChapters || {}, at: now });
-    store.set(K.meta, { schema: 8, migratedAt: now, migratedFrom: 'v2', report: report, examDate: (meta && meta.examDate) || null });
+    if (!store.set(K.q, q) || !store.set(K.bm, bm) || !store.set(K.legacy, { chapters: chapters, chapterNames: bank.legacyChapters || {}, at: now })) return failed;
+    if (!store.set(K.meta, { schema: 8, migratedAt: now, migratedFrom: 'v2', report: report, examDate: (meta && meta.examDate) || null })) return failed;
     return { migrated: true, report: report };
   }
 
   // ---------- 入出力・バックアップ ----------
-  function exportData(store, bank, now) {
+  // state を渡すと、保存できていない記録は画面の側の内容を書き出す
+  function exportData(store, bank, now, state) {
     var data = store.snapshot(true);
+    if (state) Object.keys(state.dirty).forEach(function (k) { data[k] = JSON.stringify(state[PROP[k]]); });
     data._format = 'him-quiz';
     data._version = 'him-quiz-v8';
     data._exportDate = new Date(now || Date.now()).toISOString();
@@ -672,15 +714,23 @@
     if (!store.set(K.backupLast, b)) throw new Error('いまの記録の控えを端末に保存できないため、中止しました。記録は変わっていません');
     return b;
   }
+  // 記録を data の中身に入れ替える。先にすべて書き、書けたときだけ余分なキーを消す（書けないのに消えることがないように）
   function replaceAll(store, data) {
-    store.keys('himq_').forEach(function (k) { if (k.indexOf('himq_backup_') !== 0) store.remove(k); });
-    var ok = true;
+    var next = {};
     Object.keys(data).forEach(function (k) {
       if (k.indexOf('himq_') !== 0 || k.indexOf('himq_backup_') === 0) return;
-      var v = data[k];
-      ok = store.setRaw(k, typeof v === 'string' ? v : JSON.stringify(v)) && ok;
+      next[k] = typeof data[k] === 'string' ? data[k] : JSON.stringify(data[k]);
     });
+    var ok = true;
+    Object.keys(next).forEach(function (k) { ok = store.setRaw(k, next[k]) && ok; });
+    if (ok) store.keys('himq_').forEach(function (k) { if (k.indexOf('himq_backup_') !== 0 && next[k] === undefined) store.remove(k); });
     return ok;
+  }
+  // 入れ替えに失敗したあとで元に戻し、実際に戻ったかを確かめて、その通りに伝える
+  function putBack(store, before, what) {
+    replaceAll(store, before);
+    var same = Object.keys(before).every(function (k) { return store.raw(k) === before[k]; });
+    throw new Error('端末の空きが足りず（または保存が使えず）、' + what + 'できませんでした。' + (same ? '記録は' + what + '前のままです' : '一部の記録が' + what + '前に戻せていません。端末の空きを作ってから、「バックアップから復元」の「直前のバックアップ」で戻してください'));
   }
   function parsed(v) { return typeof v === 'string' ? JSON.parse(v) : v; }
   // 壊れたファイルで、いまの記録を置き換えない
@@ -690,6 +740,7 @@
     keys.forEach(function (k) {
       var v; try { v = parsed(data[k]); } catch (e) { throw new Error('ファイルの中の記録（' + k + '）が壊れています'); }
       if ((k === K.q && asObject(v) !== v) || ((k === K.bm || k === K.exams || k === K.log || k === 'himq_wrong' || k === 'himq_bookmarks') && asArray(v) !== v) || (k === K.meta && !isObj(v))) throw new Error('ファイルの中の記録（' + k + '）の形が違います');
+      if (k === K.meta && isNum(v.schema) && v.schema > 8) throw new Error('このアプリより新しい版で書き出されたファイルです。ページを再読み込みして、新しい版で読み込んでください');
       if (!itemsOk(k, v) || ((k === K.session || k === K.mock) && v !== null && !sessionOk(v))) throw new Error('ファイルの中の記録（' + k + '）に、読めない項目があります');
     });
   }
@@ -711,7 +762,7 @@
   function importData(store, bank, data, now) {
     var keys = importKeys(data);
     var before = backupNow(store, '取り込み前', now);
-    if (!replaceAll(store, data)) { replaceAll(store, before.data); throw new Error('端末の空きが足りず取り込めませんでした。記録は取り込み前のままです'); }
+    if (!replaceAll(store, data)) putBack(store, before.data, '取り込み');
     var hasV8 = keys.some(function (k) { return k.indexOf('himq_v8_') === 0; });
     var res = { count: keys.length, migrated: false };
     if (!hasV8) { var m = migrate(store, bank, now); res.migrated = m.migrated; res.report = m.report; }
@@ -721,9 +772,11 @@
     var key = which === 'v7' ? K.backupV7 : K.backupLast;
     var b = store.get(key, null);
     if (!b || !b.data) throw new Error('バックアップがありません');
-    var cur = { at: now || Date.now(), reason: '復元前', data: store.snapshot(true) };
-    if (!replaceAll(store, b.data)) { replaceAll(store, cur.data); throw new Error('端末の空きが足りず復元できませんでした。記録は復元前のままです'); }
-    store.set(K.backupLast, cur);
+    var cur = backupNow(store, '復元前', now); // 控えが書けなければ、ここで中止する
+    if (!replaceAll(store, b.data)) {
+      if (which !== 'v7') store.set(K.backupLast, b); // 戻し先にしていた控えを残す
+      putBack(store, cur.data, '復元');
+    }
     return b;
   }
   function resetAll(store, now) {

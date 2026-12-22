@@ -314,7 +314,7 @@ async function run(browserType, deviceName, ctxOpts) {
     await page.click('.back-btn'); await page.waitForSelector('#mock-banner');
     assert(seen.some((m) => /途中の状態を保存しました/.test(m)), `確認の文: ${seen.join(' / ')}`);
     assert(/解答 3\/240問/.test(await page.textContent('#mock-banner')), '中断後の表示');
-    assert(/保存できませんでした/.test(await page.textContent('.banner.warn')), 'ホームに保存の失敗の警告がない');
+    assert(!(await page.$('#save-warn')), '保存できたのに、未保存の知らせが残っている');
     page.off('dialog', onDialog);
   });
   await check('240問の模擬試験: 別のタブで採点・破棄された後、古いタブの保存で「中断中」が復活しない', async () => {
@@ -458,7 +458,7 @@ async function run(browserType, deviceName, ctxOpts) {
     await page.evaluate(() => { const real = Storage.prototype.setItem; window.__realSet = real; Storage.prototype.setItem = function () { throw new DOMException('full', 'QuotaExceededError'); }; });
     await page.click('.seg-btn >> text=5問'); await page.click('.choice-btn >> nth=0');
     assert(await page.isVisible('#save-warn'), '警告がない'); await noOverflow(page, 'save-warn');
-    const [d] = await Promise.all([page.waitForEvent('download'), page.click('#save-warn .link-btn')]);
+    const [d] = await Promise.all([page.waitForEvent('download'), page.click('#save-warn >> text=いまの記録を書き出す')]);
     const id = await page.evaluate(() => window.HQ._state().ids[0]);
     const out = JSON.parse(fs.readFileSync(await d.path(), 'utf8')), seen = JSON.parse(out.himq_v8_log).at(-1);
     assert(seen[1] === id, '保存できていない解答が書き出しに入っていない');
