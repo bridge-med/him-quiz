@@ -50,7 +50,8 @@ async function run(browserType, deviceName, ctxOpts) {
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
-  page.on('dialog', (d) => d.accept());
+  const accept = (d) => d.accept();
+  page.on('dialog', accept);
 
   // 旧版（v2）の学習データを入れた状態で初回表示 → 移行
   await page.addInitScript(() => {
@@ -197,8 +198,8 @@ async function run(browserType, deviceName, ctxOpts) {
     if (!started) return; // 症例問題がまだ無い
     await page.click('.choice-btn >> nth=0');
     await page.click('.back-btn');
-    await page.waitForSelector('text=前回の続き');
-    await page.click('text=再開'); await page.waitForSelector('#exam-timer');
+    await page.waitForSelector('#sess-row');
+    await page.click('#sess-row >> text=再開'); await page.waitForSelector('#exam-timer');
     await page.click('.pal-open'); await page.click('text=解答を終了して採点する'); await page.waitForSelector('.pass');
     await page.click('button:has-text("ホームに戻る")');
   });
@@ -243,7 +244,7 @@ async function run(browserType, deviceName, ctxOpts) {
     await page.click('.seg-btn >> text=5問'); await page.waitForSelector('.q-card');
     await page.click('.choice-btn >> nth=0'); await page.waitForSelector('.explanation');
     await page.click('.back-btn'); await page.waitForSelector('#mock-banner');
-    await page.click('button.link-btn:has-text("破棄") >> nth=0'); // 「前回の続き」（スキマ時間）の方を破棄
+    await page.click('#sess-row >> text=破棄'); // 「前回の続き」（スキマ時間）の方を破棄
     await page.waitForSelector('#mock-banner');
     // 中断したまま2時間たったことにして、ページを読み直す
     await page.evaluate(() => { const m = JSON.parse(localStorage.getItem('himq_v8_mock')); m.at -= 2 * 3600000; localStorage.setItem('himq_v8_mock', JSON.stringify(m)); });
@@ -345,16 +346,76 @@ async function run(browserType, deviceName, ctxOpts) {
     await page.evaluate(() => {
       const S = window.HQ._S, qs = window.HIMQ_BANK.questions;
       const sub = qs[0].subject, top = qs[0].subtopic;
-      qs.filter((q) => q.subject === sub && q.subtopic === top).slice(0, 4).forEach((q) => S.answer(q.id, false, { mode: 'test' }));
+      qs.filter((q) => q.subject === sub && q.subtopic === top).slice(0, 6).forEach((q) => S.answer(q.id, false, { mode: 'test' }));
     });
     await page.click('.back-btn').catch(() => {});
     await page.evaluate(() => window.HQ.home());
     await page.click('button:has-text("弱点集中")'); await page.waitForSelector('.q-card');
     await page.click('.back-btn');
   });
+  await check('今日やること: 初回 → 復習・弱い単元・続きから解く', async () => {
+    await page.evaluate(() => { window.HQ._store.remove('himq_v8_session'); window.HQ.home(); });
+    const t = await page.textContent('.today');
+    assert(/今日やること/.test(t) && /復習の日が来た問題 \d+問/.test(t), `今日やること: ${t.slice(0, 120)}`);
+    const top = await page.$eval('.today .btn-primary', (e) => e.getBoundingClientRect().bottom);
+    assert(top <= page.viewportSize().height, `主ボタンが最初の画面に入っていない ${top}`);
+    await page.click('#due-row .link-btn'); await page.waitForSelector('.q-card');
+    assert((await page.evaluate(() => window.HQ._state().ids.length)) <= 10, '今日の復習は10問まで');
+    await page.click('.choice-btn >> nth=0'); await page.waitForSelector('.next-rev');
+    // 読み直して再開しても、直前の解答に自信度を付けられる
+    await page.reload(); await page.click('#sess-row >> text=再開'); await page.waitForSelector('.conf-row');
+    await page.click('.conf-btn >> text=迷った'); await page.waitForSelector('.conf-btn.on');
+    await page.click('.back-btn');
+  });
+  await check('途中の模擬試験を、別の演習で黙って消さない', async () => {
+    await page.click('button.btn-accent:has-text("模擬試験")'); await page.click('.modal >> text=ICD-10集中'); await page.waitForSelector('#exam-timer');
+    await page.click('.choice-btn >> nth=0'); await page.click('.back-btn'); await page.waitForSelector('#sess-row');
+    page.removeListener('dialog', accept); let msg = ''; page.once('dialog', (d) => { msg = d.message(); d.dismiss(); });
+    await page.click('.seg-btn >> text=5問');
+    page.on('dialog', accept);
+    assert(/途中の「/.test(msg), `確認の文: ${msg}`);
+    assert(await page.$('#sess-row'), '取り消したのに途中の試験が消えた');
+    await page.click('#sess-row >> text=再開'); await page.waitForSelector('#exam-timer');
+    await page.click('.pal-open'); await page.click('text=解答を終了して採点する'); await page.waitForSelector('.pass');
+  });
+  await check('模擬試験の結果から、落とした単元の演習へ移れる。記録からも結果を開ける', async () => {
+    await page.evaluate(() => { window.HQ.home(); window.HQ.startExam('full'); const s = window.HQ._state(); s.ids.forEach((id) => { const q = window.HQ._S.byId[id]; s.answers[id] = (q.answer + 1) % q.choices.length; }); window.HQ.finishExam(); });
+    await page.waitForSelector('#exam-units');
+    await page.click('#exam-units .link-btn >> nth=0'); await page.waitForSelector('.modal');
+    assert(await page.evaluate(() => document.querySelector('.modal').contains(document.activeElement)), 'モーダルにフォーカスが入っていない');
+    await page.keyboard.press('Escape'); assert(!(await page.$('.modal')), 'Esc で閉じない');
+    await page.click('button:has-text("ホームに戻る")'); await page.click('.record summary');
+    await page.click('.record .link-btn:has-text("結果") >> nth=0'); await page.waitForSelector('.pass'); await page.waitForSelector('#exam-units');
+    await page.click('button:has-text("ホームに戻る")');
+  });
+  await check('壊れたファイルを読み込んでも、いまの記録は変わらない', async () => {
+    const p = path.join(os.tmpdir(), `himq-bad-${Date.now()}.json`); fs.writeFileSync(p, JSON.stringify({ himq_v8_q: '{"s01-0001":{"n":1' }));
+    const before = await page.evaluate(() => localStorage.getItem('himq_v8_q'));
+    const seen = []; const on = (d) => seen.push(d.message()); page.on('dialog', on);
+    await page.setInputFiles('#import-file', p); await page.waitForTimeout(400); page.off('dialog', on);
+    assert(seen.some((m) => /壊れています/.test(m)), seen.join('/'));
+    assert((await page.evaluate(() => localStorage.getItem('himq_v8_q'))) === before, '記録が変わった');
+  });
+  await check('横のはみ出しなし（320〜1920px、ホーム・問題・結果）', async () => {
+    const vp = page.viewportSize();
+    for (const w of [320, 375, 390, 430, 768, 1280, 1440, 1920]) {
+      await page.setViewportSize({ width: w, height: 800 });
+      await page.evaluate(() => window.HQ.home()); await noOverflow(page, `home ${w}`);
+      await page.evaluate(() => window.HQ.openExam(window.HQ._S.exams.length - 1)); await noOverflow(page, `result ${w}`);
+      await page.evaluate(() => { window.HQ.practiceIds('s11-0083,s06-0052'); }); await page.click('.choice-btn >> nth=0'); await noOverflow(page, `quiz ${w}`);
+      await page.evaluate(() => window.HQ.home());
+    }
+    await page.setViewportSize(vp);
+    await page.evaluate(() => { window.HQ._store.remove('himq_v8_session'); window.HQ.home(); });
+  });
+  await check('掲載元が消えた根拠資料は、リンクにせずに示す', async () => {
+    await page.evaluate(() => window.HQ.practiceIds('s06-0052')); await page.click('.choice-btn >> nth=0');
+    assert(await page.$('.src-gone'), '表示がない'); assert(!(await page.$('.src-list a[href*="s0331-9b1"]')), '開けないリンクがある');
+    await page.click('.back-btn');
+  });
   let exported;
   await check('データのエクスポート', async () => {
-    const [dl] = await Promise.all([page.waitForEvent('download'), page.click('button.data-btn:has-text("エクスポート")')]);
+    const [dl] = await Promise.all([page.waitForEvent('download'), page.click('button.data-btn:has-text("書き出し")')]);
     const p = path.join(os.tmpdir(), `himq-export-${Date.now()}.json`);
     await dl.saveAs(p);
     exported = JSON.parse(fs.readFileSync(p, 'utf8'));

@@ -33,7 +33,10 @@ export function loadBank(root = ROOT) {
     const d = readJson(path.join(qdir, f));
     for (const q of d.questions) questions.push(q);
   }
-  return { subjects, cases, questions };
+  // 検証台帳で 404 と確かめた出典の URL。画面では、開けないリンクを出さずに資料名と「開けない」ことを示す
+  const lp = path.join(root, LEDGER_REL);
+  const gone = fs.existsSync(lp) ? Object.entries(readJson(lp).sourceUrls || {}).filter(([, r]) => r.result === 'not-found').map(([u]) => u) : [];
+  return { subjects, cases, questions, gone };
 }
 
 function relatedOf(q, pool) {
@@ -43,7 +46,7 @@ function relatedOf(q, pool) {
   return same.slice(0, 6).map((x) => x.id);
 }
 
-export function buildPublic({ subjects, cases, questions }, { dev = false } = {}) {
+export function buildPublic({ subjects, cases, questions, gone = [] }, { dev = false } = {}) {
   const subjMap = new Map(subjects.subjects.map((s) => [s.id, s]));
   const ok = questions.filter((q) => q.status === 'verified' || (dev && q.status === 'provisional'));
   const ids = new Set();
@@ -54,7 +57,7 @@ export function buildPublic({ subjects, cases, questions }, { dev = false } = {}
     format: q.format || 'knowledge', difficulty: q.difficulty || 'standard', polarity: q.polarity,
     question: q.question, choices: q.choices, answer: q.answer,
     explanation: { correct: q.explanation.correct, choiceNotes: q.explanation.choiceNotes, point: q.explanation.point },
-    sources: (q.sources || []).map((s) => ({ title: s.title, locator: s.locator, url: s.url })),
+    sources: (q.sources || []).map((s) => ({ title: s.title, locator: s.locator, url: s.url, ...(gone.includes(s.url) ? { gone: 1 } : {}) })),
     asOf: q.asOf || '', ...(q.caseId ? { caseId: q.caseId } : {}),
     ...(icdEditionOf(q) ? { icdEdition: icdEditionOf(q) } : {}),
     verifiedAt: q.verification?.date || null,

@@ -191,8 +191,8 @@ test('スキマ時間: 指定数・重複なし・復習対象と未演習を含
 test('弱点集中: 正答率の低いサブトピックの誤答と未演習の類題を出す', () => {
   const st = new C.Store(memLS());
   const S = new C.State(st, fakeBank());
-  for (let i = 10; i < 14; i++) S.answer(`q${i}`, false, { ts: T0 }); // S01 b を全部誤答
-  for (let i = 0; i < 4; i++) S.answer(`q${i}`, true, { ts: T0 }); // S01 a は正答
+  for (let i = 10; i < 15; i++) S.answer(`q${i}`, false, { ts: T0 }); // S01 b を全部誤答
+  for (let i = 0; i < 5; i++) S.answer(`q${i}`, true, { ts: T0 }); // S01 a は正答
   const weak = S.weakSubtopics(S.bank.questions, 3);
   assert.equal(weak[0].key, 'S01|b');
   const r = S.weakSession(S.bank.questions, 8, { seed: 3 });
