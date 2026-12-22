@@ -173,7 +173,7 @@
     if (bannerMsg) { h += '<div class="banner warn" role="status">' + esc(bannerMsg) + '</div>'; bannerMsg = null; }
     if (migration.migrated && S.meta && S.meta.report && !S.meta.reportSeen) {
       var rp = S.meta.report;
-      h += '<div class="banner">旧版の学習データを引き継ぎました。間違えた問題 ' + rp.wrong.mapped + '件・ブックマーク ' + rp.bookmarks.mapped + '件を新しい問題IDに移しました' + (rp.wrong.inactive + rp.bookmarks.inactive ? '（監査で公開を止めた問題 ' + (rp.wrong.inactive + rp.bookmarks.inactive) + '件は除外）' : '') + '。移行前のデータは「バックアップから復元」で戻せます。 <button class="link-btn" onclick="HQ.dismissReport()">閉じる</button></div>';
+      h += '<div class="banner">旧版の学習データを引き継ぎました。間違えた問題 ' + Number(rp.wrong.mapped) + '件・ブックマーク ' + Number(rp.bookmarks.mapped) + '件を新しい問題IDに移しました' + (rp.wrong.inactive + rp.bookmarks.inactive ? '（監査で公開を止めた問題 ' + (Number(rp.wrong.inactive) + Number(rp.bookmarks.inactive)) + '件は除外）' : '') + '。移行前のデータは「バックアップから復元」で戻せます。 <button class="link-btn" onclick="HQ.dismissReport()">閉じる</button></div>';
     }
     // ---- 今日やること ----
     var dueN = sched.due, dueW = wrongSched.due;
@@ -288,7 +288,7 @@
     if (days.length) h += '<div class="rec-sec"><div class="rec-h">学習した日（新しい順）</div><ul class="hist">' + days.map(function (d) { return '<li><span>' + esc(d.day.slice(5).replace(/^0/, '').replace('-0', '/').replace('-', '/')) + '</span><span class="muted">' + d.n + '問解答 ・ 正答 ' + d.c + '</span></li>'; }).join('') + '</ul></div>';
     if (S.legacy && S.legacy.chapters && Object.keys(S.legacy.chapters).length) {
       h += '<div class="rec-sec"><div class="rec-h">旧版（全12章版）の章別記録</div><ul class="hist">';
-      Object.keys(S.legacy.chapters).forEach(function (k) { var c = S.legacy.chapters[k]; h += '<li><span>旧第' + esc(k) + '章 ' + esc((S.legacy.chapterNames || {})[k] || '') + '</span><strong>' + (c.total ? Math.round(c.correct / c.total * 100) + '%' : '—') + '</strong><span class="muted">' + c.correct + '/' + c.total + '</span></li>'; });
+      Object.keys(S.legacy.chapters).forEach(function (k) { var c = S.legacy.chapters[k]; h += '<li><span>旧第' + esc(k) + '章 ' + esc((S.legacy.chapterNames || {})[k] || '') + '</span><strong>' + (c.total ? Math.round(c.correct / c.total * 100) + '%' : '—') + '</strong><span class="muted">' + esc(c.correct) + '/' + esc(c.total) + '</span></li>'; });
       h += '</ul><p class="muted">旧版の章別スコアは問題単位に分けられないため、参考として残しています。</p></div>';
     }
     return h;
@@ -718,7 +718,7 @@
     }
     h += '<div class="result-card left"><h2 class="rc-h">科目別</h2><div class="subj-table">';
     var few = false;
-    Object.keys(res.perSubject).sort().forEach(function (sid) {
+    Object.keys(res.perSubject).filter(function (sid) { return SUBJ[sid]; }).sort().forEach(function (sid) {
       var p = res.perSubject[sid], r = p[1] ? Math.round(p[0] / p[1] * 100) : 0, en = p[1] >= C.MIN_SUBJECT; if (!en) few = true;
       h += '<div class="st-row"><button class="link-btn plain" onclick="HQ.openSubject(\'' + sid + '\')">' + esc(SUBJ[sid] ? SUBJ[sid].short : sid) + '</button><strong class="' + (en ? (r >= 60 ? 'ok' : 'ng') : '') + '">' + p[0] + '/' + p[1] + (en ? '（' + r + '%）' : '') + '</strong></div>';
     });
@@ -731,7 +731,7 @@
       h += '<button class="result-list-item btnlike" onclick="HQ.reviewExam(' + i + ')"><span class="mark ' + (it[2] ? 'ok' : 'ng') + '">' + (it[2] ? '○' : it[1] < 0 ? '−' : '✗') + '</span> Q' + (i + 1) + '. ' + esc(q.question.length > 60 ? q.question.slice(0, 60) + '…' : q.question) + '</button>';
     });
     h += '</div>';
-    var wrongIds = res.items.filter(function (it) { return !it[2]; }).map(function (it) { return it[0]; });
+    var wrongIds = res.items.filter(function (it) { return !it[2] && BY[it[0]]; }).map(function (it) { return it[0]; });
     if (wrongIds.length) h += '<button class="btn btn-secondary" onclick="HQ.practiceIds(\'' + wrongIds.join(',') + '\')">間違えた問題を解き直す（' + wrongIds.length + '問）</button>';
     h += '<button class="btn btn-primary" onclick="HQ.home()" style="margin-top:10px">ホームに戻る</button>';
     app.innerHTML = h; window.scrollTo(0, 0);
@@ -739,9 +739,9 @@
   function openExam(i) { var e = S.exams[i]; if (e) renderExamResults(e); }
   function reviewExam(i) {
     var res = state.result;
-    var ids = res.items.map(function (it) { return it[0]; }), answers = {};
+    var ids = res.items.map(function (it) { return it[0]; }).filter(function (id) { return BY[id]; }), answers = {};
     res.items.forEach(function (it) { if (it[1] >= 0) answers[it[0]] = it[1]; else answers[it[0]] = -1; });
-    state = { screen: 'quiz', mode: 'review', title: '見直し', ids: ids, idx: i, answers: answers, conf: {}, snap: {}, result: res };
+    state = { screen: 'quiz', mode: 'review', title: '見直し', ids: ids, idx: Math.max(0, ids.indexOf(res.items[i][0])), answers: answers, conf: {}, snap: {}, result: res };
     renderQuiz(); window.scrollTo(0, 0); focusOn('.q-text');
   }
 

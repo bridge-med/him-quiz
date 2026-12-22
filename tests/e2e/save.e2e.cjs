@@ -171,6 +171,20 @@ async function main() {
     assert(await answered(p) === 2, '片方の記録が消えた: ' + await answered(p));
   });
 
+  await test('読み込んだファイルの値が、画面で命令として動かない', async (p) => {
+    const evil = '<img src=x onerror="window.__x=1">', id = "');window.__y=1;//";
+    const file = {
+      himq_v8_meta: JSON.stringify({ schema: 8, migratedFrom: 'v2', report: { wrong: { mapped: evil, inactive: 0 }, bookmarks: { mapped: 0, inactive: 0 } } }), himq_v8_q: '{}',
+      himq_v8_legacy: JSON.stringify({ chapters: { 1: { correct: evil, total: 1 } }, chapterNames: { 1: evil } }),
+      himq_v8_exams: JSON.stringify([{ at: 1, title: evil, pct: 1, correct: 1, total: 1, items: [[id, 0, 0]], perSubject: { [id]: [0, 1] } }]),
+    };
+    await p.setInputFiles('#import-file', { name: 'a.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(file)) });
+    await p.waitForSelector('details.record'); await p.click('details.record summary'); await p.click('.hist button >> text=結果');
+    for (const sel of ['.subj-table button', 'button:has-text("間違えた問題を解き直す")']) if (await p.locator(sel).count()) await p.locator(sel).first().click();
+    await p.waitForTimeout(200);
+    assert(await p.evaluate(() => !window.__x && !window.__y), '命令が動いた');
+  });
+
   await browser.close(); server.close();
   for (const [ok, name, err] of results) console.log((ok ? 'ok   ' : 'NG   ') + name + (err ? '\n       ' + err : ''));
   console.log(`\n${results.filter((r) => r[0]).length}/${results.length} passed`);
