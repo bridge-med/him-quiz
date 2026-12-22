@@ -433,9 +433,15 @@
       (q.format && q.format !== 'knowledge' ? '<span class="chip">' + esc(FORMAT[q.format] || q.format) + '</span>' : '') + '<span class="chip">' + q.choices.length + '択</span>' +
       (ICD_EDITION[q.icdEdition] ? '<span class="chip">' + esc(ICD_EDITION[q.icdEdition]) + '</span>' : '') + '</div>';
   }
+  // 法令の改正で見直す期日のある問題は、改正の前でも後でも、そのことを示す（bank/review-due.json）
+  function reviewNote(q) {
+    var r = q.review; if (!r) return '';
+    var p = r.date.split('-'), day = p[0] + '年' + Number(p[1]) + '月' + Number(p[2]) + '日';
+    return '<p class="law-note">' + (C.dayKey(Date.now()) < r.date ? day + 'に、根拠の法令（' + esc(r.basis) + '）の条文が改正されます。この問題は改正前の内容です。' : day + 'に、根拠の法令（' + esc(r.basis) + '）の条文が改正されました。改正後の内容は、まだ反映していません。') + '</p>';
+  }
   function explanationHtml(q) {
     var e = q.explanation || {};
-    var h = '<div class="explanation show"><div class="expl-section"><div class="expl-label green">○ 正解 ' + LABELS[q.answer] + ' の解説</div>' + esc(e.correct) + '</div>';
+    var h = '<div class="explanation show">' + reviewNote(q) + '<div class="expl-section"><div class="expl-label green">○ 正解 ' + LABELS[q.answer] + ' の解説</div>' + esc(e.correct) + '</div>';
     h += '<div class="expl-section"><div class="expl-label red">✗ ほかの選択肢</div>';
     q.choices.forEach(function (c, i) { if (i !== q.answer && e.choiceNotes && e.choiceNotes[i]) h += '<div class="expl-wrong-item"><strong>' + LABELS[i] + '.</strong> ' + esc(e.choiceNotes[i]) + '</div>'; });
     h += '</div>';

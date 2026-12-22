@@ -36,7 +36,10 @@ export function loadBank(root = ROOT) {
   // 検証台帳で 404 と確かめた出典の URL。画面では、開けないリンクを出さずに資料名と「開けない」ことを示す
   const lp = path.join(root, LEDGER_REL);
   const gone = fs.existsSync(lp) ? Object.entries(readJson(lp).sourceUrls || {}).filter(([, r]) => r.result === 'not-found').map(([u]) => u) : [];
-  return { subjects, cases, questions, gone };
+  // 法令の改正で見直す期日が決まっている問題。画面の解説にも出す
+  const dp = path.join(root, 'bank', 'review-due.json');
+  const due = fs.existsSync(dp) ? readJson(dp).items : [];
+  return { subjects, cases, questions, gone, due };
 }
 
 function relatedOf(q, pool) {
@@ -46,7 +49,7 @@ function relatedOf(q, pool) {
   return same.slice(0, 6).map((x) => x.id);
 }
 
-export function buildPublic({ subjects, cases, questions, gone = [] }, { dev = false } = {}) {
+export function buildPublic({ subjects, cases, questions, gone = [], due = [] }, { dev = false } = {}) {
   const subjMap = new Map(subjects.subjects.map((s) => [s.id, s]));
   const ok = questions.filter((q) => q.status === 'verified' || (dev && q.status === 'provisional'));
   const ids = new Set();
@@ -61,6 +64,7 @@ export function buildPublic({ subjects, cases, questions, gone = [] }, { dev = f
     asOf: q.asOf || '', ...(q.caseId ? { caseId: q.caseId } : {}),
     ...(icdEditionOf(q) ? { icdEdition: icdEditionOf(q) } : {}),
     verifiedAt: q.verification?.date || null,
+    ...due.filter((d) => d.id === q.id).reduce((o, d) => ({ review: { date: d.date, basis: d.basis } }), {}),
   }));
   for (const q of pub) q.related = relatedOf(q, pub);
   pub.sort((a, b) => (a.subject < b.subject ? -1 : a.subject > b.subject ? 1 : a.id < b.id ? -1 : 1));

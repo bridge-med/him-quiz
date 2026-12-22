@@ -26,6 +26,10 @@ js/core.js, js/app.js ───────────────────�
 
 `verified` にする条件は `docs/audit-report.md` の「検証の方法」に書いた。条件を満たさない問題は `provisional` か `rejected` のまま残り、公開されない。
 
+## 法令の改正で見直す問題
+
+`bank/review-due.json` に、問題の id・期限の日・根拠の条文を書く。公開バンクに入り、解説の先頭に改正の日が出る。期限の日からは `tests/quality.test.mjs` が失敗し、公開（deploy）が止まる。問題を直すか、変わらないと確かめたら一覧から外す。間に合わないときは `status` を `provisional` にする（出題しなくなる）。
+
 ## 旧ファイルについて
 
 旧版（`him-quiz-v1.html`・`him-quiz-v2.html`・`v3.html`・`v7.html`・`questions.txt` など）と、`him-quiz-v2.html` を作るスクリプト（`build.js`・`build.py`）は `archive/` に移した。旧版の問題には誤りがあるため、2026-12-06 に配信を止めた。`archive/` は公開しない。旧版の URL を開くと `404.html`（最新版への案内）が出る。一覧は `archive/README.md`。
@@ -43,6 +47,7 @@ js/core.js, js/app.js ───────────────────�
 | `tools/import-legacy.mjs` | 旧版360問の新形式への変換（一回限り） |
 | `tools/stats.mjs` | 集計表（`docs/bank-stats.md`）の生成 |
 | `tools/ledger.mjs` | 検証の台帳（`bank/verification-ledger.json`）の検査と集計。台帳は公開物に入れない。build と `--check` も同じ検査をする |
+| `tools/audit.mjs` | 問題の品質の詳しい点検。`bank/quality-report.json` と `docs/quality-report.md` を作る。`--urls OUT.json` で出典の URL に届くかを確かめる（同じホストへは1件ずつ、1秒あける）。CI で走る短い検査は `tests/quality.test.mjs` |
 | `tools/fetch-sources.mjs` | 一次資料キャッシュの取り直しと、取った分の引用の照合 |
 | `tools/sources-doc.mjs` | 一次資料の一覧（`docs/sources.md`）の生成。手で書く注記と登録簿の訂正は `docs/sources-notes.md` に書き、ここから取り込む |
 
