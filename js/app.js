@@ -469,7 +469,7 @@
       var srcs = q.sources.filter(function (s) { var k = s.title + '|' + (s.locator || '') + '|' + s.url; if (seenSrc[k]) return false; seenSrc[k] = 1; return true; });
       h += '<div class="expl-section src"><div class="expl-label">根拠資料</div><ul class="src-list">' + srcs.map(function (s) {
         if (s.gone) return '<li>' + esc(s.title) + (s.locator ? ' ' + esc(s.locator) : '') + '<span class="src-gone">（掲載元のページは削除されています）</span></li>';
-        return '<li><a href="' + esc(s.url) + '" target="_blank" rel="noopener">' + esc(s.title) + '</a>' + (s.locator ? ' ' + esc(s.locator) : '') + '</li>';
+        return '<li><a' + (String(s.title).length < 3 ? ' class="short"' : '') + ' href="' + esc(s.url) + '" target="_blank" rel="noopener">' + esc(s.title) + '</a>' + (s.locator ? ' ' + esc(s.locator) : '') + '</li>';
       }).join('') + '</ul><div class="asof">基準時点: ' + esc(q.asOf) + ' ・ 問題ID ' + esc(q.id) + '</div>' +
         (icdEditionNote(q) ? '<div class="asof icd-edition">ICD の版: ' + esc(icdEditionNote(q)) + '</div>' : '') + '</div>';
     }

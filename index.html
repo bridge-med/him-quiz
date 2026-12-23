@@ -207,7 +207,8 @@ footer{text-align:center;font-size:var(--text-min);color:var(--mid);padding:20px
 .conf-hint{font-size:var(--text-min);color:var(--sumi-3)}
 .src-list{margin:4px 0 4px 1.2em}
 .src-list li{padding:6px 0}
-.src-list a{color:var(--ai);word-break:break-all;padding:12px 4px;margin:0 -4px} /* 文中のリンク。行の並びは変えず、押せる範囲だけを上下に広げる */
+.src-list a{color:var(--ai);word-break:break-all;padding:calc((var(--tap-min) - 1em)/2) 4px;margin:0 -4px} /* 文中のリンク。行の並びは変えず、押せる範囲だけを広げる。書体で行の高さが変わっても 44px を下回らない */
+.src-list a.short{padding-inline:calc((var(--tap-min) - 2em)/2);margin-inline:calc((2em - var(--tap-min))/2)} /* 2文字の資料名（刑法）は、左右にも広げる */
 .asof{font-size:var(--text-min);color:var(--sumi-3);margin-top:4px}
 .rel-btn{margin-top:10px}
 .exam-timer{font-variant-numeric:tabular-nums;font:700 .85rem/1 var(--mono);color:var(--sumi-2);margin-right:4px}
@@ -288,6 +289,6 @@ footer a{display:inline-block;min-height:var(--tap-min);padding:12px 4px}
 </div>
 <script src="data/bank.js?v=fe88e28e03"></script>
 <script src="js/core.js?v=f59617336c"></script>
-<script src="js/app.js?v=c4ef02c1b6"></script>
+<script src="js/app.js?v=0ca60102f1"></script>
 </body>
 </html>

@@ -167,7 +167,8 @@ async function main() {
     await fail(p, true);
     await p.click('.seg-btn >> text=5問'); await answerOne(p); await warned(p);
     await b.click('.ch-card:not(.empty) >> nth=1'); await b.click('text=この科目を演習'); await b.click('.modal-opt >> nth=0'); await answerOne(b);
-    await p.waitForTimeout(300); await fail(p, false);
+    await p.waitForFunction(() => Object.keys(JSON.parse(localStorage.getItem('himq_v8_q') || '{}')).length === 1, null, { timeout: 5000 }); // もう片方の記録が届くのを待つ（届くまでの時間はブラウザによる）
+    await fail(p, false);
     await p.click('#save-retry'); await notWarned(p);
     assert(await answered(p) === 2, '片方の記録が消えた: ' + await answered(p));
   });

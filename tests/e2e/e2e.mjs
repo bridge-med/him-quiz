@@ -107,19 +107,37 @@ async function run(browserType, deviceName, ctxOpts) {
     await page.click('.back-btn');
   });
   await check('科目別演習（章別演習）と科目別の集計更新', async () => {
-    const seenBefore = Number((/解いた (\d+)\//.exec(await page.textContent('.ch-card:not(.empty) >> nth=1')) || [])[1] || 0); // 旧版から引き継いだ記録があることがある
+    const card = () => page.textContent('.ch-card:not(.empty) >> nth=1');
+    const shown = async () => Number((/解いた (\d+)\//.exec(await card()) || [])[1] || 0); // 1問も解いていない科目は「全○問」とだけ出る
+    const sid = await page.evaluate(() => window.HIMQ_BANK.subjects.filter((x) => x.course === '専門')[1].id);
+    const times = (id) => page.evaluate((x) => ((JSON.parse(localStorage.getItem('himq_v8_q')) || {})[x] || {}).n || 0, id); // 保存した記録の側で数える
+    const seen0 = await shown();
     await page.click('.ch-card:not(.empty) >> nth=1'); await page.waitForSelector('.sub-list');
     await page.click('text=この科目を演習'); await page.click('.modal-opt >> nth=0');
     await page.waitForSelector('.q-card');
+    const first = await page.evaluate(() => window.HQ._state().ids[0]), n0 = await times(first);
     await page.click('.choice-btn >> nth=1'); await page.waitForSelector('.explanation');
     await page.click('.back-btn');
-    // 解いた数はすぐに変わる。正答率は、10問に満たないうちは札に出さず、出す条件を見出しの下で 1 回だけ言う
-    const card = () => page.textContent('.ch-card:not(.empty) >> nth=1');
-    assert(new RegExp('解いた ' + (seenBefore + 1) + '/\\d+問').test(await card()) && !/正答率/.test(await card()), await card());
-    assert(await page.locator('.grid-note').count() === 1 && /10問以上/.test(await page.textContent('.grid-note')), '正答率を出す条件の説明');
+    // 「解いた」は解いた回数ではなく問題の数。出題は無作為で、スキマ時間で間違えた問題がもう一度先頭に出ることがある（約100回に1回）。そのときは増えない
+    assert(await times(first) === n0 + 1, `解答が記録に入っていない: ${first} ${n0} → ${await times(first)}`);
+    assert(await shown() === seen0 + (n0 ? 0 : 1) && !/正答率/.test(await card()), `${await card()}（前は ${seen0}問、${first} を解いたのは ${n0 + 1}回目）`);
+    // どちらの場合も運に任せずに確かめる: まだ解いていない問題なら 1 増え、解いたことのある問題なら増えない
+    const fresh = await page.evaluate((x) => window.HIMQ_BANK.questions.find((q) => q.subject === x && !window.HQ._S.rec(q.id)).id, sid);
+    for (const [id, add] of [[fresh, 1], [first, 0]]) {
+      const s = await shown(), n = await times(id);
+      await page.evaluate((x) => window.HQ.practiceIds(x), id);
+      await page.click('.choice-btn >> nth=1'); await page.waitForSelector('.explanation'); await page.click('.back-btn');
+      assert(await times(id) === n + 1 && await shown() === s + add, `${id}: ${n} → ${await times(id)}回、${s} → ${await shown()}問`);
+    }
+    // 正答率は、10問に満たないうちは札に出さず、出す条件を見出しの下で 1 回だけ言う
+    assert(!/正答率/.test(await card()) && await page.locator('.grid-note').count() === 1 && /10問以上/.test(await page.textContent('.grid-note')), '正答率を出す条件の説明');
     const before = await page.evaluate(() => localStorage.getItem('himq_v8_q'));
-    await page.evaluate((seen) => { const sid = window.HIMQ_BANK.subjects.filter((x) => x.course === '専門')[1].id; window.HIMQ_BANK.questions.filter((q) => q.subject === sid && !window.HQ._S.rec(q.id)).slice(0, 9 - seen).forEach((q) => window.HQ._S.answer(q.id, true)); window.HQ.home(); }, seenBefore);
-    assert(/解いた 10\/\d+問正答率 \d+%（10回）/.test((await card()).replace(/\s+/g, '').replace('解いた', '解いた ').replace('正答率', '正答率 ')), await card());
+    const total = await page.evaluate(([x, add]) => {
+      const S = window.HQ._S, qs = window.HIMQ_BANK.questions.filter((q) => q.subject === x);
+      qs.filter((q) => !S.rec(q.id)).slice(0, add).forEach((q) => S.answer(q.id, true)); window.HQ.home();
+      return qs.reduce((a, q) => a + ((S.rec(q.id) || {}).n || 0), 0);
+    }, [sid, 10 - await shown()]);
+    assert(new RegExp(`解いた10/\\d+問正答率\\d+%（${total}回）`).test((await card()).replace(/\s+/g, '')), `${await card()}（解答 ${total}回）`);
     await page.evaluate((q) => { localStorage.setItem('himq_v8_q', q); }, before); await page.reload(); await page.waitForSelector('.today');
   });
   await check('全科目ランダム', async () => {
@@ -471,12 +489,18 @@ async function run(browserType, deviceName, ctxOpts) {
     // 同じ演習を2つ目で再開して解くと、1つ目にも反映される
     await p2.click('#sess-row >> text=再開'); await p2.click('#nextBtn'); await p2.click('.choice-btn >> nth=0');
     await page.waitForFunction(() => Object.keys(window.HQ._state().answers).length === 2);
-    // 2つ目で模試を始めて中断 → 1つ目が解いて閉じても、模試も両方の記録も残る
+    // 2つ目で模試を始めて中断 → 1つ目が解いて閉じても、模試も両方の記録も残る。
+    // 片方の書き込みがもう片方に見えるまでの時間は、ブラウザが決める（WebKit は別のプロセスを通るので、書いた直後はまだ見えないことがある）。
+    // 届くのを待ってから、両方のタブで同じ中身になっているかを見る。記録が消える・上書きされるときは、待っても合わずに落ちる
+    const view = (p) => p.evaluate(() => { const s = JSON.parse(localStorage.himq_v8_session || 'null'), log = JSON.parse(localStorage.himq_v8_log); return { exam: !!(s && s.exam), n: s ? Object.keys(s.answers).length : 0, log: log.length, last: log.at(-1)[1] }; });
+    const settle = async (p, want) => { let r; for (let i = 0; i < 50; i++) { r = JSON.stringify(await view(p)); if (r === JSON.stringify(want)) break; await p.waitForTimeout(100); } return r; };
     await p2.evaluate(() => { window.HQ.home(); window.HQ.startExam('icd'); for (let i = 0; i < 4; i++) { window.HQ.jump(i); window.HQ.select(0); } });
-    const before = await p2.evaluate(() => JSON.parse(localStorage.himq_v8_log).length);
-    await page.click('#nextBtn').catch(() => {}); await page.evaluate(() => { const s = window.HQ._state(); s.idx = 2; window.HQ.select(0); window.dispatchEvent(new Event('pagehide')); });
-    const r = await p2.evaluate(() => { const s = JSON.parse(localStorage.himq_v8_session); return { exam: !!s.exam, n: Object.keys(s.answers).length, log: JSON.parse(localStorage.himq_v8_log).length }; });
-    assert(r.exam && r.n === 4 && r.log === before + 1, JSON.stringify(r));
+    const before = await view(p2);
+    assert(before.exam && before.n === 4 && await settle(page, before) === JSON.stringify(before), `2つ目の模試が1つ目に届かない: ${JSON.stringify([before, await view(page)])}`);
+    await page.click('#nextBtn').catch(() => {});
+    const id = await page.evaluate(() => { const s = window.HQ._state(); s.idx = 2; window.HQ.select(0); window.dispatchEvent(new Event('pagehide')); return s.ids[2]; });
+    const want = { exam: true, n: 4, log: before.log + 1, last: id }, got = [await settle(p2, want), await settle(page, want)];
+    assert(got.every((r) => r === JSON.stringify(want)), `書く前 ${JSON.stringify(before)}、望み ${JSON.stringify(want)}、2つ目 ${got[0]}、1つ目 ${got[1]}`);
     // 2つ目で破棄すると、1つ目のホームにも反映される
     await page.evaluate(() => window.HQ.home()); await page.waitForSelector('#sess-row');
     await p2.evaluate(() => { window.HQ.home(); window.HQ.discardSession(); });
@@ -589,6 +613,9 @@ async function run(browserType, deviceName, ctxOpts) {
     await page.evaluate(() => window.HQ.home()); await page.waitForSelector('.tiles'); await step('ホーム');
     await page.evaluate(() => window.HQ.startSkima(5)); await page.waitForSelector('.choice-btn'); await step('問題');
     await page.locator('.choice-btn').first().click(); await page.waitForSelector('.answer-line'); await step('解説');
+    // 出題は無作為なので、いちばん狭くなる問題（根拠資料の名前がいちばん短い）を名指しで開く
+    const narrow = await page.evaluate(() => { let best = null; for (const q of window.HIMQ_BANK.questions) for (const x of q.sources || []) if (!x.gone && !q.review && (!best || x.title.length < best[1].length)) best = [q.id, x.title]; window.HQ.practiceIds(best[0]); return best; });
+    await page.locator('.choice-btn').first().click(); await page.waitForSelector('.src-list'); await step(`解説（資料名が短い: ${narrow.join(' ')}）`);
     await page.evaluate(() => window.HQ.home()); await page.waitForSelector('.tiles'); await step('中断のあるホーム');
     await page.evaluate(() => window.HQ.examMenu()); await page.waitForSelector('.modal'); await step('模擬試験の選択');
     await page.evaluate(() => { const m = document.getElementById('modal-root'); if (m) m.remove(); window.HQ.startExam('subject', 'S07'); }); await page.waitForSelector('.choice-btn'); await step('模擬試験の問題');
