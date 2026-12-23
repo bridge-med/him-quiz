@@ -92,6 +92,7 @@ async function run(browserType, deviceName, ctxOpts) {
       await page.click('#nextBtn');
     }
     await page.waitForSelector('.result-score');
+    assert(await page.evaluate(() => document.activeElement.classList.contains('result-card')), '結果へ移ったあと、キーボードの位置が先頭に戻っていない');
     const log = await page.evaluate(() => JSON.parse(localStorage.getItem('himq_v8_log')));
     assert(log.length === 5, `log ${log.length}`);
     assert(log[0][3] === 'g', '自信度が記録されていない');
@@ -106,13 +107,20 @@ async function run(browserType, deviceName, ctxOpts) {
     await page.click('.back-btn');
   });
   await check('科目別演習（章別演習）と科目別の集計更新', async () => {
+    const seenBefore = Number((/解いた (\d+)\//.exec(await page.textContent('.ch-card:not(.empty) >> nth=1')) || [])[1] || 0); // 旧版から引き継いだ記録があることがある
     await page.click('.ch-card:not(.empty) >> nth=1'); await page.waitForSelector('.sub-list');
     await page.click('text=この科目を演習'); await page.click('.modal-opt >> nth=0');
     await page.waitForSelector('.q-card');
     await page.click('.choice-btn >> nth=1'); await page.waitForSelector('.explanation');
     await page.click('.back-btn');
-    const txt = await page.textContent('.ch-card:not(.empty) >> nth=1');
-    assert(/正答率 (\d+%|—)/.test(txt), txt);
+    // 解いた数はすぐに変わる。正答率は、10問に満たないうちは札に出さず、出す条件を見出しの下で 1 回だけ言う
+    const card = () => page.textContent('.ch-card:not(.empty) >> nth=1');
+    assert(new RegExp('解いた ' + (seenBefore + 1) + '/\\d+問').test(await card()) && !/正答率/.test(await card()), await card());
+    assert(await page.locator('.grid-note').count() === 1 && /10問以上/.test(await page.textContent('.grid-note')), '正答率を出す条件の説明');
+    const before = await page.evaluate(() => localStorage.getItem('himq_v8_q'));
+    await page.evaluate((seen) => { const sid = window.HIMQ_BANK.subjects.filter((x) => x.course === '専門')[1].id; window.HIMQ_BANK.questions.filter((q) => q.subject === sid && !window.HQ._S.rec(q.id)).slice(0, 9 - seen).forEach((q) => window.HQ._S.answer(q.id, true)); window.HQ.home(); }, seenBefore);
+    assert(/解いた 10\/\d+問正答率 \d+%（10回）/.test((await card()).replace(/\s+/g, '').replace('解いた', '解いた ').replace('正答率', '正答率 ')), await card());
+    await page.evaluate((q) => { localStorage.setItem('himq_v8_q', q); }, before); await page.reload(); await page.waitForSelector('.today');
   });
   await check('全科目ランダム', async () => {
     await page.click('button:has-text("全科目ランダム")'); await page.click('.modal-opt >> nth=0');
@@ -368,6 +376,24 @@ async function run(browserType, deviceName, ctxOpts) {
     await page.reload(); await page.click('#sess-row >> text=再開'); await page.waitForSelector('.conf-row');
     await page.click('.conf-btn >> text=迷った'); await page.waitForSelector('.conf-btn.on');
     await page.click('.back-btn');
+  });
+  await check('復習が溜まったとき、今日の学習で出す数と残りを言う。科目の札は、判定できない正答率を並べない', async () => {
+    const saved = await page.evaluate(() => { const m = {}; for (let i = 0; i < localStorage.length; i++) m[localStorage.key(i)] = localStorage.getItem(localStorage.key(i)); return m; });
+    await page.evaluate(() => { localStorage.removeItem('himq_v8_q'); localStorage.removeItem('himq_v8_log'); localStorage.removeItem('himq_v8_session'); });
+    await page.reload(); await page.waitForSelector('.today');
+    assert(!/正答率|10問から/.test(await page.textContent('.chapter-grid >> nth=0')), '1問も解いていないのに、札に正答率の欄がある');
+    await page.evaluate(() => { const S = window.HQ._S, t = Date.now() - 40 * 864e5, qs = window.HIMQ_BANK.questions.filter((q) => q.course === '専門'); qs.slice(0, 60).forEach((q, i) => S.answer(q.id, i >= 25, { ts: t })); window.HQ.home(); });
+    const note = await page.textContent('.today-note'), n = Number((await page.textContent('.today .btn-primary')).match(/(\d+)問/)[1]);
+    const m = note.match(/復習 (\d+)問と、まだ解いていない (\d+)問を混ぜて出します。残りの復習 (\d+)問は/);
+    assert(m && Number(m[1]) + Number(m[2]) === n && Number(m[1]) + Number(m[3]) === 60, `内訳: ${note}`);
+    await page.click('.today .btn-primary'); await page.waitForSelector('.q-card');
+    const got = await page.evaluate(() => window.HQ._state().ids.filter((id) => (window.HQ._S.rec(id) || {}).n > 0).length);
+    assert(got === Number(m[1]), `復習 ${m[1]}問と書いて ${got}問出した`);
+    await page.click('.choice-btn >> nth=0'); await page.waitForSelector('.next-rev');
+    assert(/^復習に出る日: (今日|明日|\d+日後)から/.test(await page.textContent('.next-rev')), await page.textContent('.next-rev'));
+    await noOverflow(page, '復習が溜まったとき');
+    await page.evaluate((v) => { localStorage.clear(); for (const k in v) localStorage.setItem(k, v[k]); }, saved);
+    await page.reload(); await page.waitForSelector('.today');
   });
   await check('途中の模擬試験を、別の演習で黙って消さない', async () => {
     await page.click('button.btn-accent:has-text("模擬試験")'); await page.click('.modal >> text=ICD-10集中'); await page.waitForSelector('#exam-timer');

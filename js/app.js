@@ -202,7 +202,7 @@
     } else h += '<p class="today-first">まずは10問から。解いた結果をもとに、復習する問題と弱い単元をここに出します。</p>';
     var todayN = !st.seen ? 10 : Math.max(10, Math.min(40, Math.min(plan.perDay || 10, 20) + Math.min(dueN, 20)));
     h += '<button class="btn btn-primary" onclick="HQ.startToday(' + todayN + ')">今日の学習を始める（' + todayN + '問）</button>';
-    h += '<p class="today-note">' + (st.seen ? '復習の日が来た問題と、まだ解いていない問題を混ぜて出します。途中でやめても続きから再開できます。' : '途中でやめても、続きから再開できます。') + '</p>';
+    h += '<p class="today-note">' + (st.seen || dueN ? mixText(S.sessionMix(studied(), todayN, now)) : '') + '途中でやめても、続きから再開できます。</p>';
     h += '<div class="seg"><span class="seg-label">短く解く</span><button class="seg-btn" onclick="HQ.startSkima(5)">5問</button><button class="seg-btn" onclick="HQ.startSkima(10)">10問</button><button class="seg-btn" onclick="HQ.startSkima(20)">20問</button></div>';
     h += '</section>';
     // ---- 選んで解く ----
@@ -211,10 +211,10 @@
     h += '<button class="btn btn-secondary" onclick="HQ.startWeak()">弱点集中</button>';
     h += '<button class="btn btn-secondary" onclick="HQ.startBookmarks()">ブックマーク' + (bmN ? '<span class="count">' + bmN + '</span>' : '') + '</button>';
     h += '<button class="btn btn-secondary" onclick="HQ.startRandom()">全科目ランダム</button></div>';
-    h += '<details class="how"><summary>復習のしくみ</summary><ul><li>間違えた問題は、その日のうちから復習に出ます。正答すると、次は翌日です。</li><li>別の日にもう一度正答すると、誤答リストから外れます。</li><li>その後は 3日、7日、14日、30日と間隔を空けて確かめます。間違えると最初に戻ります。</li><li>「迷った」「勘」を付けた問題は、正答でも翌日が復習の日になります。</li><li>復習の日が来た問題が多いときは、誤答を先に出し、5問に1問ほど、習熟した問題の確認を混ぜます。残りは次の回に出します。</li></ul></details>';
+    h += '<details class="how"><summary>復習のしくみ</summary><ul><li>間違えた問題は、その日のうちから復習に出ます。正答すると、次は翌日です。</li><li>別の日にもう一度正答すると、誤答リストから外れます。</li><li>その後は 3日、7日、14日、30日と間隔を空けて確かめます。間違えると最初に戻ります。</li><li>「迷った」「勘」を付けた問題は、正答でも翌日が復習の日になります。</li><li>復習の日は「その日から出る」という意味です。溜まっているときは、誤答を日の早い順に出し、5問に1問ほど、習熟した問題の確認を混ぜます。残りは次の回に回るので、間隔が予定より延びることがあります。</li></ul></details>';
     h += '</div>';
     // 科目
-    h += '<h2 class="sec-h">専門課程 12科目</h2><div class="chapter-grid">';
+    h += '<h2 class="sec-h">専門課程 12科目</h2>' + (BANK.subjects.some(function (s) { var n = S.stats(qsOf(function (q) { return q.subject === s.id; })).seen; return n > 0 && n < C.MIN_SUBJECT; }) ? '<p class="grid-note">正答率は、' + C.MIN_SUBJECT + '問以上解いた科目に出します。</p>' : '') + '<div class="chapter-grid">';
     BANK.subjects.filter(function (s) { return s.course === '専門'; }).forEach(function (s) { h += subjectCard(s); });
     h += '</div>';
     var basics = BANK.subjects.filter(function (s) { return s.course !== '専門' && askable().some(function (q) { return q.subject === s.id; }); });
@@ -243,15 +243,24 @@
     h += '<input type="file" id="import-file" class="import-input" accept=".json,application/json" aria-label="学習データのファイル" onchange="HQ.importData(event)">';
     h += '<button class="data-btn" onclick="HQ.restoreMenu()">バックアップから復元</button>';
     h += '<button class="data-btn danger" onclick="HQ.resetAll()">全リセット</button>';
-    h += '</div><p class="data-note">記録はこの端末のブラウザにだけ保存され、外へは送りません。ブラウザのデータを消すと記録も消えます。機種変更の前や、ときどきの控えに書き出してください。旧版の書き出しファイルも読み込めます。</p></div>';
+    h += '</div><p class="data-note">記録はこの端末のブラウザにだけ保存され、外へは送りません。ブラウザのデータを消すと記録も消えます。iPhone・iPad・Mac の Safari では、7日ほど開かないと消えることがあります。機種変更の前や、しばらく休む前に書き出してください。旧版の書き出しファイルも読み込めます。</p></div>';
     h += '<div class="disclaimer"><p>日本病院会の公式教材・公式サービスではありません。問題は、公開されている法令・厚生労働省等の資料をもとに作ったオリジナルで、各問に根拠資料と基準時点を示しています。作問と点検には AI を使っており、専門家の監修は受けていません。気になる問題は、解説の根拠資料で確かめてください。</p>';
     h += '<p>ICD の問題のうち、根拠資料に版が書かれているものには、その版を示しています。統計法に基づく「疾病、傷害及び死因の統計分類」は、2026年12月31日まで ICD-10（2013年版）準拠、2027年1月1日から ICD-11（2023年版）準拠です（令和8年1月19日総務省告示第11号）。科目試験・認定試験がどちらの版で出題されるかは、日本病院会の案内で確かめてください。出典: <a href="https://www.mhlw.go.jp/stf/toukei/goriyou/sippei.html" target="_blank" rel="noopener">厚生労働省「疾病、傷害及び死因の統計分類（ICD-11準拠）」</a>（2026年12月22日確認）</p>';
     h += '<p>問題バンク ' + esc(BANK.version) + '</p></div>';
     app.innerHTML = h;
   }
+  // 今日の学習の内訳。溜まった復習がこの回に収まらないときは、残りを隠さずに言う
+  function mixText(m) {
+    var parts = [];
+    if (m.review) parts.push('復習 ' + m.review + '問');
+    if (m.fresh) parts.push('まだ解いていない ' + m.fresh + '問');
+    if (m.again) parts.push('復習の日の前の ' + m.again + '問');
+    return parts.join('と、') + (parts.length > 1 ? 'を混ぜて出します。' : 'を出します。') + (m.due > m.review ? '残りの復習 ' + (m.due - m.review) + '問は、誤答を先に、次の回から出します。' : '');
+  }
   function row(label, text, actions, id) { return '<div class="today-row"' + (id ? ' id="' + id + '"' : '') + '><div class="tr-main"><span class="tr-label">' + label + '</span><span class="tr-text">' + text + '</span></div>' + (actions ? '<span class="banner-actions">' + actions + '</span>' : '') + '</div>'; }
   function subtopicCall(sid, name) { return 'HQ.startSubtopic(\'' + sid + '\',' + esc(JSON.stringify(name)) + ')'; }
   function tile(num, label, sub) { return '<div class="tile"><div class="tile-num">' + esc(num) + '</div><div class="tile-label">' + esc(label) + '</div>' + (sub ? '<div class="tile-sub">' + esc(sub) + '</div>' : '') + '</div>'; }
+  // 正答率は、異なる問題を MIN_SUBJECT 問以上解いてから出す（少ない解答で良し悪しを言わない）
   function subjectCard(s) {
     var qs = qsOf(function (q) { return q.subject === s.id; });
     var st = S.stats(qs);
@@ -259,10 +268,8 @@
     return '<div class="ch-card" role="button" tabindex="0" onclick="HQ.openSubject(\'' + s.id + '\')"><div class="ch-num">' + esc(subjLabel(s)) + '</div><div class="ch-name">' + esc(s.short) + '</div>' +
       '<div class="progress-track"><div class="progress-fill" style="width:' + Math.round(st.coverage * 100) + '%"></div></div>' +
       '<div class="ch-score">' + (st.seen ? '解いた ' + st.seen + '/' + st.total + '問' : '全' + st.total + '問') + '</div>' +
-      '<div class="ch-score' + (st.seen >= C.MIN_SUBJECT && st.cumAcc < 0.6 ? ' low' : '') + '">' + accText(st) + '</div></div>';
+      (st.seen >= C.MIN_SUBJECT ? '<div class="ch-score' + (st.cumAcc < 0.6 ? ' low' : '') + '">正答率 ' + pct(st.cumAcc) + '（' + st.n + '回）</div>' : '') + '</div>';
   }
-  // 正答率は、異なる問題を MIN_SUBJECT 問以上解いてから出す（少ない解答で良し悪しを言わない）
-  function accText(st) { return st.seen >= C.MIN_SUBJECT ? '正答率 ' + pct(st.cumAcc) + '（' + st.n + '回）' : '正答率 —（' + C.MIN_SUBJECT + '問から表示）'; }
   function recordHtml() {
     var h = '';
     var ex = S.exams.slice(-10);
@@ -476,7 +483,7 @@
   }
   function nextReviewText(r) {
     var days = Math.round((C.startOfDay(r.d) - C.startOfDay(Date.now())) / C.DAY);
-    return '次の復習: ' + (days <= 0 ? '今日のうち' : days === 1 ? '明日' : days + '日後') + (r.wf && r.s > 0 && r.cf !== 'g' ? '（別の日にもう一度正答すると、誤答リストから外れます）' : '');
+    return '復習に出る日: ' + (days <= 0 ? '今日から' : days === 1 ? '明日から' : days + '日後から') + (r.wf && r.s > 0 && r.cf !== 'g' ? '（別の日にもう一度正答すると、誤答リストから外れます）' : '');
   }
   function renderQuiz() {
     state.screen = 'quiz';
@@ -564,7 +571,7 @@
     var total = state.ids.length, correct = 0, wrong = [];
     state.ids.forEach(function (id, i) { var q = BY[id], a = state.answers[id]; if (a === q.answer) correct++; else wrong.push({ i: i, q: q, a: a }); });
     var h = '<div class="quiz-header"><button class="back-btn" aria-label="ホームへ" onclick="HQ.home()">←</button><span class="quiz-title">結果 ・ ' + esc(state.title) + '</span></div>';
-    h += saveWarn() + '<div class="result-card"><div class="result-score">' + correct + ' / ' + total + '</div><div class="result-label">正答率 ' + Math.round(correct / total * 100) + '%</div></div>';
+    h += saveWarn() + '<div class="result-card" tabindex="-1"><div class="result-score">' + correct + ' / ' + total + '</div><div class="result-label">正答率 ' + Math.round(correct / total * 100) + '%</div></div>';
     if (wrong.length) {
       h += '<div class="result-card left"><div class="rc-h">間違えた・未解答の問題（' + wrong.length + '問）</div>';
       wrong.forEach(function (w) { h += '<div class="result-list-item"><div class="rl-q">Q' + (w.i + 1) + '. ' + esc(w.q.question) + '</div><div class="rl-ng">✗ ' + (w.a === undefined ? '未解答' : esc(w.q.choices[w.a])) + '</div><div class="rl-ok">○ ' + esc(w.q.choices[w.q.answer]) + '</div><details class="rl-ex"><summary>解説を見る</summary>' + explanationHtml(w.q) + '</details></div>'; });
@@ -572,7 +579,7 @@
       h += '<button class="btn btn-secondary" onclick="HQ.practiceIds(\'' + wrong.map(function (w) { return w.q.id; }).join(',') + '\')">間違えた問題をもう一度（' + wrong.length + '問）</button>';
     }
     h += '<button class="btn btn-primary" onclick="HQ.home()" style="margin-top:10px">ホームに戻る</button>';
-    app.innerHTML = h; window.scrollTo(0, 0);
+    app.innerHTML = h; window.scrollTo(0, 0); focusOn('.result-card');
   }
 
   // ================= 模擬試験 =================
@@ -722,7 +729,7 @@
     state = { screen: 'examResult', result: res };
     bnav.classList.add('hidden');
     var h = '<div class="quiz-header"><button class="back-btn" aria-label="ホームへ" onclick="HQ.home()">←</button><span class="quiz-title">' + esc(res.title) + ' 結果</span></div>';
-    h += saveWarn() + '<div class="result-card"><div class="result-score">' + res.correct + ' / ' + res.total + '</div><div class="result-label">正答率 ' + res.pct + '% ・ 所要 ' + fmtTime(res.dur || 0) + (res.timeUp ? '（時間切れ）' : '') + '</div>';
+    h += saveWarn() + '<div class="result-card" tabindex="-1"><div class="result-score">' + res.correct + ' / ' + res.total + '</div><div class="result-label">正答率 ' + res.pct + '% ・ 所要 ' + fmtTime(res.dur || 0) + (res.timeUp ? '（時間切れ）' : '') + '</div>';
     h += '<div class="pass ' + (res.pct >= 60 ? 'ok' : 'ng') + '">' + (res.pct >= 60 ? '60%以上でした（合格基準の目安）' : '60%未満でした（合格基準の目安は60%）') + '</div>';
     if (res.unanswered) h += '<div class="muted">未解答 ' + res.unanswered + '問</div>';
     h += '<p class="muted small">合格基準「各科目100点満点で60点以上」は公式情報。この模擬試験の出題数・時間・配分は本アプリ独自です。</p>';
@@ -752,7 +759,7 @@
     var wrongIds = res.items.filter(function (it) { return !it[2] && BY[it[0]] && !C.expired(BY[it[0]]); }).map(function (it) { return it[0]; });
     if (wrongIds.length) h += '<button class="btn btn-secondary" onclick="HQ.practiceIds(\'' + wrongIds.join(',') + '\')">間違えた問題を解き直す（' + wrongIds.length + '問）</button>';
     h += '<button class="btn btn-primary" onclick="HQ.home()" style="margin-top:10px">ホームに戻る</button>';
-    app.innerHTML = h; window.scrollTo(0, 0);
+    app.innerHTML = h; window.scrollTo(0, 0); focusOn('.result-card');
   }
   function openExam(i) { var e = S.exams[i]; if (e) renderExamResults(e); }
   function reviewExam(i) {

@@ -18,6 +18,7 @@
 | ブラウザテスト（Playwright） | `node tests/e2e/e2e.mjs`（`BROWSER=firefox` / `webkit` で切り替え） |
 | 保存に失敗したときの動き（Playwright） | `node tests/save.e2e.cjs` |
 | 問題の品質の詳しい点検 | `node tools/audit.mjs` |
+| 法令の改正で見直す問題の洗い出し（通信あり） | `node tools/law-watch.mjs --until 2027-12-31` |
 | 集計表 | `node tools/stats.mjs > docs/bank-stats.md` |
 | 検証の台帳の検査と集計 | `node tools/ledger.mjs` |
 

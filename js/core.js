@@ -443,14 +443,23 @@
   function shuffle(arr, rand) { rand = rand || Math.random; var a = arr.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(rand() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
 
   // スキマ時間・今日の学習: 復習対象（reviewQueue の順）と未演習を半分ずつ。足りなければ互いに補う
+  // 内訳（復習・未演習・それでも足りないときの解き直し）。画面で「何問が復習か」を示すのにも使う
+  State.prototype.sessionMix = function (qs, count, now) {
+    now = now || Date.now();
+    var self = this, due = 0, unseen = 0;
+    qs.forEach(function (q) { var r = self.q[q.id]; if (!r || !r.n) unseen++; else if (isDue(r, now)) due++; });
+    var review = Math.min(due, Math.ceil(count / 2)), fresh = Math.min(unseen, count - review);
+    review = Math.min(due, count - fresh);
+    return { review: review, fresh: fresh, again: Math.min(count, qs.length) - review - fresh, due: due };
+  };
   State.prototype.smartSession = function (qs, count, opts) {
     opts = opts || {};
     var now = opts.now || Date.now(), rand = rng(opts.seed), self = this;
-    var due = 0, unseen = [], later = [], mastered = [];
+    var unseen = [], later = [], mastered = [];
     qs.forEach(function (q) {
       var r = self.q[q.id];
       if (!r || !r.n) unseen.push(q);
-      else if (isDue(r, now)) due++;
+      else if (isDue(r, now)) return;
       else if (!isMastered(r)) later.push(q);
       else mastered.push(q);
     });
@@ -459,10 +468,8 @@
     this.weakSubtopics(qs, 5).forEach(function (m) { weakKeys[m.key] = 1; });
     var u = shuffle(unseen, rand);
     u = u.filter(function (q) { return weakKeys[q.subject + '|' + q.subtopic]; }).concat(u.filter(function (q) { return !weakKeys[q.subject + '|' + q.subtopic]; }));
-    var nReview = Math.min(due, Math.ceil(count / 2));
-    var nNew = Math.min(u.length, count - nReview);
-    nReview = Math.min(due, count - nNew);
-    var pick = this.reviewQueue(qs, nReview, now).concat(u.slice(0, nNew));
+    var mix = this.sessionMix(qs, count, now);
+    var pick = this.reviewQueue(qs, mix.review, now).concat(u.slice(0, mix.fresh));
     var fill = shuffle(later, rand).concat(shuffle(mastered, rand));
     for (var i = 0; pick.length < count && i < fill.length; i++) pick.push(fill[i]);
     return shuffle(pick, rand).map(function (q) { return q.id; });

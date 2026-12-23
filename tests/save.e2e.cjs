@@ -216,9 +216,11 @@ async function main() {
   });
 
   await test('法令の改正の日を過ぎた問題は出題から外し、数を示す。ブックマークからは見られる', async (p) => {
+    const due = JSON.parse(fs.readFileSync(path.join(ROOT, 'bank', 'review-due.json'), 'utf8')).items.filter((x) => x.date <= '2027-04-02').length;
+    const all = Number((await p.locator('.subtitle').innerText()).match(/(\d+)問/)[1]);
     await p.clock.setFixedTime(new Date(2027, 3, 2, 12, 0)); await p.reload(); await p.waitForSelector('.today');
-    assert(/6問は、出題していません/.test(await p.locator('.held-note').innerText()), '知らせがない');
-    assert(/1586問/.test(await p.locator('.subtitle').innerText()), '分母: ' + await p.locator('.subtitle').innerText());
+    assert(due >= 6 && new RegExp(`${due}問は、出題していません`).test(await p.locator('.held-note').innerText()), '知らせがない: ' + due);
+    assert(new RegExp(`${all - due}問`).test(await p.locator('.subtitle').innerText()), '分母: ' + await p.locator('.subtitle').innerText());
     await p.evaluate(() => window.HQ.practiceIds('s01-0014,s06-0052'));
     assert(await p.evaluate(() => window.HQ._state().ids.join()) === 's06-0052', '解き直しに出る');
     await p.evaluate(() => { window.HQ._S.toggleBookmark('s01-0014'); window.HQ.home(); });

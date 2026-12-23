@@ -27,3 +27,7 @@ test('正答の位置が偏っていない（どの位置も、均等の 1.5 倍
     for (const c of counts) assert.ok(c <= (n / counts.length) * 1.5, `偏り: ${counts.join('/')}`);
   }
 });
+
+test('括弧の言いかえが、正答だけに寄っていない（偶然の 1.5 倍まで）', () => {
+  for (const [group, g] of Object.entries(biasOf(questions).gloss)) assert.ok(g.answer <= Math.max(3, g.expected * 1.5), `${group}: ${g.n}問のうち正答に付くもの ${g.answer}（偶然なら約 ${g.expected}）`);
+});

@@ -9,13 +9,21 @@ const ctx = { window: {} };
 vm.runInNewContext(fs.readFileSync(new URL('../data/bank.js', import.meta.url), 'utf8'), ctx);
 const BANK = JSON.parse(JSON.stringify(ctx.window.HIMQ_BANK));
 const dated = BANK.questions.filter((q) => q.review);
-const before = new Date(2027, 2, 31, 23, 0).getTime(), after = new Date(2027, 3, 1, 1, 0).getTime();
+// 期限の日は法令ごとに違う。どの日でも、前の日の夜まで出て、その日の朝から外れる
+const dates = [...new Set(dated.map((q) => q.review.date))].sort();
+const at = (date, days, hour) => { const [y, m, d] = date.split('-').map(Number); return new Date(y, m - 1, d + days, hour, 0).getTime(); };
+assert.ok(dates.length > 0, '期限つきの問題がない（このテストの前提が変わった）');
+const before = at(dates[0], -1, 23), after = at(dates[dates.length - 1], 0, 1);
 
 test('期限の日から外れる。前の日までは出る', () => {
-  assert.ok(dated.length > 0, '期限つきの問題がない（このテストの前提が変わった）');
-  const due = dated.filter((q) => q.review.date === '2027-04-01');
+  for (const date of dates) {
+    const eve = C.activeBank(BANK, at(date, -1, 23)).questions, day = C.activeBank(BANK, at(date, 0, 1)).questions;
+    assert.equal(eve.length, BANK.questions.length - dated.filter((q) => q.review.date < date).length, `${date} の前の日`);
+    assert.equal(day.length, BANK.questions.length - dated.filter((q) => q.review.date <= date).length, `${date} の当日`);
+    assert.ok(eve.some((q) => q.review && q.review.date === date) && !day.some((q) => q.review && q.review.date === date), date);
+  }
   assert.equal(C.activeBank(BANK, before).questions.length, BANK.questions.length);
-  assert.equal(C.activeBank(BANK, after).questions.length, BANK.questions.length - due.length);
+  assert.equal(C.activeBank(BANK, after).questions.length, BANK.questions.length - dated.length);
   assert.equal(BANK.questions.length, ctx.window.HIMQ_BANK.questions.length, '元のバンクは変えない');
 });
 

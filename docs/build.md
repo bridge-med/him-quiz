@@ -48,6 +48,7 @@ js/core.js, js/app.js ───────────────────�
 | `tools/stats.mjs` | 集計表（`docs/bank-stats.md`）の生成 |
 | `tools/ledger.mjs` | 検証の台帳（`bank/verification-ledger.json`）の検査と集計。台帳は公開物に入れない。build と `--check` も同じ検査をする |
 | `tools/audit.mjs` | 問題の品質の詳しい点検。`bank/quality-report.json` と `docs/quality-report.md` を作る。`--urls OUT.json` で出典の URL に届くかを確かめる（同じホストへは1件ずつ、1秒あける）。CI で走る短い検査は `tests/quality.test.mjs` |
+| `tools/law-watch.mjs` | 問題が引く条が、施行前の改正で変わるかを e-Gov 法令 API で調べる（`--until YYYY-MM-DD`）。引用文ではなく条の全文を比べる。年度の変わり目と、大きな改正の公布の後に回し、出た問題を読んで `bank/review-due.json` に足す |
 | `tools/fetch-sources.mjs` | 一次資料キャッシュの取り直しと、取った分の引用の照合 |
 | `tools/sources-doc.mjs` | 一次資料の一覧（`docs/sources.md`）の生成。手で書く注記と登録簿の訂正は `docs/sources-notes.md` に書き、ここから取り込む |
 

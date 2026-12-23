@@ -39,6 +39,23 @@ test('間隔は 1・3・7・14・30 日。習熟した問題も、日が来た�
   assert.equal(ids.length, 29); assert.ok(!ids.includes('q5'), '日が来た問題を先に出す');
 });
 
+test('今日の学習の内訳（復習・まだ解いていない・残り）は、実際に出す問題と一致する', () => {
+  const kinds = (S, ids, now) => ids.reduce((o, id) => { const r = S.rec(id); o[!r || !r.n ? 'fresh' : C.isDue(r, now) ? 'review' : 'again']++; return o; }, { review: 0, fresh: 0, again: 0 });
+  const cases = { // 解いた数、うち誤答の数、何日後に見るか
+    '初めて': [0, 0, 1], '少し解いた翌日': [4, 2, 1], '復習が溜まった': [25, 18, 40], '全問解いた直後': [30, 0, 0], '全問解いて溜まった': [30, 30, 40],
+  };
+  for (const [name, [seen, wrong, days]] of Object.entries(cases)) {
+    const { S } = mk(); for (let i = 0; i < seen; i++) S.answer(`q${i}`, i >= wrong, { ts: NIGHT });
+    const now = NIGHT + days * DAY + 60e3;
+    for (const n of [5, 10, 20, 40]) {
+      const ids = S.smartSession(S.bank.questions, n, { now, seed: n }), m = S.sessionMix(S.bank.questions, n, now);
+      assert.deepEqual({ review: m.review, fresh: m.fresh, again: m.again }, kinds(S, ids, now), `${name} ${n}問`);
+      assert.equal(m.review + m.fresh + m.again, ids.length, `${name} ${n}問の合計`);
+      assert.equal(m.due, S.dueList(S.bank.questions, now).length, `${name} 復習の日が来た数`);
+    }
+  }
+});
+
 test('弱い単元は 5 問、誤答の傾向は 10 問に満たないうちは判定しない', () => {
   const { S } = mk();
   for (const i of [0, 3, 6, 9]) S.answer(`q${i}`, false, { ts: NIGHT });

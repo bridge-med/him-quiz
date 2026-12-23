@@ -34,6 +34,7 @@ function report() {
     '## 見直しの期限', '', '| 問題 | 期限 | あと | 理由 |', '|---|---|---|---|', ...due.map((d) => `| ${d.id} | ${d.date} | ${daysUntil(d.date, today)} 日 | ${d.basis} |`), '',
     '## 全体の偏り', '', '正答の位置（選択肢の数ごとの件数、左から A）', '', ...Object.entries(bias.position).map(([n, c]) => `- ${n} 択: ${c.join(' / ')}`), '',
     '正答だけがいちばん長い問題（長さで当てられる手がかりになる）', '', '| 区分 | 問題数 | 該当 | 偶然なら |', '|---|---|---|---|', ...Object.entries(bias.longest).map(([k, g]) => `| ${k} | ${g.n} | ${g.longest} | 約 ${g.expected} |`), '',
+    '括弧の言いかえが 1 つの選択肢だけに付いている問題（それが正答に寄っていると、内容を知らなくても当てられる）', '', '| 区分 | 問題数 | うち正答 | 偶然なら |', '|---|---|---|---|', ...Object.entries(bias.gloss).map(([k, g]) => `| ${k} | ${g.n} | ${g.answer} | 約 ${g.expected} |`), '',
     '## 検証の台帳', '', ...Object.entries(ledger).map(([k, n]) => `- ${k}: ${n}`), '',
     '## 確認', ''];
   for (const [k, list] of Object.entries(by)) L.push(`### ${NAME[k] || k}（${list.length}）`, '', ...list.map((w) => `- ${w.id} ${w.detail}`), '');

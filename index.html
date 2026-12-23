@@ -169,6 +169,7 @@ footer{text-align:center;font-size:var(--text-min);color:var(--mid);padding:20px
 .how ul{margin:0 0 6px 1.3em;line-height:1.8}
 .next-rev{font-size:var(--text-min);color:var(--sumi-3);margin-top:8px}
 .ch-score.low{color:var(--sumi);font-weight:700}
+.grid-note{margin:-4px 0 10px;font-size:.8rem;color:var(--sumi-3)}
 .src-gone{color:var(--sumi-3)}
 .result-card .small{margin-top:10px;line-height:1.6}
 .result-card h2{font-size:.95rem}
@@ -178,7 +179,7 @@ footer{text-align:center;font-size:var(--text-min);color:var(--mid);padding:20px
 .unit-sub{display:block;font-size:var(--text-min);color:var(--sumi-3)}
 .link-btn.plain{font-weight:500;text-align:left}
 .rl-ex summary{cursor:pointer;color:var(--ai);font-size:.8rem;font-weight:700;min-height:var(--tap-min);padding:11px 0}
-.q-text,.answer-line{outline:none}
+.q-text,.answer-line,.result-card{outline:none}
 .data-h{font-size:.85rem;font-weight:700;color:var(--mid);margin-bottom:10px}
 .disclaimer p+p{margin-top:8px}
 @media(min-width:560px){.tile{padding:10px 10px 8px}.tile-num{font-size:20px}}
@@ -270,7 +271,7 @@ footer a{display:inline-block;min-height:var(--tap-min);padding:12px 4px}
 .law-note{margin:0 0 12px;padding:8px 10px;border-left:3px solid var(--shu);background:var(--kami);font-size:.82rem;line-height:1.7;color:var(--sumi)}
 .held-note{font-size:.78rem;line-height:1.7;color:var(--sumi-2);margin-top:6px}
 /* 印刷・PDF: 下に固定した前後の釦とデータの操作は紙に出さない */
-@media print{.bottom-nav,.data-area,.pal-open,.back-btn{display:none!important}.fade-in{animation:none!important}body{padding-bottom:0!important}}
+@media print{.bottom-nav,.data-area,.pal-open,.back-btn,.btn,.link-btn,footer{display:none!important}.fade-in{animation:none!important}body{padding-bottom:0!important}}
 @media(max-width:350px){.two-col .btn{padding:12px 6px;font-size:.92rem}.today{padding:12px}}
 </style>
 </head>
@@ -285,8 +286,8 @@ footer a{display:inline-block;min-height:var(--tap-min);padding:12px 4px}
 <span class="nav-center" id="navCenter"></span>
 <button class="nav-btn primary" id="nextBtn" onclick="goNext()">次へ &#8594;</button>
 </div>
-<script src="data/bank.js?v=f31ca48b5d"></script>
-<script src="js/core.js?v=66e3bdfa40"></script>
-<script src="js/app.js?v=d08bf01bc6"></script>
+<script src="data/bank.js?v=fe88e28e03"></script>
+<script src="js/core.js?v=f59617336c"></script>
+<script src="js/app.js?v=c4ef02c1b6"></script>
 </body>
 </html>

@@ -73,10 +73,11 @@ export function warningsOf(questions, { gone = [] } = {}) {
   return out;
 }
 
-// 全体の偏り。正答の位置と、「正答だけがいちばん長い」割合（偶然なら選択肢の数の逆数）
+// 全体の偏り。正答の位置と、「正答だけがいちばん長い」割合（偶然なら選択肢の数の逆数）、
+// 括弧の言いかえが 1 つの選択肢だけに付いているとき、それが正答である割合（内容を知らなくても当てられる手がかりになる）
 export function biasOf(questions) {
   const pub = questions.filter((q) => q.status === 'verified');
-  const position = {}, longest = {};
+  const position = {}, longest = {}, gloss = {};
   for (const q of pub) {
     const p = position[q.choices.length] || (position[q.choices.length] = Array(q.choices.length).fill(0));
     p[q.answer]++;
@@ -84,7 +85,9 @@ export function biasOf(questions) {
     const g = longest[group] || (longest[group] = { n: 0, longest: 0, expected: 0 });
     g.n++; g.expected += 1 / q.choices.length;
     if (q.choices.every((c, i) => i === q.answer || c.length < q.choices[q.answer]?.length)) g.longest++;
+    const paren = q.choices.map((c) => /（/.test(c)), s = gloss[group] || (gloss[group] = { n: 0, answer: 0, expected: 0 });
+    if (paren.filter(Boolean).length === 1) { s.n++; s.expected += 1 / q.choices.length; if (paren[q.answer]) s.answer++; }
   }
-  for (const g of Object.values(longest)) g.expected = Math.round(g.expected);
-  return { position, longest };
+  for (const g of [...Object.values(longest), ...Object.values(gloss)]) g.expected = Math.round(g.expected);
+  return { position, longest, gloss };
 }
