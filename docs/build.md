@@ -39,6 +39,7 @@ js/core.js, js/app.js ───────────────────�
 2. `node tools/build.mjs`
 3. テスト（CI と同じもの）。どちらの設定でも、そのまま通る
 4. bridge-lp の2か所の数を直す: `him-quiz/index.html` の「問題の数」（専門課程12科目で1,315問。基礎課程の文は消す）と、`concept/index.html` の `data-count`（1592 → 1315）
+5. bridge-lp の画像を2枚撮り直す: `images/products/him-quiz.png` と `images/products/thumbs/him-quiz.webp`（「1592問」と科目ごとの問題数が写っている）
 
 外したときに起きること（`tests/legacy-off.test.mjs` と `tests/legacy-off.e2e.cjs` で確かめている）:
 

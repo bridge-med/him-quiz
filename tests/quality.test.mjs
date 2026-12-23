@@ -44,3 +44,8 @@ test('旧版から移した問題に、正答だけが目立って長いもの�
   });
   assert.deepEqual(long.map((q) => q.id), []);
 });
+
+// 旧版から移した問題は、先に問題があり、出典は 2026-12-06 の点検で後から付いた。どの問題も資料をもとに作った、とは書けない
+test('画面の注記と README が、すべての問題を「資料をもとに作った」と言っていない', () => {
+  for (const f of ['js/app.js', 'README.md']) assert.doesNotMatch(fs.readFileSync(new URL(`../${f}`, import.meta.url), 'utf8'), /資料をもとに(作った|した)/, f);
+});
