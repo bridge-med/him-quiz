@@ -208,7 +208,7 @@ footer{text-align:center;font-size:var(--text-min);color:var(--mid);padding:20px
 .src-list{margin:4px 0 4px 1.2em}
 .src-list li{padding:6px 0}
 .src-list a{color:var(--ai);word-break:break-all;padding:calc((var(--tap-min) - 1em)/2) 4px;margin:0 -4px} /* 文中のリンク。行の並びは変えず、押せる範囲だけを広げる。書体で行の高さが変わっても 44px を下回らない */
-.src-list a.short{padding-inline:calc((var(--tap-min) - 2em)/2);margin-inline:calc((2em - var(--tap-min))/2)} /* 2文字の資料名（刑法）は、左右にも広げる */
+.src-list a.short{display:inline-flex;align-items:center;justify-content:center;min-width:var(--tap-min);min-height:var(--tap-min);padding:0;margin:calc((1.7em - var(--tap-min))/2) calc((2em - var(--tap-min))/2)} /* 2文字の資料名（刑法）は、左右にも広げる。大きさは箱で決め、文字の幅に頼らない */
 .asof{font-size:var(--text-min);color:var(--sumi-3);margin-top:4px}
 .rel-btn{margin-top:10px}
 .exam-timer{font-variant-numeric:tabular-nums;font:700 .85rem/1 var(--mono);color:var(--sumi-2);margin-right:4px}
