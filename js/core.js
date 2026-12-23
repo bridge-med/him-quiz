@@ -308,9 +308,11 @@
   function proQuestions(bank) { return bank.questions.filter(function (q) { return q.course === '専門'; }); }
   // 法令の改正の日を過ぎて、まだ見直していない問題は、新しく出題しない（記録は消さない）
   function expired(q, now) { return !!(q.review && dayKey(now || Date.now()) >= q.review.date); }
+  // 新しく出題しない問題。上の expired と、設定で止めたもの（off。bank/settings.json）
+  function closed(q, now) { return !!q.off || expired(q, now); }
   function activeBank(bank, now) {
     var o = {}; for (var k in bank) o[k] = bank[k];
-    o.questions = bank.questions.filter(function (q) { return !expired(q, now); });
+    o.questions = bank.questions.filter(function (q) { return !closed(q, now); });
     return o;
   }
   State.prototype.stats = function (qs, now) {
@@ -823,7 +825,7 @@
     DAY: DAY, INTERVALS: INTERVALS, MASTER_BOX: MASTER_BOX, KEYS: K, CONF: CONF, MIN_SUBJECT: MIN_SUBJECT, MIN_UNIT: MIN_UNIT, EXAM_TYPES: EXAM_TYPES,
     Store: Store, State: State, nextRec: nextRec, isMastered: isMastered, isDue: isDue, level: level, emptyRec: emptyRec,
     dayKey: dayKey, parseDate: parseDate, startOfDay: startOfDay, shuffle: shuffle, rng: rng,
-    proQuestions: proQuestions, expired: expired, activeBank: activeBank, buildExam: buildExam, scoreExam: scoreExam, examUnits: examUnits, sessionOk: sessionOk, importSummary: importSummary,
+    proQuestions: proQuestions, expired: expired, closed: closed, activeBank: activeBank, buildExam: buildExam, scoreExam: scoreExam, examUnits: examUnits, sessionOk: sessionOk, importSummary: importSummary,
     MOCK_CONFIG: MOCK_CONFIG, mockConfig: mockConfig, allocateMock: allocateMock, buildMock: buildMock,
     examRemainingMs: examRemainingMs, examElapsedMs: examElapsedMs, examCheckpoint: examCheckpoint, examResume: examResume, sameMock: sameMock,
     migrate: migrate, exportData: exportData, importData: importData, backupNow: backupNow, restoreBackup: restoreBackup, resetAll: resetAll,

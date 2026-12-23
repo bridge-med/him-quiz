@@ -39,8 +39,13 @@ export function loadBank(root = ROOT) {
   // 法令の改正で見直す期日が決まっている問題。画面の解説にも出す
   const dp = path.join(root, 'bank', 'review-due.json');
   const due = fs.existsSync(dp) ? readJson(dp).items : [];
-  return { subjects, cases, questions, gone, due };
+  // 出題の設定。旧版の問題を出題するかなど
+  const settings = readJson(path.join(root, 'bank', 'settings.json'));
+  return { subjects, cases, questions, gone, due, settings };
 }
+
+// 旧版（v2）から引き継いだ問題。id で見分ける（由来の記録 origin.by と一致することは tests/legacy-off.test.mjs が確かめる）
+export const isLegacy = (q) => /^lg-/.test(q.id);
 
 function relatedOf(q, pool) {
   // 同じ科目・サブトピックの検証済み問題。形式の違うものを先に、ID順で安定させる
@@ -49,7 +54,8 @@ function relatedOf(q, pool) {
   return same.slice(0, 6).map((x) => x.id);
 }
 
-export function buildPublic({ subjects, cases, questions, gone = [], due = [] }, { dev = false } = {}) {
+export function buildPublic({ subjects, cases, questions, gone = [], due = [], settings = {} }, { dev = false } = {}) {
+  if (typeof settings.askLegacy !== 'boolean') throw new Error('bank/settings.json の askLegacy は true か false で書く');
   const subjMap = new Map(subjects.subjects.map((s) => [s.id, s]));
   const ok = questions.filter((q) => q.status === 'verified' || (dev && q.status === 'provisional'));
   const ids = new Set();
@@ -65,8 +71,10 @@ export function buildPublic({ subjects, cases, questions, gone = [], due = [] },
     ...(icdEditionOf(q) ? { icdEdition: icdEditionOf(q) } : {}),
     verifiedAt: q.verification?.date || null,
     ...due.filter((d) => d.id === q.id).reduce((o, d) => ({ review: { date: d.date, basis: d.basis } }), {}),
+    ...(!settings.askLegacy && isLegacy(q) ? { off: 1 } : {}), // 出題しない。問題そのものは、記録とブックマークから開けるように残す
   }));
-  for (const q of pub) q.related = relatedOf(q, pub);
+  const asked = pub.filter((q) => !q.off);
+  for (const q of pub) q.related = relatedOf(q, asked);
   pub.sort((a, b) => (a.subject < b.subject ? -1 : a.subject > b.subject ? 1 : a.id < b.id ? -1 : 1));
   const legacyMap = {};
   const legacyChapters = {};
@@ -86,7 +94,8 @@ export function buildPublic({ subjects, cases, questions, gone = [], due = [] },
 }
 
 export function bankJs(pub) {
-  return `/* 自動生成: tools/build.mjs（直接編集しない）。公開用問題バンク: verified のみ ${pub.questions.length}問 */\nwindow.HIMQ_BANK=${JSON.stringify(pub)};\n`;
+  const off = pub.questions.filter((q) => q.off).length;
+  return `/* 自動生成: tools/build.mjs（直接編集しない）。公開用問題バンク: verified のみ ${pub.questions.length}問${off ? `（うち出題しない ${off}問）` : ''} */\nwindow.HIMQ_BANK=${JSON.stringify(pub)};\n`;
 }
 
 // 公開バンクで使っている ICD コードと公式名称の抜粋（CI で全表なしに照合するため）

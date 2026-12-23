@@ -23,12 +23,14 @@
   var SUBJ = {}; BANK.subjects.forEach(function (s) { SUBJ[s.id] = s; });
   var CASES = {}; (BANK.cases || []).forEach(function (c) { CASES[c.id] = c; });
   var BY = S.byId;
-  // 出題に使う問題（法令の改正の日を過ぎて未対応のものを除く）。開いたまま日付が変わっても追いつくよう、日ごとに作り直す
+  // 出題に使う問題（法令の改正の日を過ぎて未対応のものと、設定で止めたものを除く）。開いたまま日付が変わっても追いつくよう、日ごとに作り直す
   var liveDay = '', liveBank = null;
   function live() { var d = C.dayKey(Date.now()); if (d !== liveDay) { liveDay = d; liveBank = C.activeBank(BANK); } return liveBank; }
   function askable() { return live().questions; }
   function pro() { return C.proQuestions(live()); }
-  function held() { return BANK.questions.length - askable().length; }
+  function held(sid) { return BANK.questions.filter(function (q) { return !q.off && C.expired(q) && (!sid || q.subject === sid); }).length; }
+  // 設定で止めた問題のうち、解いた記録があるもの。問題数の表示が減った理由を、当てはまる人にだけ示す
+  function offSeen(only) { return BANK.questions.filter(function (q) { var r = q.off && S.rec(q.id); return r && r.n > 0 && (!only || r[only]); }).length; }
   function heldNote(n) { return n ? '<p class="held-note">法令の改正の日を過ぎ、内容をまだ直していない ' + n + '問は、出題していません。ブックマークと過去の模擬試験の結果からは見られます。</p>' : ''; }
   var LABELS = ['A', 'B', 'C', 'D', 'E'];
   var FORMAT = BANK.formats || {}, DIFF = BANK.difficulties || {};
@@ -180,7 +182,7 @@
     if (bannerMsg) { h += '<div class="banner warn" role="status">' + esc(bannerMsg) + '</div>'; bannerMsg = null; }
     if (migration.migrated && S.meta && S.meta.report && !S.meta.reportSeen) {
       var rp = S.meta.report;
-      h += '<div class="banner">旧版の学習データを引き継ぎました。間違えた問題 ' + Number(rp.wrong.mapped) + '件・ブックマーク ' + Number(rp.bookmarks.mapped) + '件を新しい問題IDに移しました' + (rp.wrong.inactive + rp.bookmarks.inactive ? '（監査で公開を止めた問題 ' + (Number(rp.wrong.inactive) + Number(rp.bookmarks.inactive)) + '件は除外）' : '') + '。移行前のデータは「バックアップから復元」で戻せます。 <button class="link-btn" onclick="HQ.dismissReport()">閉じる</button></div>';
+      h += '<div class="banner">旧版の学習データを引き継ぎました。間違えた問題 ' + Number(rp.wrong.mapped) + '件・ブックマーク ' + Number(rp.bookmarks.mapped) + '件を新しい問題IDに移しました' + (rp.wrong.inactive + rp.bookmarks.inactive ? '（監査で公開を止めた問題 ' + (Number(rp.wrong.inactive) + Number(rp.bookmarks.inactive)) + '件は除外）' : '') + (offSeen('lw') ? '（間違えた問題のうち ' + offSeen('lw') + '件は、いまは出題していません）' : '') + '。移行前のデータは「バックアップから復元」で戻せます。 <button class="link-btn" onclick="HQ.dismissReport()">閉じる</button></div>';
     }
     // ---- 今日やること ----
     var dueN = sched.due, dueW = wrongSched.due;
@@ -229,6 +231,7 @@
     h += tile(st.mastered, '習熟', '別の2日に正答');
     h += tile(recent && recent.n >= C.MIN_SUBJECT ? pct(recent.acc) : '—', '直近の正答率', recent && recent.n >= C.MIN_SUBJECT ? '直近' + recent.n + '回' : C.MIN_SUBJECT + '回から表示');
     h += '</div>';
+    if (offSeen()) h += '<p class="held-note" id="off-note">これまでに解いた問題のうち ' + offSeen() + '問は、いまは出題していないので、「解いた問題」と「習熟」に数えていません。記録は残っていて、ブックマークと過去の模擬試験からは見られます。</p>';
     h += '<details class="record"><summary>模試の結果・誤答の傾向・学習した日</summary>' + recordHtml() + '</details>';
     // 試験日と1日の目安
     h += '<div class="plan-row"><label>試験日 <input type="date" id="examDate" value="' + esc(plan.examDate || '') + '" onchange="HQ.setExamDate(this.value)"></label>';
@@ -324,7 +327,7 @@
     var st = S.stats(list), recent = S.recentAccuracy(30, idSet(list));
     var h = '<div class="quiz-header"><button class="back-btn" aria-label="ホームへ" onclick="HQ.home()">←</button><span class="quiz-title">' + esc(subjLabel(s)) + ' ' + esc(s.name) + '</span></div>' + saveWarn();
     h += '<div class="tiles tiles-3">' + tile(st.seen, '解いた問題', '全' + st.total + '問') + tile(st.mastered, '習熟', '別の2日に正答') + tile(st.seen >= C.MIN_SUBJECT ? pct(st.cumAcc) : '—', '正答率', st.seen >= C.MIN_SUBJECT ? st.n + '回' + (recent && recent.n >= C.MIN_SUBJECT ? ' ・ 直近' + pct(recent.acc) : '') : C.MIN_SUBJECT + '問から表示') + '</div>';
-    h += heldNote(BANK.questions.filter(function (q) { return q.subject === sid && C.expired(q); }).length);
+    h += heldNote(held(sid));
     h += '<div class="top-actions">';
     h += '<button class="btn btn-primary" onclick="HQ.startSubject(\'' + sid + '\')">この科目を演習</button>';
     h += '<div class="two-col"><button class="btn btn-secondary" onclick="HQ.startSubjectSmart(\'' + sid + '\')">未演習・復習から10問</button>';
@@ -382,6 +385,7 @@
   function startSubjectSmart(sid) { var qs = qsOf(function (q) { return q.subject === sid; }); startPractice('smart', SUBJ[sid].short + '（未演習・復習）', prioritized(qs, 10)); }
   function startSubtopic(sid, name) {
     var qs = qsOf(function (q) { return q.subject === sid && q.subtopic === name; });
+    if (!qs.length) { alert('この単元には、いま出題している問題がありません。'); return; }
     showCountModal(name, qs.length, function (n) { startPractice('subtopic', name, n >= qs.length ? C.shuffle(qs).map(function (q) { return q.id; }) : prioritized(qs, n)); }, { options: [5, 10, 20] });
   }
   function startRandom() {
@@ -418,7 +422,7 @@
     if (!ids.length) { alert('ブックマークはありません。'); return; }
     startPractice('bookmark', 'ブックマーク', ids);
   }
-  function related(q) { return (q.related || []).filter(function (x) { return BY[x] && !C.expired(BY[x]); }); }
+  function related(q) { return (q.related || []).filter(function (x) { return BY[x] && !C.closed(BY[x]); }); }
   function startRelated(id) {
     var q = BY[id]; if (!q) return;
     var ids = related(q).filter(function (x) { return !C.isMastered(S.rec(x)); });
@@ -756,7 +760,7 @@
       h += '<button class="result-list-item btnlike" onclick="HQ.reviewExam(' + i + ')"><span class="mark ' + (it[2] ? 'ok' : 'ng') + '">' + (it[2] ? '○' : it[1] < 0 ? '−' : '✗') + '</span> Q' + (i + 1) + '. ' + esc(q.question.length > 60 ? q.question.slice(0, 60) + '…' : q.question) + '</button>';
     });
     h += '</div>';
-    var wrongIds = res.items.filter(function (it) { return !it[2] && BY[it[0]] && !C.expired(BY[it[0]]); }).map(function (it) { return it[0]; });
+    var wrongIds = res.items.filter(function (it) { return !it[2] && BY[it[0]] && !C.closed(BY[it[0]]); }).map(function (it) { return it[0]; });
     if (wrongIds.length) h += '<button class="btn btn-secondary" onclick="HQ.practiceIds(\'' + wrongIds.join(',') + '\')">間違えた問題を解き直す（' + wrongIds.length + '問）</button>';
     h += '<button class="btn btn-primary" onclick="HQ.home()" style="margin-top:10px">ホームに戻る</button>';
     app.innerHTML = h; window.scrollTo(0, 0); focusOn('.result-card');
@@ -856,7 +860,7 @@
     examMenu: examMenu, subjectExamMenu: subjectExamMenu, startExam: startExam, startMock: startMock, startWrongSet: startWrongSet, examPalette: examPalette, jump: jump, toggleFlag: toggleFlag,
     finishExam: function () { finishExam(false); }, leaveExam: leaveExam, reviewExam: reviewExam,
     backToResults: backToResults,
-    practiceIds: function (s) { startPractice('retry', '解き直し', s.split(',').filter(function (id) { return BY[id] && !C.expired(BY[id]); })); },
+    practiceIds: function (s) { startPractice('retry', '解き直し', s.split(',').filter(function (id) { return BY[id] && !C.closed(BY[id]); })); },
     practiceSet: function (k) { var ids = S.stubborn(askable())[k] || []; startPractice('retry', k === 'sure' ? '自信ありで間違えた問題' : 'くり返し間違えた問題', ids.slice(0, 20)); },
     resume: resume, discardSession: discardSession, exportData: exportData, exportNow: exportData, retrySave: retrySave, importData: importData, restoreMenu: restoreMenu, restore: restore, resetAll: resetAll,
     setExamDate: function (v) { S.setExamDate(v); renderHome(); },

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// ブラウザテスト（Playwright）。CI では動かさず、手元で実行する:
+// ブラウザテスト（Playwright）。CI（.github/workflows/check.yml）が3つのブラウザで実行する。手元では:
 //   node tests/e2e/e2e.mjs [SITE_DIR]      SITE_DIR 既定はリポジトリ直下（静的ホスティングと同じ構成で配信）
 // iPhone 13 の画面・UA・タッチの再現と PC（1280×800）で確認する。BROWSER=chromium|firefox|webkit。実機ではない。
 import http from 'node:http';
@@ -55,6 +55,8 @@ async function run(browserType, deviceName, ctxOpts) {
   const accept = (d) => d.accept();
   page.on('dialog', accept);
 
+  // いま出題する問題（設定で止めたものと、法令の改正の日を過ぎたものを除く）。公開バンクには、記録から開くために出題しない問題も入っている
+  await page.addInitScript(() => { window.asked = () => window.HQCore.activeBank(window.HIMQ_BANK).questions; });
   // 旧版（v2）の学習データを入れた状態で初回表示 → 移行
   await page.addInitScript(() => {
     if (sessionStorage.getItem('seeded')) return;
@@ -122,7 +124,7 @@ async function run(browserType, deviceName, ctxOpts) {
     assert(await times(first) === n0 + 1, `解答が記録に入っていない: ${first} ${n0} → ${await times(first)}`);
     assert(await shown() === seen0 + (n0 ? 0 : 1) && !/正答率/.test(await card()), `${await card()}（前は ${seen0}問、${first} を解いたのは ${n0 + 1}回目）`);
     // どちらの場合も運に任せずに確かめる: まだ解いていない問題なら 1 増え、解いたことのある問題なら増えない
-    const fresh = await page.evaluate((x) => window.HIMQ_BANK.questions.find((q) => q.subject === x && !window.HQ._S.rec(q.id)).id, sid);
+    const fresh = await page.evaluate((x) => window.asked().find((q) => q.subject === x && !window.HQ._S.rec(q.id)).id, sid);
     for (const [id, add] of [[fresh, 1], [first, 0]]) {
       const s = await shown(), n = await times(id);
       await page.evaluate((x) => window.HQ.practiceIds(x), id);
@@ -133,7 +135,7 @@ async function run(browserType, deviceName, ctxOpts) {
     assert(!/正答率/.test(await card()) && await page.locator('.grid-note').count() === 1 && /10問以上/.test(await page.textContent('.grid-note')), '正答率を出す条件の説明');
     const before = await page.evaluate(() => localStorage.getItem('himq_v8_q'));
     const total = await page.evaluate(([x, add]) => {
-      const S = window.HQ._S, qs = window.HIMQ_BANK.questions.filter((q) => q.subject === x);
+      const S = window.HQ._S, qs = window.asked().filter((q) => q.subject === x);
       qs.filter((q) => !S.rec(q.id)).slice(0, add).forEach((q) => S.answer(q.id, true)); window.HQ.home();
       return qs.reduce((a, q) => a + ((S.rec(q.id) || {}).n || 0), 0);
     }, [sid, 10 - await shown()]);
@@ -146,10 +148,10 @@ async function run(browserType, deviceName, ctxOpts) {
     await page.click('.back-btn');
   });
   await check('5択と4択の表示', async () => {
-    const counts = await page.evaluate(() => { const c = {}; window.HIMQ_BANK.questions.forEach((q) => { c[q.choices.length] = (c[q.choices.length] || 0) + 1; }); return c; });
+    const counts = await page.evaluate(() => { const c = {}; window.asked().forEach((q) => { c[q.choices.length] = (c[q.choices.length] || 0) + 1; }); return c; });
     for (const n of [4, 5]) {
       if (!counts[n]) continue;
-      const id = await page.evaluate((n) => window.HIMQ_BANK.questions.find((q) => q.choices.length === n).id, n);
+      const id = await page.evaluate((n) => window.asked().find((q) => q.choices.length === n).id, n);
       await page.evaluate((id) => window.HQ.practiceIds(id), id);
       await page.waitForSelector('.q-card');
       const k = await page.$$eval('.choice-btn', (els) => els.length);
@@ -161,7 +163,7 @@ async function run(browserType, deviceName, ctxOpts) {
     }
   });
   await check('退院時要約（症例）問題の表示', async () => {
-    const id = await page.evaluate(() => (window.HIMQ_BANK.questions.find((q) => q.caseId) || {}).id);
+    const id = await page.evaluate(() => (window.asked().find((q) => q.caseId) || {}).id);
     if (!id) return; // 症例問題がまだ無い場合は対象外
     await page.evaluate((id) => window.HQ.practiceIds(id), id);
     await page.waitForSelector('.case-panel[open] .case-text');
@@ -245,7 +247,7 @@ async function run(browserType, deviceName, ctxOpts) {
     assert(/^4:4[78]:\d\d$/.test(st.timer), `残り時間の表示 ${st.timer}`);
     assert(st.counter === '1 / 240', st.counter);
     // 同じ種で同じ出題を再現できる
-    const same = await page.evaluate(() => { const s = window.HQ._state(); return JSON.stringify(window.HQCore.buildMock(window.HIMQ_BANK, null, { seed: s.exam.seed }).ids) === JSON.stringify(s.ids); });
+    const same = await page.evaluate(() => { const s = window.HQ._state(); return JSON.stringify(window.HQCore.buildMock(window.HQCore.activeBank(window.HIMQ_BANK), null, { seed: s.exam.seed }).ids) === JSON.stringify(s.ids); });
     assert(same, '種から同じ出題を再現できない');
     // 3問に答える（1問目は正答、2問目は誤答、3問目は誤答）。試験中は正誤を出さない
     for (let i = 0; i < 3; i++) {
@@ -372,7 +374,7 @@ async function run(browserType, deviceName, ctxOpts) {
   });
   await check('弱点集中（サブトピック単位）', async () => {
     await page.evaluate(() => {
-      const S = window.HQ._S, qs = window.HIMQ_BANK.questions;
+      const S = window.HQ._S, qs = window.asked();
       const sub = qs[0].subject, top = qs[0].subtopic;
       qs.filter((q) => q.subject === sub && q.subtopic === top).slice(0, 6).forEach((q) => S.answer(q.id, false, { mode: 'test' }));
     });
@@ -400,7 +402,7 @@ async function run(browserType, deviceName, ctxOpts) {
     await page.evaluate(() => { localStorage.removeItem('himq_v8_q'); localStorage.removeItem('himq_v8_log'); localStorage.removeItem('himq_v8_session'); });
     await page.reload(); await page.waitForSelector('.today');
     assert(!/正答率|10問から/.test(await page.textContent('.chapter-grid >> nth=0')), '1問も解いていないのに、札に正答率の欄がある');
-    await page.evaluate(() => { const S = window.HQ._S, t = Date.now() - 40 * 864e5, qs = window.HIMQ_BANK.questions.filter((q) => q.course === '専門'); qs.slice(0, 60).forEach((q, i) => S.answer(q.id, i >= 25, { ts: t })); window.HQ.home(); });
+    await page.evaluate(() => { const S = window.HQ._S, t = Date.now() - 40 * 864e5, qs = window.asked().filter((q) => q.course === '専門'); qs.slice(0, 60).forEach((q, i) => S.answer(q.id, i >= 25, { ts: t })); window.HQ.home(); });
     const note = await page.textContent('.today-note'), n = Number((await page.textContent('.today .btn-primary')).match(/(\d+)問/)[1]);
     const m = note.match(/復習 (\d+)問と、まだ解いていない (\d+)問を混ぜて出します。残りの復習 (\d+)問は/);
     assert(m && Number(m[1]) + Number(m[2]) === n && Number(m[1]) + Number(m[3]) === 60, `内訳: ${note}`);
@@ -575,7 +577,7 @@ async function run(browserType, deviceName, ctxOpts) {
   await check('改行を含む問題文（a〜e の記述など）が行に分かれて表示される', async () => {
     // 組合せ問題の a〜e や死亡診断書の欄は、問題文の中の改行で区切っている。改行がつぶれると 1 つの段落になり読めない
     const r = await page.evaluate(() => {
-      const qs = window.HIMQ_BANK.questions.filter((q) => /\n/.test(q.question));
+      const qs = window.asked().filter((q) => /\n/.test(q.question));
       window.HQ.practiceIds(qs.map((q) => q.id).join(','));
       const st = window.HQ._state(); const bad = [];
       for (let k = 0; k < st.ids.length; k++) {
@@ -614,7 +616,7 @@ async function run(browserType, deviceName, ctxOpts) {
     await page.evaluate(() => window.HQ.startSkima(5)); await page.waitForSelector('.choice-btn'); await step('問題');
     await page.locator('.choice-btn').first().click(); await page.waitForSelector('.answer-line'); await step('解説');
     // 出題は無作為なので、いちばん狭くなる問題（根拠資料の名前がいちばん短い）を名指しで開く
-    const narrow = await page.evaluate(() => { let best = null; for (const q of window.HIMQ_BANK.questions) for (const x of q.sources || []) if (!x.gone && !q.review && (!best || x.title.length < best[1].length)) best = [q.id, x.title]; window.HQ.practiceIds(best[0]); return best; });
+    const narrow = await page.evaluate(() => { let best = null; for (const q of window.asked()) for (const x of q.sources || []) if (!x.gone && !q.review && (!best || x.title.length < best[1].length)) best = [q.id, x.title]; window.HQ.practiceIds(best[0]); return best; });
     await page.locator('.choice-btn').first().click(); await page.waitForSelector('.src-list'); await step(`解説（資料名が短い: ${narrow.join(' ')}）`);
     await page.evaluate(() => window.HQ.home()); await page.waitForSelector('.tiles'); await step('中断のあるホーム');
     await page.evaluate(() => window.HQ.examMenu()); await page.waitForSelector('.modal'); await step('模擬試験の選択');

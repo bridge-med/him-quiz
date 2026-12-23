@@ -217,7 +217,8 @@ async function main() {
   });
 
   await test('法令の改正の日を過ぎた問題は出題から外し、数を示す。ブックマークからは見られる', async (p) => {
-    const due = JSON.parse(fs.readFileSync(path.join(ROOT, 'bank', 'review-due.json'), 'utf8')).items.filter((x) => x.date <= '2027-04-02').length;
+    const dated = JSON.parse(fs.readFileSync(path.join(ROOT, 'bank', 'review-due.json'), 'utf8')).items.filter((x) => x.date <= '2027-04-02').map((x) => x.id);
+    const due = await p.evaluate((l) => window.HIMQ_BANK.questions.filter((q) => l.includes(q.id) && !q.off).length, dated); // 設定で止めている問題は、この数に入らない
     const all = Number((await p.locator('.subtitle').innerText()).match(/(\d+)問/)[1]);
     await p.clock.setFixedTime(new Date(2027, 3, 2, 12, 0)); await p.reload(); await p.waitForSelector('.today');
     assert(due >= 6 && new RegExp(`${due}問は、出題していません`).test(await p.locator('.held-note').innerText()), '知らせがない: ' + due);
