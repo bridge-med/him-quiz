@@ -91,7 +91,7 @@
    "polarity": "positive",
    "question": "SOAP形式の「S」の意味はどれか。",
    "choices": [
-    "Structure（構造）",
+    "Statistical（統計的情報）",
     "Surgery（手術）",
     "Subjective（主観的情報）",
     "Symptom（症状）"
@@ -100,7 +100,7 @@
    "explanation": {
     "correct": "SOAPのSはSubjective Data（主観的情報）で、患者の主訴、受診目的、症状経過、既往歴などを記載する。",
     "choiceNotes": [
-     "Structure（構造）はSOAPの要素ではない。",
+     "Statistical（統計的情報）はSOAPの要素ではない。",
      "Surgery（手術）はSOAPの要素ではない。",
      null,
      "症状経過はSに記載する情報の一つだが、SはSubjective（主観的情報）の頭文字であり、Symptomではない。"

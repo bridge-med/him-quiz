@@ -22,7 +22,7 @@
 | ID | 資料 | 発行 | 基準時点 | 引用数 |
 |---|---|---|---|---:|
 | `law:医療法` | [医療法](https://laws.e-gov.go.jp/law/323AC0000000205) | e-Gov法令検索（デジタル庁） | 2026-10-01 | 102 |
-| `law:医療法施行規則` | [医療法施行規則](https://laws.e-gov.go.jp/law/323M40000100050) | e-Gov法令検索（デジタル庁） | 2026-10-01 | 90 |
+| `law:医療法施行規則` | [医療法施行規則](https://laws.e-gov.go.jp/law/323M40000100050) | e-Gov法令検索（デジタル庁） | 2026-10-01 | 91 |
 | `law:健康保険法` | [健康保険法](https://laws.e-gov.go.jp/law/211AC0000000070) | e-Gov法令検索（デジタル庁） | 2026-10-01 | 73 |
 | `law:介護保険法` | [介護保険法](https://laws.e-gov.go.jp/law/409AC0000000123) | e-Gov法令検索（デジタル庁） | 2026-10-01 | 37 |
 | `law:医師法` | [医師法](https://laws.e-gov.go.jp/law/323AC0000000201) | e-Gov法令検索（デジタル庁） | 2026-05-21 | 37 |
@@ -339,8 +339,8 @@
 | `stats:naruhodo-kentei` | [なるほど統計学園「統計的推定と統計的仮説検定」](https://www.stat.go.jp/naruhodo/11_tokusei/kentei.html) | 総務省統計局 | unknown | 17 |
 | `stats:kanja-chosa-r5-gaiyou` | [令和５年(2023)患者調査の概況　調査の概要](https://www.mhlw.go.jp/toukei/saikin/hw/kanja/23/dl/gaiyou.pdf) | 厚生労働省 | 2024-12-20 | 16 |
 | `stats:kokumin-iryohi-r6-kekka` | [令和６(2024)年度 国民医療費の概況　結果の概要](https://www.mhlw.go.jp/toukei/saikin/hw/k-iryohi/24/dl/R06kekka.pdf) | 厚生労働省 | 2026-10-30 | 15 |
+| `stats:kokumin-iryohi-r6-hani` | [令和６(2024)年度 国民医療費の概況　国民医療費の範囲と推計方法の概要](https://www.mhlw.go.jp/toukei/saikin/hw/k-iryohi/24/dl/R06gaiyou.pdf) | 厚生労働省 | 2026-10-30 | 13 |
 | `stats:jinkou-chosa-gaiyo-yougo` | [人口動態調査 調査の概要（用語の解説・利用上の注意）](https://www.mhlw.go.jp/toukei/list/81-1b.html) | 厚生労働省 | unknown | 12 |
-| `stats:kokumin-iryohi-r6-hani` | [令和６(2024)年度 国民医療費の概況　国民医療費の範囲と推計方法の概要](https://www.mhlw.go.jp/toukei/saikin/hw/k-iryohi/24/dl/R06gaiyou.pdf) | 厚生労働省 | 2026-10-30 | 12 |
 | `stats:kani-seimeihyo-r7-teigi` | [令和７(2025)年簡易生命表の概況　参考資料１ 生命表諸関数の定義](https://www.mhlw.go.jp/toukei/saikin/hw/life/life25/dl/life25-08.pdf) | 厚生労働省 | 2026-07-24 | 11 |
 | `stats:nist-two-sample-t-test` | [NIST/SEMATECH e-Handbook of Statistical Methods, 1.3.5.3. Two-Sample t -Test for Equal Means](https://www.itl.nist.gov/div898/handbook/eda/section3/eda353.htm) | NIST/SEMATECH (National Institute of Standards and Technology) | unknown | 11 |
 | `stats:naruhodo-chirabari-shokyu` | [なるほど統計学園「データの散らばりを捉える」](https://www.stat.go.jp/naruhodo/5_tokucho/chirabari.html) | 総務省統計局 | unknown | 10 |

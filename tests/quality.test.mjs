@@ -31,3 +31,16 @@ test('正答の位置が偏っていない（どの位置も、均等の 1.5 倍
 test('括弧の言いかえが、正答だけに寄っていない（偶然の 1.5 倍まで）', () => {
   for (const [group, g] of Object.entries(biasOf(questions).gloss)) assert.ok(g.answer <= Math.max(3, g.expected * 1.5), `${group}: ${g.n}問のうち正答に付くもの ${g.answer}（偶然なら約 ${g.expected}）`);
 });
+
+// いちばん長い選択肢を選ぶだけで当たる、という手がかりを残さない
+test('正答だけがいちばん長い問題が、目立って多くない（偶然の 1.25 倍まで）', () => {
+  for (const [group, g] of Object.entries(biasOf(questions).longest)) assert.ok(g.longest <= g.expected * 1.25, `${group}: ${g.n}問のうち ${g.longest}（偶然なら約 ${g.expected}）`);
+});
+
+test('旧版から移した問題に、正答だけが目立って長いもの（ほかのどれよりも 4 字以上、1.3 倍を超えて長い）がない', () => {
+  const long = questions.filter((q) => q.status === 'verified' && q.legacy).filter((q) => {
+    const a = q.choices[q.answer].length, o = Math.max(...q.choices.filter((_, i) => i !== q.answer).map((c) => c.length));
+    return a - o >= 4 && a > o * 1.3;
+  });
+  assert.deepEqual(long.map((q) => q.id), []);
+});

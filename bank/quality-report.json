@@ -1,5 +1,5 @@
 {
- "date": "2026-12-23",
+ "date": "2026-12-24",
  "published": 1647,
  "errors": [],
  "warnings": [
@@ -663,7 +663,7 @@
   "longest": {
    "旧版から移した問題": {
     "n": 332,
-    "longest": 126,
+    "longest": 83,
     "expected": 79
    },
    "2026-12 以降に作った問題": {
@@ -674,8 +674,8 @@
   },
   "gloss": {
    "旧版から移した問題": {
-    "n": 26,
-    "answer": 5,
+    "n": 24,
+    "answer": 2,
     "expected": 6
    },
    "2026-12 以降に作った問題": {
@@ -686,8 +686,8 @@
   }
  },
  "verification": {
-  "ai-resolve-match": 1045,
-  "unverified": 595,
+  "ai-resolve-match": 995,
+  "unverified": 645,
   "source-checked": 7
  },
  "reviewDue": [
