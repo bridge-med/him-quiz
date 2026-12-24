@@ -553,6 +553,7 @@ async function run(browserType, deviceName, ctxOpts) {
     const d = await page.$eval('.disclaimer', (e) => ({ t: e.textContent, href: e.querySelector('a') ? e.querySelector('a').href : '' }));
     assert(d.t.includes('ICD-11（2023年版）') && d.href === 'https://www.mhlw.go.jp/stf/toukei/goriyou/sippei.html', '免責に ICD-11 への切り替えと出典がない');
     assert(d.t.includes('当分の間') && d.t.includes('どちらの版で出題されるかは、未確認です'), '免責に、切り替えの例外と、試験の版が未確認であることがない');
+    assert(!/予定|現在|現行/.test(d.t), '免責に、替わる日の後に読むと古くなる書き方がある');
     // ICD-10（2013年版）準拠の資料に基づく問 → ICD-11 の資料だけに基づく問（版は付けない）
     await page.evaluate(() => window.HQ.practiceIds('s12-0165,s11-0082'));
     await page.waitForSelector('.q-card');
@@ -588,6 +589,7 @@ async function run(browserType, deviceName, ctxOpts) {
       const n = await notes(id);
       assert(n.length === 1, `${id}: 注が ${n.length} 個`);
       assert(n[0].includes('2026年12月31日まで') && n[0].includes('2027年1月1日から') && n[0].includes('未確認'), `${id}: ${n[0]}`);
+      assert(/未確認です（\d{4}年\d{1,2}月\d{1,2}日時点）/.test(n[0]) && !/予定|現在|現行/.test(n[0]), `${id}: 替わる日の後に読むと古くなる書き方: ${n[0]}`);
       assert(n[0].includes('ステップ SP1〜SP8 と M1〜M4') === !!step, `${id}: 手順の一文が${step ? 'ない' : '余分にある'}: ${n[0]}`);
       assert(n[0].includes('DPC での扱い') === !!dpc, `${id}: DPC の一文が${dpc ? 'ない' : '余分にある'}: ${n[0]}`);
       await noOverflow(page, `icd-note ${id}`);

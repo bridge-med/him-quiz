@@ -454,7 +454,7 @@
     if (!ICD_EDITION[q.icdEdition]) return '';
     return '<p class="icd-note">公的統計で使う分類は、2026年12月31日までが ICD-10（2013年版）準拠、2027年1月1日からが原則として ICD-11 準拠です。' +
       (q.subtopic === '死因統計と原死因の選択' ? 'ICD-11 では、原死因を選ぶ手順が、ステップ SP1〜SP8 と M1〜M4 に書きかえられています。' : '') +
-      (/DPC|診断群分類/.test(q.subtopic) ? 'DPC での扱いと、' : '') + '試験がどちらの版で出題されるかは、未確認です。</p>';
+      (/DPC|診断群分類/.test(q.subtopic) ? 'DPC での扱いと、' : '') + '試験がどちらの版で出題されるかは、未確認です（2026年12月24日時点）。</p>';
   }
   function metaHtml(q) {
     var s = SUBJ[q.subject];
