@@ -10,7 +10,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadBank } from './build.mjs';
-import { loadLedger, saveLedger, validateLedger, summarize, STATUSES } from './lib/ledger.mjs';
+import { loadLedger, saveLedger, validateLedger, recordAnswers, summarize, STATUSES } from './lib/ledger.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
@@ -31,17 +31,10 @@ if (args.includes('--record')) {
   const date = opt('--date'), run = opt('--run');
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date || '') || !run) { console.error('--record には --date YYYY-MM-DD と --run 名前 が要る'); process.exit(2); }
   const rows = fs.readFileSync(opt('--record'), 'utf8').split('\n').filter((l) => l.trim()).map((l) => JSON.parse(l));
-  let match = 0, mismatch = 0, skipped = 0;
-  for (const r of rows) {
-    const q = byId.get(r.id);
-    if (!q || q.status !== 'verified') { console.error(`NG: ${r.id} は公開している問題ではない`); process.exit(1); }
-    const cur = ledger.entries[r.id];
-    if (cur && (cur.status === 'source-checked' || cur.status === 'human-reviewed')) { skipped++; continue; }
-    if (r.a === q.answer) { ledger.entries[r.id] = { status: 'ai-resolve-match', checkedAt: date, checker: 'ai', run }; match++; }
-    else { ledger.entries[r.id] = { status: 'ai-resolve-mismatch', checkedAt: date, checker: 'ai', run, finding: 'unresolved', note: `解いた側の答えは選択肢 ${r.a + 1}` }; mismatch++; }
-  }
+  let n;
+  try { n = recordAnswers(ledger, questions, rows, { date, run }); } catch (e) { console.error(`NG: ${e.message}`); process.exit(1); }
   saveLedger(ROOT, ledger);
-  console.log(`record: 一致 ${match}、不一致 ${mismatch}、上書きしなかったもの ${skipped}`);
+  console.log(`record: 一致 ${n.match}、不一致 ${n.mismatch}、上書きしなかったもの ${n.skipped}`);
 }
 
 const errs = validateLedger(ledger, questions);

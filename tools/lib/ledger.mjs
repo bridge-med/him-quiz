@@ -59,6 +59,24 @@ export function saveLedger(root, ledger) {
   fs.writeFileSync(path.join(root, LEDGER_REL), serializeLedger(ledger));
 }
 
+// 解き直しの答え（{ id, a }。a は元の選択肢の番号、0 始まり）を登録された正答と突き合わせ、台帳の項目を書きかえる。
+export function recordAnswers(ledger, questions, rows, { date, run }) {
+  const byId = new Map(questions.map((q) => [q.id, q])), n = { match: 0, mismatch: 0, skipped: 0 };
+  for (const r of rows) {
+    const q = byId.get(r.id), cur = ledger.entries[r.id];
+    if (!q || q.status !== 'verified') throw new Error(`${r.id} は公開している問題ではない`);
+    if (cur && (cur.status === 'source-checked' || cur.status === 'human-reviewed')) { n.skipped++; continue; }
+    const ok = r.a === q.answer;
+    ledger.entries[r.id] = {
+      status: ok ? 'ai-resolve-match' : 'ai-resolve-mismatch', checkedAt: date, checker: 'ai', run,
+      ...(ok ? {} : { finding: 'unresolved', note: `解いた側の答えは選択肢 ${r.a + 1}` }),
+      ...(cur?.asOfReview ? { asOfReview: cur.asOfReview } : {}), // 基準時点の見直しは、解き直しと関わりなく残す
+    };
+    n[ok ? 'match' : 'mismatch']++;
+  }
+  return n;
+}
+
 // 台帳と問題の対応、項目の形を検査する。問題の配列は生成元（bank/questions）の全問。
 export function validateLedger(ledger, questions) {
   const errs = [];

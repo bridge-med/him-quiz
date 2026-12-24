@@ -22,18 +22,18 @@
 | ID | 資料 | 発行 | 基準時点 | 引用数 |
 |---|---|---|---|---:|
 | `law:医療法` | [医療法](https://laws.e-gov.go.jp/law/323AC0000000205) | e-Gov法令検索（デジタル庁） | 2026-10-01 | 102 |
-| `law:医療法施行規則` | [医療法施行規則](https://laws.e-gov.go.jp/law/323M40000100050) | e-Gov法令検索（デジタル庁） | 2026-10-01 | 91 |
-| `law:健康保険法` | [健康保険法](https://laws.e-gov.go.jp/law/211AC0000000070) | e-Gov法令検索（デジタル庁） | 2026-10-01 | 73 |
+| `law:医療法施行規則` | [医療法施行規則](https://laws.e-gov.go.jp/law/323M40000100050) | e-Gov法令検索（デジタル庁） | 2026-10-01 | 93 |
+| `law:健康保険法` | [健康保険法](https://laws.e-gov.go.jp/law/211AC0000000070) | e-Gov法令検索（デジタル庁） | 2026-10-01 | 74 |
 | `law:介護保険法` | [介護保険法](https://laws.e-gov.go.jp/law/409AC0000000123) | e-Gov法令検索（デジタル庁） | 2026-10-01 | 37 |
 | `law:医師法` | [医師法](https://laws.e-gov.go.jp/law/323AC0000000201) | e-Gov法令検索（デジタル庁） | 2026-05-21 | 37 |
 | `law:保険医療機関及び保険医療養担当規則` | [保険医療機関及び保険医療養担当規則](https://laws.e-gov.go.jp/law/332M50000100015) | e-Gov法令検索（デジタル庁） | 2026-06-01 | 34 |
 | `law:個人情報の保護に関する法律` | [個人情報の保護に関する法律](https://laws.e-gov.go.jp/law/415AC0000000057) | e-Gov法令検索（デジタル庁） | 2026-11-02 | 31 |
 | `law:高齢者の医療の確保に関する法律` | [高齢者の医療の確保に関する法律](https://laws.e-gov.go.jp/law/357AC0000000080) | e-Gov法令検索（デジタル庁） | 2026-10-01 | 29 |
-| `law:がん登録等の推進に関する法律` | [がん登録等の推進に関する法律](https://laws.e-gov.go.jp/law/425AC0100000111) | e-Gov法令検索（デジタル庁） | 2026-10-01 | 22 |
+| `law:がん登録等の推進に関する法律` | [がん登録等の推進に関する法律](https://laws.e-gov.go.jp/law/425AC0100000111) | e-Gov法令検索（デジタル庁） | 2026-10-01 | 23 |
 | `law:保健師助産師看護師法` | [保健師助産師看護師法](https://laws.e-gov.go.jp/law/323AC0000000203) | e-Gov法令検索（デジタル庁） | 2026-05-21 | 20 |
 | `law:労働基準法` | [労働基準法](https://laws.e-gov.go.jp/law/322AC0000000049) | e-Gov法令検索（デジタル庁） | 2026-07-17 | 18 |
 | `law:感染症の予防及び感染症の患者に対する医療に関する法律` | [感染症の予防及び感染症の患者に対する医療に関する法律](https://laws.e-gov.go.jp/law/410AC0000000114) | e-Gov法令検索（デジタル庁） | 2026-10-01 | 16 |
-| `law:国民健康保険法` | [国民健康保険法](https://laws.e-gov.go.jp/law/333AC0000000192) | e-Gov法令検索（デジタル庁） | 2026-10-01 | 13 |
+| `law:国民健康保険法` | [国民健康保険法](https://laws.e-gov.go.jp/law/333AC0000000192) | e-Gov法令検索（デジタル庁） | 2026-10-01 | 14 |
 | `law:労働者災害補償保険法` | [労働者災害補償保険法](https://laws.e-gov.go.jp/law/322AC0000000050) | e-Gov法令検索（デジタル庁） | 2026-07-17 | 10 |
 | `law:生活保護法` | [生活保護法](https://laws.e-gov.go.jp/law/325AC0000000144) | e-Gov法令検索（デジタル庁） | 2026-10-01 | 10 |
 | `law:診療放射線技師法` | [診療放射線技師法](https://laws.e-gov.go.jp/law/326AC0100000226) | e-Gov法令検索（デジタル庁） | 2025-06-01 | 10 |
@@ -78,7 +78,7 @@
 
 | ID | 資料 | 発行 | 基準時点 | 引用数 |
 |---|---|---|---|---:|
-| `icd:instruction` | [疾病，傷害及び死因の統計分類提要 ICD-10（2013年版）準拠 第2巻 インストラクションマニュアル（総論）](https://www.mhlw.go.jp/toukei/sippei/dl/instruction_all.pdf) | 厚生労働省 | ICD-10（2013年版）準拠 | 315 |
+| `icd:instruction` | [疾病，傷害及び死因の統計分類提要 ICD-10（2013年版）準拠 第2巻 インストラクションマニュアル（総論）](https://www.mhlw.go.jp/toukei/sippei/dl/instruction_all.pdf) | 厚生労働省 | ICD-10（2013年版）準拠 | 319 |
 | `icd:naiyou02` | [ICD-10（2013年版）準拠 内容例示表 第2章 新生物＜腫瘍＞（C00-D48）](https://www.mhlw.go.jp/toukei/sippei/dl/naiyou02.pdf) | 厚生労働省 | ICD-10（2013年版）準拠 | 62 |
 | `icd:naiyou09` | [ICD-10（2013年版）準拠 内容例示表 第9章 循環器系の疾患（I00-I99）](https://www.mhlw.go.jp/toukei/sippei/dl/naiyou09.pdf) | 厚生労働省 | ICD-10（2013年版）準拠 | 53 |
 | `icd:naiyou04` | [ICD-10（2013年版）準拠 内容例示表 第4章 内分泌，栄養及び代謝疾患（E00-E90）](https://www.mhlw.go.jp/toukei/sippei/dl/naiyou04.pdf) | 厚生労働省 | ICD-10（2013年版）準拠 | 43 |
@@ -190,8 +190,8 @@
 | `mgmt:innai-kansen-tsuchi-h26` | [医療機関における院内感染対策について（医政地発1219第1号）](https://www.mhlw.go.jp/content/10800000/000845013.pdf) | 厚生労働省医政局地域医療計画課 | 平成26年12月19日 | 27 |
 | `mgmt:quality-outcome-process-h23` | [医療の成果に関する指標（アウトカム指標）及び過程に関する指標（プロセス指標）の取扱い（医療情報の提供のあり方等に関する検討会〈第8回〉資料1）](https://www.mhlw.go.jp/stf/shingi/2r9852000001u0or-att/2r9852000001u0tr.pdf) | 厚生労働省 | 平成23年11月4日 | 26 |
 | `mgmt:byouinhoukoku-yougo` | [用語の解説（医療施設調査・病院報告）](https://www.mhlw.go.jp/toukei/list/dl/12yougo.pdf) | 厚生労働省 | unknown（PDF更新日 2026-09-08。介護療養病床の算式を含む） | 25 |
+| `mgmt:ianzen-sougou-taisaku-h14` | [医療安全推進総合対策 〜医療事故を未然に防止するために〜](https://www.mhlw.go.jp/topics/2001/0110/dl/tp1030-1c.pdf) | 厚生労働省（医療安全対策検討会議） | 平成14年4月17日 | 19 |
 | `mgmt:jqhyouka-guidebook` | [病院機能評価ガイドブック（第4版）](https://www.jq-hyouka.jcqhc.or.jp/wp-content/uploads/2024/12/866cd580e7cc0f3f080c891544910e08.pdf) | 公益財団法人日本医療機能評価機構 | 2024年12月 | 18 |
-| `mgmt:ianzen-sougou-taisaku-h14` | [医療安全推進総合対策 〜医療事故を未然に防止するために〜](https://www.mhlw.go.jp/topics/2001/0110/dl/tp1030-1c.pdf) | 厚生労働省（医療安全対策検討会議） | 平成14年4月17日 | 16 |
 | `mgmt:iryoukeikaku-taisei-tsuchi` | [疾病・事業及び在宅医療に係る医療体制について（医政地発0331第14号）](https://www.mhlw.go.jp/content/001103126.pdf) | 厚生労働省医政局地域医療計画課 | 令和5年3月31日（最終改正 令和8年6月10日 医政地発0610第1号） | 15 |
 | `mgmt:ianzen-r8-sochi-tsuchi` | [病院等における医療の安全を確保するための措置について（医政発0331第72号）](https://www.mhlw.go.jp/content/10800000/001685651.pdf) | 厚生労働省 | 令和8年3月31日 | 14 |
 | `mgmt:ikisapo-slide-detail` | [医師の働き方改革〜患者さんと医師の未来のために〜（解説スライド 詳細編）](https://iryou-kinmukankyou.mhlw.go.jp/files/Attachment/488/%E5%8C%BB%E5%B8%AB%E3%81%AE%E5%83%8D%E3%81%8D%E6%96%B9%E6%94%B9%E9%9D%A9%E8%A7%A3%E8%AA%AC%E3%82%B9%E3%83%A9%E3%82%A4%E3%83%89%E3%80%8C%E5%8C%BB%E5%B8%AB%E3%81%AE%E5%83%8D%E3%81%8D%E6%96%B9%E6%94%B9%E9%9D%A9%EF%BD%9E%E6%82%A3%E8%80%85%E3%81%95%E3%82%93%E3%81%A8%E5%8C%BB%E5%B8%AB%E3%81%AE%E6%9C%AA%E6%9D%A5%E3%81%AE%E3%81%9F%E3%82%81%E3%81%AB%EF%BD%9E%E3%80%8D_%E8%A9%B3%E7%B4%B0%E7%B7%A8.pdf) | 厚生労働省（いきいき働く医療機関サポートWeb〈いきサポ〉掲載） | unknown（PDF作成日 2023-07-02） | 13 |
@@ -203,19 +203,19 @@
 | `mgmt:iryoukeikaku-tsuchi` | [医療計画について（医政発0331第16号、別添「医療計画作成指針」）](https://www.mhlw.go.jp/content/001751758.pdf) | 厚生労働省 | 令和5年3月31日（最終改正 令和8年9月18日 医政発0918第8号） | 6 |
 | `mgmt:chiikikousou-guideline-2040` | [地域医療構想策定ガイドライン（令和8年7月3日付け医政発0703第4号別添）](https://www.mhlw.go.jp/content/10800000/001718620.pdf) | 厚生労働省医政局 | 令和8年7月3日（医政発0703第4号別添。文書内の日付表記なし、日付は医政発0805第3号の記載による） | 5 |
 | `mgmt:chiikikousou-guideline-h29` | [地域医療構想策定ガイドライン（平成29年3月31日付け医政発0331第57号別添）](https://www.mhlw.go.jp/content/10800000/001621958.pdf) | 厚生労働省 | 平成29年3月31日（医政発0331第57号別添。文書内の日付表記なし、日付は掲載ページの記載による） | 5 |
+| `mgmt:iryou-taiwa-shishin-r8` | [医療対話推進者の業務指針及び養成のための研修プログラム作成指針 ―説明と対話の文化の醸成のために―](https://www.mhlw.go.jp/content/10800000/001665437.pdf) | 厚生労働省（研究班作成、令和8年1月23日通知別添1） | 令和8年1月改定 | 5 |
 | `mgmt:sanka-system` | [産科医療補償制度の仕組み](http://www.sanka-hp.jcqhc.or.jp/outline/system.html) | 公益財団法人日本医療機能評価機構（産科医療補償制度） | unknown | 5 |
 | `mgmt:ianzen-r8-shourei-ryuui` | [医療法施行規則の一部を改正する省令の施行に伴う留意事項等について（医政地発0331第1号）](https://www.mhlw.go.jp/content/10800000/001687485.pdf) | 厚生労働省 | 令和8年3月31日 | 4 |
 | `mgmt:ikisapo-outline` | [勤務環境の改善とは（いきいき働く医療機関サポートWeb〈いきサポ〉）](https://iryou-kinmukankyou.mhlw.go.jp/outline/) | 厚生労働省（いきサポ） | unknown | 4 |
 | `mgmt:jikocho-qa` | [医療事故調査制度に関するQ&A（全体版）](https://www.mhlw.go.jp/content/10800000/001732095.pdf) | 厚生労働省 | 平成27年9月28日更新 | 4 |
+| `mgmt:jscp-bom2025-gaiyou` | [患者状態アウトカム用語集 Basic Outcome Master®（BOM）Version 2025 概要](https://www.jscp.gr.jp/img/publ/bom/bom2025_gaiyou.pdf) | 一般社団法人 日本クリニカルパス学会 医療情報委員会 | Version 2025（2025年5月12日） | 4 |
+| `mgmt:tokutei-kinou-jikou-tsuchi` | [特定機能病院に関する事項について（医政発0424第9号）](https://www.mhlw.go.jp/content/10800000/000833195.pdf) | 厚生労働省 | 令和8年4月24日（改正 令和8年6月4日、最終改正 令和8年8月28日 医政発0828第13号） | 4 |
 | `mgmt:byouinhoukoku-r07-kekka` | [令和７(2025)年医療施設（動態）調査・病院報告の概況 Ⅱ病院報告](https://www.mhlw.go.jp/toukei/saikin/hw/iryosd/25/dl/03byouin07.pdf) | 厚生労働省政策統括官（総合政策、労使関係担当） | 令和7(2025)年 | 3 |
 | `mgmt:jqhyouka-summary` | [病院機能評価とは](https://www.jq-hyouka.jcqhc.or.jp/about/summary/) | 公益財団法人日本医療機能評価機構 | 2025-03-27（ページのmodified_time） | 3 |
-| `mgmt:jscp-bom2025-gaiyou` | [患者状態アウトカム用語集 Basic Outcome Master®（BOM）Version 2025 概要](https://www.jscp.gr.jp/img/publ/bom/bom2025_gaiyou.pdf) | 一般社団法人 日本クリニカルパス学会 医療情報委員会 | Version 2025（2025年5月12日） | 3 |
 | `mgmt:quality-taiseiseibi-r3` | [医療の質向上のための体制整備事業 〜現況について〜（第17回医療情報の提供内容等のあり方に関する検討会 資料2-2）](https://www.mhlw.go.jp/content/10800000/000796783.pdf) | 公益財団法人日本医療機能評価機構（厚生労働省検討会資料として掲載） | 令和3年6月24日 | 3 |
 | `mgmt:tokutei-kinou-gaiyou` | [特定機能病院制度の概要](https://www.mhlw.go.jp/content/10800000/001018535.pdf) | 厚生労働省 | 承認病院数は令和8年4月24日現在（88病院、うち大学病院本院79） | 3 |
-| `mgmt:tokutei-kinou-jikou-tsuchi` | [特定機能病院に関する事項について（医政発0424第9号）](https://www.mhlw.go.jp/content/10800000/000833195.pdf) | 厚生労働省 | 令和8年4月24日（改正 令和8年6月4日、最終改正 令和8年8月28日 医政発0828第13号） | 3 |
 | `mgmt:chiiki-shien-gaiyou` | [地域医療支援病院制度の概要](https://www.mhlw.go.jp/content/10800000/001350751.pdf) | 厚生労働省 | 承認病院数は令和6年9月現在（707） | 2 |
 | `mgmt:ianzen-keii` | [主な医療安全関連の経緯](https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/kenkou_iryou/iryou/i-anzen/keii/newpage_76186.html) | 厚生労働省 | unknown（年表の最終記載は令和8年4月） | 2 |
-| `mgmt:iryou-taiwa-shishin-r8` | [医療対話推進者の業務指針及び養成のための研修プログラム作成指針 ―説明と対話の文化の醸成のために―](https://www.mhlw.go.jp/content/10800000/001665437.pdf) | 厚生労働省（研究班作成、令和8年1月23日通知別添1） | 令和8年1月改定 | 2 |
 | `mgmt:iryoushisetsu-r07-gaiyou` | [令和７(2025)年医療施設（動態）調査・病院報告の概況 調査の概要](https://www.mhlw.go.jp/toukei/saikin/hw/iryosd/25/dl/01tyousa07.pdf) | 厚生労働省政策統括官（総合政策、労使関係担当） | 令和7(2025)年（概況は令和8年9月29日公表） | 2 |
 | `mgmt:ishi-hatarakikata-gaiyou` | [医師に対する時間外・休日労働の上限規制と健康確保措置の適用（2024年4月〜）（医師の働き方改革概要）](https://www.mhlw.go.jp/content/10800000/001727403.pdf) | 厚生労働省 | 2024年4月〜の制度概要（作成日の記載なし） | 2 |
 | `mgmt:byoushoukinou-gaiyou-r8` | [医療機関機能・病床機能報告の概要](https://www.mhlw.go.jp/content/001759088.pdf) | 厚生労働省 | unknown（令和8年度報告用の資料） | 1 |
@@ -257,7 +257,7 @@
 
 | ID | 資料 | 発行 | 基準時点 | 引用数 |
 |---|---|---|---|---:|
-| `info:mhlw-anzen-gl7-unyo` | [医療情報システムの安全管理に関するガイドライン 第7.0版 システム運用編](https://www.mhlw.go.jp/content/10808000/001716295.pdf) | 厚生労働省 | 第7.0版（令和8年6月） | 36 |
+| `info:mhlw-anzen-gl7-unyo` | [医療情報システムの安全管理に関するガイドライン 第7.0版 システム運用編](https://www.mhlw.go.jp/content/10808000/001716295.pdf) | 厚生労働省 | 第7.0版（令和8年6月） | 40 |
 | `info:medis-master-gaiyou-v25` | [標準マスターの概要と使い方 第25版](https://www.medis.or.jp/7_kikaku/hanbai/file/DL_master%5Ever25_202607.pdf) | 一般財団法人医療情報システム開発センター（MEDIS-DC） | 第25版（2026（令和8）年7月） | 29 |
 | `info:mhlw-shinryojoho-teikyo-shishin` | [診療情報の提供等に関する指針の策定について〔医師法〕（別添: 診療情報の提供等に関する指針）](https://www.mhlw.go.jp/web/t_doc?dataId=00tb3403&dataType=1&pageNo=1) | 厚生労働省医政局長通知（厚生労働省法令等データベース） | 平成15年9月12日 医政発第0912001号（DB掲載の現行本文。令和5年1月25日医政発0125第7号の改正を反映） | 28 |
 | `info:ppc-iryoukaigo-guidance` | [医療・介護関係事業者における個人情報の適切な取扱いのためのガイダンス](https://www.ppc.go.jp/files/pdf/260401_iryoukaigo_guidance.pdf) | 個人情報保護委員会・厚生労働省 | 平成29年4月14日（令和8年4月一部改正） | 28 |

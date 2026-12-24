@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadBank } from '../tools/build.mjs';
-import { loadLedger, validateLedger, serializeLedger, STATUSES, CHECKERS, FINDINGS, URL_RESULTS, LEDGER_REL } from '../tools/lib/ledger.mjs';
+import { loadLedger, validateLedger, recordAnswers, serializeLedger, STATUSES, CHECKERS, FINDINGS, URL_RESULTS, LEDGER_REL } from '../tools/lib/ledger.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const { questions } = loadBank(ROOT);
@@ -50,6 +50,17 @@ test('台帳の検査は、対応の崩れと形の誤りを落とす', () => {
   assert.ok(validateLedger(l, questions).some((e) => e.includes('evidence')));
   l = copy(); l.sourceUrls['https://example.invalid/x'] = { result: 'ok', checkedAt: '2026-12-14' };
   assert.ok(validateLedger(l, questions).some((e) => e.includes('出典にない URL')));
+});
+
+test('解き直しの答えを記録しても、基準時点の見直しの注（asOfReview）は消えない', () => {
+  const l = JSON.parse(JSON.stringify(ledger)), at = { date: '2026-12-24', run: 'test' };
+  const [p, q] = verified.filter((v) => ['unverified', 'ai-resolve-match'].includes(l.entries[v.id].status) && l.entries[v.id].asOfReview);
+  const keep = [p, q].map((v) => l.entries[v.id].asOfReview);
+  assert.deepEqual(recordAnswers(l, questions, [{ id: p.id, a: p.answer }, { id: q.id, a: (q.answer + 1) % q.choices.length }], at), { match: 1, mismatch: 1, skipped: 0 });
+  assert.equal(l.entries[p.id].status, 'ai-resolve-match');
+  assert.equal(l.entries[q.id].status, 'ai-resolve-mismatch');
+  assert.deepEqual([p, q].map((v) => l.entries[v.id].asOfReview), keep);
+  assert.deepEqual(validateLedger(l, questions), []);
 });
 
 test('台帳は公開バンクに入っていない（利用者の画面に出さない）', () => {
