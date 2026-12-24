@@ -552,6 +552,7 @@ async function run(browserType, deviceName, ctxOpts) {
   await check('ICD の版の表示（問題・解説）と免責の出典', async () => {
     const d = await page.$eval('.disclaimer', (e) => ({ t: e.textContent, href: e.querySelector('a') ? e.querySelector('a').href : '' }));
     assert(d.t.includes('ICD-11（2023年版）') && d.href === 'https://www.mhlw.go.jp/stf/toukei/goriyou/sippei.html', '免責に ICD-11 への切り替えと出典がない');
+    assert(d.t.includes('当分の間') && d.t.includes('どちらの版で出題されるかは、未確認です'), '免責に、切り替えの例外と、試験の版が未確認であることがない');
     // ICD-10（2013年版）準拠の資料に基づく問 → ICD-11 の資料だけに基づく問（版は付けない）
     await page.evaluate(() => window.HQ.practiceIds('s12-0165,s11-0082'));
     await page.waitForSelector('.q-card');
@@ -572,6 +573,26 @@ async function run(browserType, deviceName, ctxOpts) {
     const note = await page.$eval('.icd-edition', (e) => e.textContent);
     assert(note === 'ICD の版: ICD-10（2013年版）準拠の資料に基づく', `解説の版: ${note}`);
     await noOverflow(page, 'icd-edition');
+    await page.evaluate(() => window.HQ.home()); await page.waitForSelector('.tiles');
+  });
+  await check('ICD-10 の問題の解説に、分類が替わる日と、試験の版が未確認であることを書く', async () => {
+    const notes = async (id) => {
+      await page.evaluate((x) => window.HQ.practiceIds(x), id);
+      await page.waitForFunction(() => !document.querySelector('.explanation'));
+      await page.click('.choice-btn >> nth=0'); await page.waitForSelector('.explanation');
+      return page.$$eval('.explanation .icd-note', (els) => els.map((e) => e.textContent));
+    };
+    const dpcId = await page.evaluate(() => window.asked().find((q) => q.icdEdition === '10' && q.subtopic === 'DPCのコーディング').id);
+    // 版の札が付く問には1つだけ出す。原死因を選ぶ単元（lg-10-08・lg-10-22・lg-10-24）では手順が書きかえられたことも、DPC の問では DPC の扱いが未確認であることも書く
+    for (const [id, step, dpc] of [['s12-0165'], ['s11-0086'], ['lg-10-08', true], ['lg-10-22', true], ['lg-10-24', true], [dpcId, false, true]]) {
+      const n = await notes(id);
+      assert(n.length === 1, `${id}: 注が ${n.length} 個`);
+      assert(n[0].includes('2026年12月31日まで') && n[0].includes('2027年1月1日から') && n[0].includes('未確認'), `${id}: ${n[0]}`);
+      assert(n[0].includes('ステップ SP1〜SP8 と M1〜M4') === !!step, `${id}: 手順の一文が${step ? 'ない' : '余分にある'}: ${n[0]}`);
+      assert(n[0].includes('DPC での扱い') === !!dpc, `${id}: DPC の一文が${dpc ? 'ない' : '余分にある'}: ${n[0]}`);
+      await noOverflow(page, `icd-note ${id}`);
+    }
+    assert(!(await notes('s11-0082')).length, '版を付けない問に、ICD-10 の注がある');
     await page.evaluate(() => window.HQ.home()); await page.waitForSelector('.tiles');
   });
   await check('改行を含む問題文（a〜e の記述など）が行に分かれて表示される', async () => {

@@ -270,7 +270,7 @@ footer a{display:inline-block;min-height:var(--tap-min);padding:12px 4px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 /* 法令の改正で見直す問題の知らせ */
 .law-note{margin:0 0 12px;padding:8px 10px;border-left:3px solid var(--shu);background:var(--kami);font-size:.82rem;line-height:1.7;color:var(--sumi)}
-.held-note{font-size:.78rem;line-height:1.7;color:var(--sumi-2);margin-top:6px}
+.held-note,.icd-note{font-size:.78rem;line-height:1.7;color:var(--sumi-2);margin-top:6px}
 /* 印刷・PDF: 下に固定した前後の釦とデータの操作は紙に出さない */
 @media print{.bottom-nav,.data-area,.pal-open,.back-btn,.btn,.link-btn,footer{display:none!important}.fade-in{animation:none!important}body{padding-bottom:0!important}}
 @media(max-width:350px){.two-col .btn{padding:12px 6px;font-size:.92rem}.today{padding:12px}}
@@ -287,8 +287,8 @@ footer a{display:inline-block;min-height:var(--tap-min);padding:12px 4px}
 <span class="nav-center" id="navCenter"></span>
 <button class="nav-btn primary" id="nextBtn" onclick="goNext()">次へ &#8594;</button>
 </div>
-<script src="data/bank.js?v=d5cc19f0bd"></script>
+<script src="data/bank.js?v=2911a57928"></script>
 <script src="js/core.js?v=28d456039c"></script>
-<script src="js/app.js?v=3bcafc5481"></script>
+<script src="js/app.js?v=1f1579ad7e"></script>
 </body>
 </html>

@@ -248,7 +248,7 @@
     h += '<button class="data-btn danger" onclick="HQ.resetAll()">全リセット</button>';
     h += '</div><p class="data-note">記録はこの端末のブラウザにだけ保存され、外へは送りません。ブラウザのデータを消すと記録も消えます。iPhone・iPad・Mac の Safari では、7日ほど開かないと消えることがあります。機種変更の前や、しばらく休む前に書き出してください。旧版の書き出しファイルも読み込めます。</p></div>';
     h += '<div class="disclaimer"><p>日本病院会の公式教材・公式サービスではありません。問題はオリジナルで、各問に根拠資料（法令、厚生労働省や学会などの公開資料）と基準時点を示しています。作問と点検には AI を使っており、専門家の監修は受けていません。気になる問題は、解説の根拠資料で確かめてください。</p>';
-    h += '<p>ICD の問題のうち、根拠資料に版が書かれているものには、その版を示しています。統計法に基づく「疾病、傷害及び死因の統計分類」は、2026年12月31日まで ICD-10（2013年版）準拠、2027年1月1日から ICD-11（2023年版）準拠です（令和8年1月19日総務省告示第11号）。科目試験・認定試験がどちらの版で出題されるかは、日本病院会の案内で確かめてください。出典: <a href="https://www.mhlw.go.jp/stf/toukei/goriyou/sippei.html" target="_blank" rel="noopener">厚生労働省「疾病、傷害及び死因の統計分類（ICD-11準拠）」</a>（2026年12月22日確認）</p>';
+    h += '<p>ICD の問題のうち、根拠資料に版が書かれているものには、その版を示しています。統計法に基づく「疾病、傷害及び死因の統計分類」は、2026年12月31日まで ICD-10（2013年版）準拠、2027年1月1日から ICD-11（2023年版）準拠です（令和8年1月19日総務省告示第11号。この告示の分類表により難い場合は、当分の間、従前の例によることができます）。科目試験・認定試験がどちらの版で出題されるかは、未確認です。第20回認定試験（2027年2月14日）の実施要項には、診療情報管理士テキストを中心に出題するとあり、ICD の版の記載はありません。お使いのテキストの版と、日本病院会の案内で確かめてください。出典: <a href="https://www.mhlw.go.jp/stf/toukei/goriyou/sippei.html" target="_blank" rel="noopener">厚生労働省「疾病、傷害及び死因の統計分類（ICD-11準拠）」</a>（2026年12月24日確認）</p>';
     h += '<p>問題バンク ' + esc(BANK.version) + '</p></div>';
     app.innerHTML = h;
   }
@@ -448,6 +448,14 @@
     var inAsOf = /ICD-10\s*[(（]?\s*2013年版/.test(a) && (q.icdEdition !== '10+11' || /ICD-11/.test(a));
     return inAsOf ? '' : note;
   }
+  // ICD-10 の問題に共通の注。公的統計の分類が替わる日（令和8年総務省告示第11号）と、試験の版が未確認であること。
+  // 替わる日の前に読んでも後に読んでも正しい書き方にして、日付で出し分けない。DPC が替わる時期は確かめられていないので、DPC の問ではそのことも書く
+  function icdChangeNote(q) {
+    if (!ICD_EDITION[q.icdEdition]) return '';
+    return '<p class="icd-note">公的統計で使う分類は、2026年12月31日までが ICD-10（2013年版）準拠、2027年1月1日からが原則として ICD-11 準拠です。' +
+      (q.subtopic === '死因統計と原死因の選択' ? 'ICD-11 では、原死因を選ぶ手順が、ステップ SP1〜SP8 と M1〜M4 に書きかえられています。' : '') +
+      (/DPC|診断群分類/.test(q.subtopic) ? 'DPC での扱いと、' : '') + '試験がどちらの版で出題されるかは、未確認です。</p>';
+  }
   function metaHtml(q) {
     var s = SUBJ[q.subject];
     return '<div class="meta-chips"><span class="chip">' + esc(s ? s.short : q.subject) + '</span><span class="chip">' + esc(q.subtopic) + '</span><span class="chip">' + esc(DIFF[q.difficulty] || '') + '</span>' +
@@ -475,7 +483,7 @@
         if (s.gone) return '<li>' + esc(s.title) + (s.locator ? ' ' + esc(s.locator) : '') + '<span class="src-gone">（掲載元のページは削除されています）</span></li>';
         return '<li><a' + (String(s.title).length < 3 ? ' class="short"' : '') + ' href="' + esc(s.url) + '" target="_blank" rel="noopener">' + esc(s.title) + '</a>' + (s.locator ? ' ' + esc(s.locator) : '') + '</li>';
       }).join('') + '</ul><div class="asof">基準時点: ' + esc(q.asOf) + ' ・ 問題ID ' + esc(q.id) + '</div>' +
-        (icdEditionNote(q) ? '<div class="asof icd-edition">ICD の版: ' + esc(icdEditionNote(q)) + '</div>' : '') + '</div>';
+        (icdEditionNote(q) ? '<div class="asof icd-edition">ICD の版: ' + esc(icdEditionNote(q)) + '</div>' : '') + icdChangeNote(q) + '</div>';
     }
     h += '</div>';
     return h;

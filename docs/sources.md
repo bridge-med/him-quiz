@@ -22,8 +22,8 @@
 | ID | 資料 | 発行 | 基準時点 | 引用数 |
 |---|---|---|---|---:|
 | `law:医療法` | [医療法](https://laws.e-gov.go.jp/law/323AC0000000205) | e-Gov法令検索（デジタル庁） | 2026-10-01 | 102 |
-| `law:医療法施行規則` | [医療法施行規則](https://laws.e-gov.go.jp/law/323M40000100050) | e-Gov法令検索（デジタル庁） | 2026-10-01 | 93 |
-| `law:健康保険法` | [健康保険法](https://laws.e-gov.go.jp/law/211AC0000000070) | e-Gov法令検索（デジタル庁） | 2026-10-01 | 74 |
+| `law:医療法施行規則` | [医療法施行規則](https://laws.e-gov.go.jp/law/323M40000100050) | e-Gov法令検索（デジタル庁） | 2026-10-01 | 94 |
+| `law:健康保険法` | [健康保険法](https://laws.e-gov.go.jp/law/211AC0000000070) | e-Gov法令検索（デジタル庁） | 2026-10-01 | 75 |
 | `law:介護保険法` | [介護保険法](https://laws.e-gov.go.jp/law/409AC0000000123) | e-Gov法令検索（デジタル庁） | 2026-10-01 | 37 |
 | `law:医師法` | [医師法](https://laws.e-gov.go.jp/law/323AC0000000201) | e-Gov法令検索（デジタル庁） | 2026-05-21 | 37 |
 | `law:保険医療機関及び保険医療養担当規則` | [保険医療機関及び保険医療養担当規則](https://laws.e-gov.go.jp/law/332M50000100015) | e-Gov法令検索（デジタル庁） | 2026-06-01 | 34 |
@@ -33,7 +33,7 @@
 | `law:保健師助産師看護師法` | [保健師助産師看護師法](https://laws.e-gov.go.jp/law/323AC0000000203) | e-Gov法令検索（デジタル庁） | 2026-05-21 | 20 |
 | `law:労働基準法` | [労働基準法](https://laws.e-gov.go.jp/law/322AC0000000049) | e-Gov法令検索（デジタル庁） | 2026-07-17 | 18 |
 | `law:感染症の予防及び感染症の患者に対する医療に関する法律` | [感染症の予防及び感染症の患者に対する医療に関する法律](https://laws.e-gov.go.jp/law/410AC0000000114) | e-Gov法令検索（デジタル庁） | 2026-10-01 | 16 |
-| `law:国民健康保険法` | [国民健康保険法](https://laws.e-gov.go.jp/law/333AC0000000192) | e-Gov法令検索（デジタル庁） | 2026-10-01 | 14 |
+| `law:国民健康保険法` | [国民健康保険法](https://laws.e-gov.go.jp/law/333AC0000000192) | e-Gov法令検索（デジタル庁） | 2026-10-01 | 15 |
 | `law:労働者災害補償保険法` | [労働者災害補償保険法](https://laws.e-gov.go.jp/law/322AC0000000050) | e-Gov法令検索（デジタル庁） | 2026-07-17 | 10 |
 | `law:生活保護法` | [生活保護法](https://laws.e-gov.go.jp/law/325AC0000000144) | e-Gov法令検索（デジタル庁） | 2026-10-01 | 10 |
 | `law:診療放射線技師法` | [診療放射線技師法](https://laws.e-gov.go.jp/law/326AC0100000226) | e-Gov法令検索（デジタル庁） | 2025-06-01 | 10 |
@@ -421,7 +421,7 @@
 |---|---|---|---|---:|
 | `cancer:shibou-manual-r08` | [令和8年度版 死亡診断書（死体検案書）記入マニュアル（付録 出生証明書及び死産証書（死胎検案書）記入マニュアル）](https://www.mhlw.go.jp/toukei/manual/dl/manual_r08.pdf) | 厚生労働省 医政局／政策統括官（統計・情報システム管理、労使関係担当） | 令和8年度版（表紙。掲載頁 https://www.mhlw.go.jp/toukei/manual/ の表題も同じ。PDF内に「二校」「令和7年2月20日発行」「ICDのABC 令和7年度版」等の校正・旧版由来の表記が残存） | 46 |
 | `cancer:hcr-standard-format-2016` | [がん診療連携拠点病院等 院内がん登録 標準登録様式 2016年版](https://ganjoho.jp/med_pro/cancer_control/can_reg/registration_hospital/pdf/2016manual.pdf) | 国立がん研究センター がん対策研究所 がん登録センター | 2026-07-27版（掲載一覧の日付・PDF作成日。表紙の改訂履歴の最終=2026-04-01、各頁「第1版 更新日2026/4」） | 32 |
-| `cancer:zenkoku-todokede-manual-2026` | [全国がん登録 届出マニュアル 2026（ダウンロード版）](https://www.mhlw.go.jp/content/001728039.pdf) | 厚生労働省／国立研究開発法人国立がん研究センター | 2026年版（2026-04-01付事務連絡で改訂、がん情報サービス掲載2026-04-07・更新2026-05-18） | 17 |
+| `cancer:zenkoku-todokede-manual-2026` | [全国がん登録 届出マニュアル 2026（ダウンロード版）](https://www.mhlw.go.jp/content/001728039.pdf) | 厚生労働省／国立研究開発法人国立がん研究センター | 2026年版（2026-04-01付事務連絡で改訂、がん情報サービス掲載2026-04-07・更新2026-05-18） | 18 |
 | `cancer:mhlw-hcr-guideline` | [院内がん登録の実施に係る指針（平成27年厚生労働省告示第470号）](https://www.mhlw.go.jp/content/0000108673.pdf) | 厚生労働省 | 2015-12-15告示、2016-01-01適用 | 14 |
 | `cancer:operations-manual-v2` | [病院等におけるがん登録運用マニュアル 第2版](https://ganjoho.jp/med_pro/cancer_control/can_reg/pdf/hcr_operationsmanual_vol.2.pdf) | 国立がん研究センター がん対策研究所 がん登録センター | 第2版 2026-08-31（表紙）の修正版（PDF作成2026-10-14、2026-10-19掲載） | 6 |
 | `cancer:glossary-hyouzyunkasibouhi` | [がん統計の用語集：標準化死亡比](https://ganjoho.jp/reg_stat/statistics/qa_words/word/hyouzyunkasibouhi.html) | 国立がん研究センター がん情報サービス（がん統計） | 2018-01-26（更新・確認日） | 3 |
@@ -723,7 +723,7 @@
 | ID | 資料 | 発行 | 基準時点 | 引用数 |
 |---|---|---|---|---:|
 | `x-legacy-L02a:hakusho-h23-1-2` | [平成23年版厚生労働白書 第1部第2章 時代のニーズに対応した社会保障制度の発展を振り返る](https://www.mhlw.go.jp/wp/hakusyo/kousei/11/dl/01-02.pdf) | 厚生労働省 | 平成23年版（2011年） | 5 |
-| `x-legacy-L02a:hakusho-r05-shiryo-02` | [令和5年版厚生労働白書 資料編 ２ 保健医療](https://www.mhlw.go.jp/wp/hakusyo/kousei/23-2/dl/02.pdf) | 厚生労働省 | 令和5年版（2024年作成、令和6年度診療報酬改定まで反映） | 4 |
+| `x-legacy-L02a:hakusho-r05-shiryo-02` | [令和6年版厚生労働白書 資料編 ２ 保健医療](https://www.mhlw.go.jp/wp/hakusyo/kousei/23-2/dl/02.pdf) | 厚生労働省 | 令和6年版（2024年作成、令和6年度診療報酬改定まで反映） | 5 |
 | `x-legacy-L02a:mhlw-tokutei-kenshin` | [特定健診・特定保健指導について](https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/0000161103.html) | 厚生労働省 | 2026年11月閲覧（2026年10月29日掲載のお知らせを含む） | 2 |
 
 ## 監査・生成の途中で追加した資料（x-legacy-L02b）
