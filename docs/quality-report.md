@@ -47,8 +47,8 @@
 
 ## 検証の台帳
 
-- ai-resolve-match: 1026
-- unverified: 614
+- ai-resolve-match: 1038
+- unverified: 602
 - source-checked: 7
 
 ## 確認
