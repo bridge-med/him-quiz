@@ -2,7 +2,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
-import { loadBank, buildPublic, isLegacy } from '../tools/build.mjs';
+import fs from 'node:fs';
+import { loadBank, buildPublic, bankJs, isLegacy, OFF_TEXT } from '../tools/build.mjs';
 const C = createRequire(import.meta.url)('../js/core.js');
 const SRC = loadBank();
 const build = (askLegacy) => JSON.parse(JSON.stringify(buildPublic({ ...SRC, settings: { askLegacy } })));
@@ -24,11 +25,26 @@ test('設定は true か false だけ。書き間違いは、黙って出題を�
 test('外すと旧版だけが出題から消える。戻せば元のバンクと同じになる', () => {
   assert.equal(C.activeBank(ON, now).questions.length, ON.questions.length);
   assert.deepEqual(asked.questions.map((q) => q.id), ON.questions.filter((q) => !isLegacy(q)).map((q) => q.id));
-  assert.equal(OFF.questions.length, ON.questions.length, '問題そのものは残す（ブックマークと過去の結果から開くため）');
-  assert.deepEqual(build(true), ON);
-  const strip = ({ off, related, ...q }) => q;
-  assert.deepEqual(OFF.questions.map(strip), ON.questions.map(strip), '問題の中身は変わらない');
+  assert.equal(OFF.questions.length, ON.questions.length, 'id は残す（記録と過去の点数のため）');
+  assert.ok(JSON.stringify(build(true)) === JSON.stringify(ON), '戻しても同じにならない');
+  const text = (b) => JSON.stringify(b.questions.filter((q) => !isLegacy(q)).map(({ related, ...q }) => q));
+  assert.ok(text(OFF) === text(ON), '残る問題の中身が変わった');
   assert.deepEqual([OFF.legacyMap, OFF.legacyChapters], [ON.legacyMap, ON.legacyChapters], '旧版の記録の引き継ぎ先は変わらない');
+});
+
+test('外した問題は、問題文・選択肢・解説・出典のどれも公開ファイルに入らない', () => {
+  const keys = ['answer', 'asOf', 'choices', 'course', 'explanation', 'id', 'off', 'question', 'related', 'sources', 'subject', 'subtopic', 'verifiedAt'];
+  const off = OFF.questions.filter((q) => q.off);
+  assert.equal(off.length, old.length);
+  for (const q of off) { assert.deepEqual(Object.keys(q).sort(), keys, q.id); assert.deepEqual([q.question, q.choices, q.explanation, q.sources], [OFF_TEXT, [], {}, []], q.id); }
+  // 残る問題と同じ文（「どれも該当しない」のような短い選択肢や、同じ資料の名称）は除き、旧版だけの文を探す
+  const strings = (q) => [q.question, ...q.choices, q.explanation.correct, q.explanation.point, ...(q.explanation.choiceNotes || [])].filter((s) => s && s.length >= 12);
+  const kept = JSON.stringify(ON.questions.filter((q) => !isLegacy(q))), esc = (s) => JSON.stringify(s).slice(1, -1), js = bankJs(OFF);
+  const only = [...new Set(old.flatMap(strings))].filter((s) => !kept.includes(esc(s)));
+  assert.ok(only.length > 1500, `旧版だけの文 ${only.length}`);
+  assert.deepEqual(only.filter((s) => js.includes(esc(s))).slice(0, 5), []);
+  // いまの設定で外しているなら、実際に公開するファイルにも入っていない
+  if (!SRC.settings.askLegacy) { const pub = ['data/bank.js', 'js/app.js', 'js/core.js', 'index.html', '404.html'].map((f) => fs.readFileSync(new URL('../' + f, import.meta.url), 'utf8')).join('\n'); assert.deepEqual(only.filter((s) => pub.includes(esc(s))).slice(0, 5), []); }
 });
 
 test('外した後も、専門課程の12科目とすべての単元に問題がある', () => {
@@ -75,7 +91,7 @@ test('外した問題の記録・ブックマーク・過去の模擬試験は�
   // 過去の結果は、同じ解答から同じ点になる
   const again = C.scoreExam(OFF, ids, ans);
   assert.deepEqual([again.correct, again.total, again.perSubject], [res.correct, res.total, res.perSubject]);
-  assert.ok(lg.every((q) => T.byId[q.id] && T.byId[q.id].question === q.question), '外した問題を開けない');
+  assert.ok(lg.every((q) => T.byId[q.id].question === OFF_TEXT), '外した問題の文が残っている');
   // 書き出し → 読み込みでも、外した問題の記録は落ちない
   const to = new C.Store(mem()), data = C.exportData(T.st, OFF, now, T); C.importData(to, OFF, data);
   assert.deepEqual(new C.State(to, OFF).q, T.q);

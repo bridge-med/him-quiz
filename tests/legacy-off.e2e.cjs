@@ -89,32 +89,37 @@ const isOld = (id) => /^lg-/.test(id);
   await test('解いた記録・ブックマーク・模擬試験の記録は1文字も変わらず、数が減った理由を示す', async () => {
     assert(await records(page) === rec, '記録が変わった');
     const n = await page.evaluate(() => Object.entries(JSON.parse(localStorage.getItem('himq_v8_q'))).filter(([id, r]) => /^lg-/.test(id) && r.n > 0).length);
-    assert(n > 20 && (await numbers(page)).note.includes(`${n}問は、いまは出題していない`), (await numbers(page)).note);
+    assert(n > 20 && (await numbers(page)).note.includes(`${n}問は、作ったときの出典を確かめられない`), (await numbers(page)).note);
     for (const w of [320, 390, 1280]) {
       await page.setViewportSize({ width: w, height: 844 });
       assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), `${w}px で横にはみ出す`);
     }
     await page.setViewportSize({ width: 390, height: 844 });
   });
-  await test('途中の演習は、外した問題も含めて続きから終えられる', async () => {
+  await test('途中の演習は、外した問題を抜いて続きから終えられる', async () => {
     await page.click('#sess-row >> text=再開');
-    const list = await ids(page); assert(list.length === 3 && list.filter(isOld).length === 2, list.join());
-    for (let i = 0; i < 3; i++) { if (await page.locator('.choice-btn:not([disabled])').count()) await page.click('.choice-btn >> nth=0'); await page.click('#nextBtn'); }
-    assert(/3/.test(await page.textContent('.result-score')), '結果'); await home(page);
+    const list = await ids(page); assert(list.length === 1 && !list.some(isOld), list.join());
+    for (let i = 0; i < 1; i++) { if (await page.locator('.choice-btn:not([disabled])').count()) await page.click('.choice-btn >> nth=0'); await page.click('#nextBtn'); }
+    assert(/\/ 1/.test(await page.textContent('.result-score')), '結果'); await home(page);
   });
-  await test('途中の240問の模擬試験は、同じ240問のまま再開して採点できる', async () => {
+  await test('途中の240問の模擬試験は、外した問題だけを抜いて再開し、解いた分を採点できる', async () => {
     await page.click('#mock-banner >> text=再開'); await page.waitForSelector('#exam-timer');
-    assert((await ids(page)).join() === mockIds.join(), '問題が変わった');
+    const left = mockIds.filter((x) => !isOld(x)); assert((await ids(page)).join() === left.join() && left.length < 240, '残った問題が変わった');
+    assert(await page.locator('.q-text').textContent().then((t) => !t.includes('公開を終えた')) && await page.locator('.choice-btn').count() >= 4, '解けない問題が出た');
     await page.evaluate(() => window.HQ.finishExam()); await page.waitForSelector('.pass');
-    assert(/ \/ 240/.test(await page.textContent('.result-score')), await page.textContent('.result-score'));
-    const n = await page.locator('.result-list-item').count(); assert(n === 240, `見直し ${n}問`);
+    assert((await page.textContent('.result-score')).includes(` / ${left.length}`), await page.textContent('.result-score'));
+    const n = await page.locator('.result-list-item').count(); assert(n === left.length, `見直し ${n}問`);
     await home(page);
   });
-  await test('過去の模擬試験の結果は同じ点のまま。外した問題も見直せて、解き直しには出ない', async () => {
+  await test('過去の模擬試験の結果は同じ点のまま。外した問題は点の記録だけを示し、解き直しには出ない', async () => {
     await page.evaluate(() => window.HQ.openExam(0));
     assert(await page.evaluate(() => document.querySelector('.result-card').innerText) === result, '結果が変わった');
-    await page.click('.result-list-item >> nth=0'); await page.waitForSelector('.explanation');
+    await page.click('.result-list-item >> nth=0'); await page.waitForSelector('.q-card');
     assert(isOld(await page.evaluate(() => { const s = window.HQ._state(); return s.ids[s.idx]; })), '前提: 先頭は旧版の問題');
+    assert(/公開を終えた問題です[\s\S]*このときの記録: (正解|不正解)/.test(await page.textContent('.q-card')) && await page.locator('.choice-btn, .explanation, .bookmark-btn').count() === 0, await page.textContent('.q-card'));
+    const at = await page.evaluate(() => window.HQ._state().ids.findIndex((id) => !/^lg-/.test(id)));
+    for (let i = 0; i < at; i++) await page.click('#nextBtn');
+    await page.waitForSelector('.explanation'); // 残した問題は、これまでどおり解説まで見られる
     await page.click('.back-btn'); await page.waitForSelector('.pass');
     await page.click('button:has-text("間違えた問題を解き直す")'); await page.waitForSelector('.choice-btn');
     assert(!(await ids(page)).some(isOld), '解き直しに外した問題が出た'); await home(page);
@@ -122,10 +127,10 @@ const isOld = (id) => /^lg-/.test(id);
     await page.evaluate(() => window.HQ.openExam(0)); await page.click('#exam-units .link-btn >> nth=0'); await page.waitForSelector('.modal-opt'); await page.click('.modal-opt >> nth=0');
     assert(!(await ids(page)).some(isOld)); await home(page);
   });
-  await test('ブックマークからは、外した問題を開いて解ける', async () => {
+  await test('ブックマークには、外した問題を出さない。残した問題は開いて解ける', async () => {
     await page.click('button:has-text("ブックマーク")'); const list = await ids(page);
-    assert(list.length === 2 && list.some(isOld), list.join());
-    const at = list.findIndex(isOld); for (let i = 0; i <= at; i++) { if (i) await page.click('#nextBtn'); await page.click('.choice-btn >> nth=0'); await page.waitForSelector('.explanation'); }
+    assert(list.length === 1 && !list.some(isOld), list.join());
+    const at = 0; for (let i = 0; i <= at; i++) { if (i) await page.click('#nextBtn'); await page.click('.choice-btn >> nth=0'); await page.waitForSelector('.explanation'); }
     assert(await page.locator('.src-list a').count() > 0 && !(await page.evaluate(() => window.HIMQ_BANK.questions.find((q) => q.id === window.HQ._state().ids[window.HQ._state().idx]).related.some((id) => /^lg-/.test(id)))), '類題'); await home(page);
   });
   await test('新しい演習・復習・模擬試験のどこにも、外した問題が出ない', async () => {
@@ -162,7 +167,7 @@ const isOld = (id) => /^lg-/.test(id);
     assert(!(await numbers(a)).note && !/出題していません|旧版の問題/.test(await a.textContent('.home-head')), '初めての人に出ている'); await a.context().close();
     const b = await open(() => { if (sessionStorage.getItem('s')) return; sessionStorage.setItem('s', '1'); localStorage.setItem('himq_wrong', JSON.stringify([{ chId: 9, qIdx: 0 }, { chId: 6, qIdx: 1 }, { chId: 1, qIdx: 2 }])); localStorage.setItem('himq_bookmarks', JSON.stringify([{ chId: 2, qIdx: 0 }])); });
     const t = await b.textContent('.banner'); assert(/間違えた問題 3件・ブックマーク 1件/.test(t) && /3件は、いまは出題していません/.test(t), t);
-    await b.click('button:has-text("ブックマーク")'); assert((await ids(b)).length === 1, 'ブックマークが開けない'); await b.context().close();
+    assert(!/公開を終えた/.test(await b.textContent('#app')), '初期の画面に出ている'); await b.context().close();
   });
   await test('JavaScript エラーなし', async () => assert(!errors.length, errors.join(' | ')));
 

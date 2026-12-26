@@ -46,6 +46,7 @@ export function loadBank(root = ROOT) {
 
 // 旧版（v2）から引き継いだ問題。id で見分ける（由来の記録 origin.by と一致することは tests/legacy-off.test.mjs が確かめる）
 export const isLegacy = (q) => /^lg-/.test(q.id);
+export const OFF_TEXT = '公開を終えた問題です（作ったときの出典を確かめられないため）';
 
 function relatedOf(q, pool) {
   // 同じ科目・サブトピックの検証済み問題。形式の違うものを先に、ID順で安定させる
@@ -60,8 +61,11 @@ export function buildPublic({ subjects, cases, questions, gone = [], due = [], s
   const ok = questions.filter((q) => q.status === 'verified' || (dev && q.status === 'provisional'));
   const ids = new Set();
   for (const q of questions) { if (ids.has(q.id)) throw new Error(`問題IDが重複: ${q.id}`); ids.add(q.id); }
-  const caseIds = new Set(ok.filter((q) => q.caseId).map((q) => q.caseId));
-  const pub = ok.map((q) => ({
+  const isOff = (q) => !settings.askLegacy && isLegacy(q);
+  const caseIds = new Set(ok.filter((q) => q.caseId && !isOff(q)).map((q) => q.caseId));
+  // 出題を止めた問題は、文を1つも公開ファイルに入れない。記録と過去の点数が壊れないように、id・科目・正答の番号だけを残す
+  const stub = (q) => ({ id: q.id, subject: q.subject, course: subjMap.get(q.subject)?.course || '専門', subtopic: q.subtopic || '（未分類）', answer: q.answer, question: OFF_TEXT, choices: [], explanation: {}, sources: [], asOf: '', verifiedAt: null, off: 1 });
+  const pub = ok.map((q) => isOff(q) ? stub(q) : ({
     id: q.id, subject: q.subject, course: subjMap.get(q.subject)?.course || '専門', subtopic: q.subtopic || '（未分類）',
     format: q.format || 'knowledge', difficulty: q.difficulty || 'standard', polarity: q.polarity,
     question: q.question, choices: q.choices, answer: q.answer,
@@ -71,7 +75,6 @@ export function buildPublic({ subjects, cases, questions, gone = [], due = [], s
     ...(icdEditionOf(q) ? { icdEdition: icdEditionOf(q) } : {}),
     verifiedAt: q.verification?.date || null,
     ...due.filter((d) => d.id === q.id).reduce((o, d) => ({ review: { date: d.date, basis: d.basis } }), {}),
-    ...(!settings.askLegacy && isLegacy(q) ? { off: 1 } : {}), // 出題しない。問題そのものは、記録とブックマークから開けるように残す
   }));
   const asked = pub.filter((q) => !q.off);
   for (const q of pub) q.related = relatedOf(q, asked);
@@ -95,7 +98,7 @@ export function buildPublic({ subjects, cases, questions, gone = [], due = [], s
 
 export function bankJs(pub) {
   const off = pub.questions.filter((q) => q.off).length;
-  return `/* 自動生成: tools/build.mjs（直接編集しない）。公開用問題バンク: verified のみ ${pub.questions.length}問${off ? `（うち出題しない ${off}問）` : ''} */\nwindow.HIMQ_BANK=${JSON.stringify(pub)};\n`;
+  return `/* 自動生成: tools/build.mjs（直接編集しない）。公開用問題バンク: verified のみ ${pub.questions.length}問${off ? `（うち ${off}問は公開を終え、文は入れていない）` : ''} */\nwindow.HIMQ_BANK=${JSON.stringify(pub)};\n`;
 }
 
 // 公開バンクで使っている ICD コードと公式名称の抜粋（CI で全表なしに照合するため）
