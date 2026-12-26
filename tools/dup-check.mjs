@@ -4,6 +4,7 @@
 import fs from 'node:fs';
 import { loadBank } from './build.mjs';
 import { normQuote } from './lib/normalize.mjs';
+import { grams } from './lib/quality.mjs';
 
 const args = process.argv.slice(2);
 const MIN = args.includes('--min') ? parseFloat(args[args.indexOf('--min') + 1]) : 0.5;
@@ -11,7 +12,6 @@ const STATUS = args.includes('--status') ? args[args.indexOf('--status') + 1] : 
 const OUT = args.includes('--json') ? args[args.indexOf('--json') + 1] : null;
 const { questions } = loadBank();
 const qs = questions.filter((q) => STATUS === 'all' || q.status === STATUS);
-const grams = (s) => { const t = normQuote(s).replace(/[、。,.「」（）()・：:？?]/g, ''); const g = new Set(); for (let i = 0; i + 3 <= t.length; i++) g.add(t.slice(i, i + 3)); return g; };
 const sig = qs.map((q) => ({ q, g: grams(q.question + '／' + q.choices[q.answer]) }));
 const pairs = [];
 for (let i = 0; i < sig.length; i++) for (let j = i + 1; j < sig.length; j++) {

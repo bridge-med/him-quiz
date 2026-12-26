@@ -39,8 +39,10 @@ test('問題IDは一意（生成元全体で）', () => {
   assert.equal(new Set(ids).size, ids.length);
 });
 
+// 公開を終えた問題（off）は、文を持たない。中身の検査は出題する問題が対象（off の中身は tests/legacy-off.test.mjs）
+const ASKED = BANK.questions.filter((q) => !q.off);
 test('正答位置・選択肢数・選択肢別解説の整合', () => {
-  for (const q of BANK.questions) {
+  for (const q of ASKED) {
     assert.ok(q.choices.length === 4 || q.choices.length === 5, `${q.id}: 選択肢は4〜5`);
     assert.ok(Number.isInteger(q.answer) && q.answer >= 0 && q.answer < q.choices.length, `${q.id}: 正答位置`);
     assert.equal(q.explanation.choiceNotes.length, q.choices.length, `${q.id}: 解説の数`);
@@ -107,7 +109,7 @@ test('生成物はソースと一致（node tools/build.mjs --check）', () => {
 
 test('ICD の版の表示は、根拠資料の名称と基準時点に書かれた版だけから付く', () => {
   const src = new Map(SRC.map((q) => [q.id, q]));
-  for (const q of BANK.questions) {
+  for (const q of ASKED) {
     const want = icdEditionOf(src.get(q.id));
     assert.equal(q.icdEdition ?? null, want, `${q.id}: 版の表示`);
     if (q.icdEdition) {
@@ -125,7 +127,7 @@ test('ICD コードを使う ICD の問には、版の表示がある（問の�
   // s11-0039: 根拠資料は平成27年総務省告示第35号（名称に版の記載なし）。問の文が「ICD-10（2013年版）に準拠する」と名指しする
   const EXEMPT = new Set(['s11-0039']);
   const src = new Map(SRC.map((q) => [q.id, q]));
-  const missing = BANK.questions.filter((q) => {
+  const missing = ASKED.filter((q) => {
     const s = src.get(q.id);
     return isIcdContext(s) && icdCodesIn(s).length > 0 && !q.icdEdition && !EXEMPT.has(q.id);
   }).map((q) => q.id);

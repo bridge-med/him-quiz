@@ -106,6 +106,17 @@ async function fetchBuf(url) {
   throw lastErr;
 }
 
+// 法令 ID で取れないことがある（健康保険法は 404 になる。2026-12-23 確認。理由は分からない）。そのときは、いまの版の改訂 ID で取り直す
+async function fetchLaw(id) {
+  const data = (x) => fetchBuf(`https://laws.e-gov.go.jp/api/2/law_data/${x}?law_full_text_format=json`);
+  try { return await data(id); } catch (e) {
+    const { revisions } = JSON.parse((await fetchBuf(`https://laws.e-gov.go.jp/api/2/law_revisions/${id}`)).buf.toString('utf8'));
+    const now = revisions.find((r) => r.current_revision_status === 'CurrentEnforced');
+    if (!now) throw e;
+    return data(now.law_revision_id);
+  }
+}
+
 function pdftotext(argv) {
   const r = spawnSync('pdftotext', ['-enc', 'UTF-8', ...argv], { encoding: 'utf8', timeout: 120000, maxBuffer: 64 * 1024 * 1024 });
   if (r.error) throw r.error;
@@ -125,7 +136,7 @@ async function one(r) {
   const law = /^https?:\/\/laws\.e-gov\.go\.jp\/law\/([0-9A-Za-z_]+)/.exec(r.url);
   let text, kind;
   if (law) {
-    const { buf } = await fetchBuf(`https://laws.e-gov.go.jp/api/2/law_data/${law[1]}?law_full_text_format=json`);
+    const { buf } = await fetchLaw(law[1]);
     fs.writeFileSync(base + '.json', buf);
     text = egovText(JSON.parse(buf.toString('utf8')));
     kind = 'egov-api';
