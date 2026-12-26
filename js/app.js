@@ -231,7 +231,7 @@
     h += tile(st.mastered, '習熟', '別の2日に正答');
     h += tile(recent && recent.n >= C.MIN_SUBJECT ? pct(recent.acc) : '—', '直近の正答率', recent && recent.n >= C.MIN_SUBJECT ? '直近' + recent.n + '回' : C.MIN_SUBJECT + '回から表示');
     h += '</div>';
-    if (offSeen()) h += '<p class="held-note" id="off-note">これまでに解いた問題のうち ' + offSeen() + '問は、作ったときの出典を確かめられないため公開を終え、「解いた問題」と「習熟」に数えていません。解いた記録と過去の模擬試験の点数は残っています。</p>';
+    if (offSeen()) h += '<p class="held-note" id="off-note">これまでに解いた問題のうち ' + offSeen() + '問は、作ったときの出典の記録が残っていないため、公開を終えました。「解いた問題」と「習熟」には数えていませんが、解いた記録と過去の模擬試験の点数は残っています。</p>';
     h += '<details class="record"><summary>模試の結果・誤答の傾向・学習した日</summary>' + recordHtml() + '</details>';
     // 試験日と1日の目安
     h += '<div class="plan-row"><label>試験日 <input type="date" id="examDate" value="' + esc(plan.examDate || '') + '" onchange="HQ.setExamDate(this.value)"></label>';

@@ -46,7 +46,7 @@ export function loadBank(root = ROOT) {
 
 // 旧版（v2）から引き継いだ問題。id で見分ける（由来の記録 origin.by と一致することは tests/legacy-off.test.mjs が確かめる）
 export const isLegacy = (q) => /^lg-/.test(q.id);
-export const OFF_TEXT = '公開を終えた問題です（作ったときの出典を確かめられないため）';
+export const OFF_TEXT = 'この問題は公開を終えました。作ったときの出典の記録が残っていないためです。';
 
 function relatedOf(q, pool) {
   // 同じ科目・サブトピックの検証済み問題。形式の違うものを先に、ID順で安定させる

@@ -89,7 +89,7 @@ const isOld = (id) => /^lg-/.test(id);
   await test('解いた記録・ブックマーク・模擬試験の記録は1文字も変わらず、数が減った理由を示す', async () => {
     assert(await records(page) === rec, '記録が変わった');
     const n = await page.evaluate(() => Object.entries(JSON.parse(localStorage.getItem('himq_v8_q'))).filter(([id, r]) => /^lg-/.test(id) && r.n > 0).length);
-    assert(n > 20 && (await numbers(page)).note.includes(`${n}問は、作ったときの出典を確かめられない`), (await numbers(page)).note);
+    assert(n > 20 && (await numbers(page)).note.includes(`${n}問は、作ったときの出典の記録が残っていない`), (await numbers(page)).note);
     for (const w of [320, 390, 1280]) {
       await page.setViewportSize({ width: w, height: 844 });
       assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), `${w}px で横にはみ出す`);
@@ -116,7 +116,7 @@ const isOld = (id) => /^lg-/.test(id);
     assert(await page.evaluate(() => document.querySelector('.result-card').innerText) === result, '結果が変わった');
     await page.click('.result-list-item >> nth=0'); await page.waitForSelector('.q-card');
     assert(isOld(await page.evaluate(() => { const s = window.HQ._state(); return s.ids[s.idx]; })), '前提: 先頭は旧版の問題');
-    assert(/公開を終えた問題です[\s\S]*このときの記録: (正解|不正解)/.test(await page.textContent('.q-card')) && await page.locator('.choice-btn, .explanation, .bookmark-btn').count() === 0, await page.textContent('.q-card'));
+    assert(/この問題は公開を終えました[\s\S]*このときの記録: (正解|不正解)/.test(await page.textContent('.q-card')) && await page.locator('.choice-btn, .explanation, .bookmark-btn').count() === 0, await page.textContent('.q-card'));
     const at = await page.evaluate(() => window.HQ._state().ids.findIndex((id) => !/^lg-/.test(id)));
     for (let i = 0; i < at; i++) await page.click('#nextBtn');
     await page.waitForSelector('.explanation'); // 残した問題は、これまでどおり解説まで見られる
