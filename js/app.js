@@ -45,6 +45,11 @@
   // 採点は画面に出たが記録を書けていない試験。書けるまで途中の保存は消さず、続きとしても出さない
   var graded = null, sessionUnsaved = false, saveNote = '';
   function savedSession(key) { var s = store.get(key || C.KEYS.session, null); return C.sessionOk(s) && !(graded && C.sameMock(s, graded.exam)) ? s : null; }
+  // 途中の保存のうち、いまも出題している問題と、その中で答えた数。公開を終えた問題は、続きに出ないので数えない
+  function left(s) {
+    var ids = s.ids.filter(function (id) { return BY[id] && !BY[id].off; }), a = s.answers || {}, off = s.ids.filter(function (id) { return BY[id] && BY[id].off; }).length;
+    return { ids: ids, n: ids.filter(function (id) { return a[id] !== undefined; }).length, off: off, note: off ? '。公開を終えた ' + off + '問を除く' : '' };
+  }
   // 途中の保存が、いまこの画面で解いているものか
   function sameSession(saved, st) { return !!saved && (st.exam ? C.sameMock(saved, st.exam) : !saved.exam && saved.mode !== 'review' && saved.sid === st.sid); }
   function sessionData(now) { return { sid: state.sid, mode: state.mode, title: state.title, ids: state.ids, idx: state.idx, answers: state.answers, conf: state.conf, snap: state.snap || null, exam: state.exam || null, at: now }; }
@@ -190,11 +195,11 @@
     h += '<section class="today" aria-labelledby="today-h"><h2 id="today-h">今日やること</h2>';
     var sess = savedSession();
     if (sess && now - (sess.at || 0) < 14 * C.DAY) {
-      h += row('前回の続き', esc(sess.title) + '（' + Object.keys(sess.answers || {}).length + '/' + sess.ids.length + '問）' + (sess.exam ? '。時間は進んでいます' : ''), '<button class="link-btn" onclick="HQ.resume()">再開</button><button class="link-btn quiet" onclick="HQ.discardSession()">破棄</button>', 'sess-row');
+      h += row('前回の続き', esc(sess.title) + '（' + left(sess).n + '/' + left(sess).ids.length + '問）' + left(sess).note + (sess.exam ? '。時間は進んでいます' : ''), '<button class="link-btn" onclick="HQ.resume()">再開</button><button class="link-btn quiet" onclick="HQ.discardSession()">破棄</button>', 'sess-row');
     }
     var mk = savedSession(C.KEYS.mock);
     if (mk && mk.exam) {
-      h += row('中断中の模擬試験', '解答 ' + Object.keys(mk.answers || {}).length + '/' + mk.ids.length + '問 ・ 残り ' + fmtTime(Math.round(C.examRemainingMs(mk.exam, mk.at || now) / 1000)), '<button class="link-btn" onclick="HQ.resume(\'mock\')">再開</button><button class="link-btn quiet" onclick="HQ.discardSession(\'mock\')">破棄</button>', 'mock-banner');
+      h += row('中断中の模擬試験', '解答 ' + left(mk).n + '/' + left(mk).ids.length + '問' + left(mk).note + ' ・ 残り ' + fmtTime(Math.round(C.examRemainingMs(mk.exam, mk.at || now) / 1000)), '<button class="link-btn" onclick="HQ.resume(\'mock\')">再開</button><button class="link-btn quiet" onclick="HQ.discardSession(\'mock\')">破棄</button>', 'mock-banner');
     }
     if (st.seen || dueN) {
       h += row('復習', (dueN ? '復習の日が来た問題 ' + dueN + '問' + (dueW && dueW < dueN ? '（誤答 ' + dueW + '問 ・ ほかの確認 ' + (dueN - dueW) + '問）' : dueW ? '（すべて誤答）' : '') : '今日の分はありません') + (sched.tomorrow ? '。明日は ' + sched.tomorrow + '問' : ''), dueN ? '<button class="link-btn" onclick="HQ.startDue()">' + (dueN > 10 ? '10問だけ解く' : '解く') + '</button>' : '', 'due-row');
@@ -365,7 +370,7 @@
   // ================= 演習の開始 =================
   // 途中の模擬試験（50問・科目別など）は、解答がまだ記録に入っていない。別の演習で黙って消さない
   function okToReplaceExam() {
-    var s = savedSession(), n = s && s.exam ? Object.keys(s.answers || {}).length : 0;
+    var s = savedSession(), n = s && s.exam ? left(s).n : 0;
     return !n || confirm('途中の「' + s.title + '」（' + n + '問に解答）があります。新しく始めると、その解答は記録されずに消えます。始めますか？');
   }
   function startPractice(mode, title, ids) {
@@ -420,7 +425,7 @@
   function bookmarks() { return S.bm.filter(function (id) { return BY[id] && !BY[id].off; }); }
   function startBookmarks() {
     var ids = bookmarks();
-    if (!ids.length) { alert('ブックマークはありません。'); return; }
+    if (!ids.length) { alert(S.bm.some(function (id) { return BY[id] && BY[id].off; }) ? 'ブックマークした問題は、すべて公開を終えました。' : 'ブックマークはありません。'); return; }
     startPractice('bookmark', 'ブックマーク', ids);
   }
   function related(q) { return (q.related || []).filter(function (x) { return BY[x] && !C.closed(BY[x]); }); }
@@ -798,9 +803,10 @@
     if (s.exam) s.exam.saved = 1;
     // 途中で公開を終えた問題は、続きから外す（文がなく、解けないため）。止めた位置は、その次に残る問題に合わせる
     var on = function (id) { return BY[id] && !BY[id].off; };
-    s.idx = s.ids.slice(0, s.idx || 0).filter(on).length; s.ids = s.ids.filter(on);
+    s.idx = s.ids.slice(0, s.idx || 0).filter(on).length; s.ids = left(s).ids;
+    Object.keys(s.answers || {}).forEach(function (id) { if (!on(id)) delete s.answers[id]; }); // 進みの棒と解答数を、残る問題だけで数える
     state = { sid: s.sid, at: s.at, saved: 1, screen: s.exam ? 'exam' : 'quiz', mode: s.mode, title: s.title, ids: s.ids, idx: Math.max(0, Math.min(s.idx, s.ids.length - 1)), answers: s.answers || {}, conf: s.conf || {}, snap: s.snap || {}, exam: s.exam };
-    if (!state.ids.length) { store.remove(sessionKey(state)); return renderHome(); }
+    if (!state.ids.length) { alert('この続きの問題は、すべて公開を終えたため、再開できません。' + (state.exam ? '途中の模擬試験の解答は、記録に残りません。' : 'これまでの解答は、記録に残っています。')); store.remove(sessionKey(state)); return renderHome(); }
     if (state.exam) { if (state.exam.gradedAt) return finishExam(); C.examResume(state.exam, Date.now()); if (remaining() <= 0) return finishExam(true); startTimer(); renderExam(); } else renderQuiz();
     focusOn('.q-text');
   }

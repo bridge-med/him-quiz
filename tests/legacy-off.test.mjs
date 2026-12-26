@@ -33,10 +33,11 @@ test('外すと旧版だけが出題から消える。戻せば元のバンク�
 });
 
 test('外した問題は、問題文・選択肢・解説・出典のどれも公開ファイルに入らない', () => {
-  const keys = ['answer', 'asOf', 'choices', 'course', 'explanation', 'id', 'off', 'question', 'related', 'sources', 'subject', 'subtopic', 'verifiedAt'];
+  const keys = ['answer', 'asOf', 'choices', 'course', 'explanation', 'format', 'id', 'off', 'polarity', 'question', 'related', 'sources', 'subject', 'subtopic', 'verifiedAt'];
   const off = OFF.questions.filter((q) => q.off);
   assert.equal(off.length, old.length);
   for (const q of off) { assert.deepEqual(Object.keys(q).sort(), keys, q.id); assert.deepEqual([q.question, q.choices, q.explanation, q.sources], [OFF_TEXT, [], {}, []], q.id); }
+  const kind = (b) => b.questions.map((q) => [q.id, q.polarity, q.format].join()).join('\n'); assert.ok(kind(OFF) === kind(ON), '「誤答の傾向」の区分が変わった');
   // 残る問題と同じ文（「どれも該当しない」のような短い選択肢や、同じ資料の名称）は除き、旧版だけの文を探す
   const strings = (q) => [q.question, ...q.choices, q.explanation.correct, q.explanation.point, ...(q.explanation.choiceNotes || [])].filter((s) => s && s.length >= 12);
   const kept = JSON.stringify(ON.questions.filter((q) => !isLegacy(q))), esc = (s) => JSON.stringify(s).slice(1, -1), js = bankJs(OFF);

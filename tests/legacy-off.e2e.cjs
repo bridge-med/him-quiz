@@ -169,6 +169,25 @@ const isOld = (id) => /^lg-/.test(id);
     const t = await b.textContent('.banner'); assert(/間違えた問題 3件・ブックマーク 1件/.test(t) && /3件は、いまは出題していません/.test(t), t);
     assert(!/公開を終えた/.test(await b.textContent('#app')), '初期の画面に出ている'); await b.context().close();
   });
+  await test('途中の試験は、残る問題だけで解答数を数える。全部が外した問題なら、理由を知らせてから消す', async () => {
+    mode = 'on'; const c = await open(); const said = []; c.on('dialog', (d) => said.push(d.message()));
+    const start = (onlyOld) => c.evaluate((o) => {
+      const qs = window.HIMQ_BANK.questions.filter((q) => q.course === '専門'), old = qs.filter((q) => /^lg-/.test(q.id)).slice(0, 5).map((q) => q.id), neu = qs.filter((q) => !/^lg-/.test(q.id)).slice(0, 5).map((q) => q.id);
+      window.HQ.startExam('full'); const st = window.HQ._state(); st.ids = o ? old : old.concat(neu);
+      for (let i = 0; i < (o ? 5 : 7); i++) { window.HQ.jump(i); window.HQ.select(0); } window.HQ.leaveExam();
+    }, onlyOld);
+    await start(false); await go(c, 'off');
+    assert(/（2\/5問）。公開を終えた 5問を除く/.test(await c.textContent('#sess-row')), await c.textContent('#sess-row'));
+    await c.click('#sess-row >> text=再開'); await c.waitForSelector('#exam-timer');
+    assert(await c.evaluate(() => document.querySelector('.progress-fill').style.width) === '40%', '進みの棒');
+    await c.evaluate(() => window.HQ.leaveExam()); assert(/（2\/5問）/.test(await c.textContent('#sess-row')), await c.textContent('#sess-row'));
+    await c.evaluate(() => window.HQ.discardSession()); await go(c, 'on'); await start(true); await go(c, 'off'); said.length = 0;
+    await c.click('#sess-row >> text=再開'); await c.waitForSelector('.today');
+    assert(said.length === 1 && /すべて公開を終えたため、再開できません/.test(said[0]) && await c.locator('#sess-row').count() === 0, said.join());
+    said.length = 0; await go(c, 'on'); await c.evaluate(() => window.HQ._S.toggleBookmark(window.HIMQ_BANK.questions.find((q) => /^lg-/.test(q.id)).id)); await go(c, 'off');
+    await c.click('button:has-text("ブックマーク")'); assert(said.length === 1 && /すべて公開を終えました/.test(said[0]), said.join());
+    await c.context().close();
+  });
   await test('JavaScript エラーなし', async () => assert(!errors.length, errors.join(' | ')));
 
   await browser.close(); server.close();

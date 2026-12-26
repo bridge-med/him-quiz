@@ -64,7 +64,7 @@ export function buildPublic({ subjects, cases, questions, gone = [], due = [], s
   const isOff = (q) => !settings.askLegacy && isLegacy(q);
   const caseIds = new Set(ok.filter((q) => q.caseId && !isOff(q)).map((q) => q.caseId));
   // 出題を止めた問題は、文を1つも公開ファイルに入れない。記録と過去の点数が壊れないように、id・科目・正答の番号だけを残す
-  const stub = (q) => ({ id: q.id, subject: q.subject, course: subjMap.get(q.subject)?.course || '専門', subtopic: q.subtopic || '（未分類）', answer: q.answer, question: OFF_TEXT, choices: [], explanation: {}, sources: [], asOf: '', verifiedAt: null, off: 1 });
+  const stub = (q) => ({ id: q.id, subject: q.subject, course: subjMap.get(q.subject)?.course || '専門', subtopic: q.subtopic || '（未分類）', answer: q.answer, format: q.format || 'knowledge', polarity: q.polarity, question: OFF_TEXT, choices: [], explanation: {}, sources: [], asOf: '', verifiedAt: null, off: 1 });
   const pub = ok.map((q) => isOff(q) ? stub(q) : ({
     id: q.id, subject: q.subject, course: subjMap.get(q.subject)?.course || '専門', subtopic: q.subtopic || '（未分類）',
     format: q.format || 'knowledge', difficulty: q.difficulty || 'standard', polarity: q.polarity,

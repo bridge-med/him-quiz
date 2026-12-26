@@ -70,8 +70,8 @@ async function run(browserType, deviceName, ctxOpts) {
   await page.waitForSelector('.tiles');
 
   await check('全問題データの読み込み（verified のみ）', async () => {
-    const r = await page.evaluate(() => ({ n: window.HIMQ_BANK.questions.length, allVerified: window.HIMQ_BANK.questions.every((q) => q.verifiedAt) }));
-    assert(r.n > 0, 'no questions'); assert(r.allVerified, '検証日のない問題がある');
+    const r = await page.evaluate(() => ({ n: window.asked().length, allVerified: window.asked().every((q) => q.verifiedAt && q.question && q.choices.length >= 4 && q.sources.length), offEmpty: window.HIMQ_BANK.questions.filter((q) => q.off).every((q) => !q.choices.length && !q.sources.length && !Object.keys(q.explanation).length) }));
+    assert(r.n > 0, 'no questions'); assert(r.allVerified, '検証日か出典のない問題がある'); assert(r.offEmpty, '公開を終えた問題の中身が残っている');
   });
   await check('旧版データの移行とバックアップ', async () => {
     const r = await page.evaluate(() => ({ meta: JSON.parse(localStorage.getItem('himq_v8_meta')), backup: !!localStorage.getItem('himq_backup_v7'), legacy: JSON.parse(localStorage.getItem('himq_v8_legacy')) }));
@@ -178,10 +178,13 @@ async function run(browserType, deviceName, ctxOpts) {
     await page.click('.back-btn');
   });
   await check('ブックマーク（移行分を含む）', async () => {
+    // 旧版から移したブックマークは、公開を終えた問題なので出ないが、記録には残る。いまの問題を足して開く
+    const [moved, now] = await page.evaluate(() => { const old = JSON.parse(localStorage.getItem('himq_v8_bm')), id = window.asked().find((q) => !old.includes(q.id)).id; window.HQ._S.toggleBookmark(id); return [old[0], id]; });
     await page.click('button:has-text("ブックマーク")'); await page.waitForSelector('.q-card');
+    assert((await page.evaluate(() => window.HQ._state().ids)).join() === now, 'ブックマークの出題');
     await page.click('.bookmark-btn');
     const bm = await page.evaluate(() => JSON.parse(localStorage.getItem('himq_v8_bm')));
-    assert(Array.isArray(bm), 'bm');
+    assert(moved && bm.join() === moved, `旧版のブックマークの記録 ${bm}`);
     await page.click('.back-btn');
   });
   await check('今日の学習・試験日の設定', async () => {
@@ -288,6 +291,7 @@ async function run(browserType, deviceName, ctxOpts) {
   await check('240問の模擬試験: 採点 → 科目別の結果 → 間違えた問題の復習', async () => {
     await page.click('.pal-open'); await page.waitForSelector('.palette');
     assert((await page.$$eval('.pal-btn.ans', (e) => e.length)) === 3, '解答済みの数');
+    const prev = await page.evaluate(() => JSON.parse(localStorage.getItem('himq_v8_q'))); // 前の試験で同じ問題を解いていることがあるので、採点の前と比べる
     await page.click('text=解答を終了して採点する');
     await page.waitForSelector('.pass');
     const score = await page.textContent('.result-score');
@@ -301,8 +305,8 @@ async function run(browserType, deviceName, ctxOpts) {
     assert(rec.mock === null, '採点の後に途中保存が残っている');
     const [id1, a1, ok1] = rec.last.items[0], [id2, a2, ok2] = rec.last.items[1];
     assert(ok1 === 1 && ok2 === 0 && a2 >= 0, '正誤の記録');
-    assert(rec.q[id2].wf === 1 && !rec.q[id1].wf, '誤答が誤答リストに入っていない');
-    assert(rec.last.items.slice(3).every((it) => it[1] === -1) && !rec.q[rec.last.items[5][0]], '未解答は学習の記録に入れない');
+    assert(rec.q[id2].wf === 1 && !!rec.q[id1].wf === !!(prev[id1] || {}).wf, '誤答が誤答リストに入っていない');
+    assert(rec.last.items.slice(3).every((it) => it[1] === -1) && rec.last.items.slice(3).every((it) => JSON.stringify(rec.q[it[0]]) === JSON.stringify(prev[it[0]])), '未解答は学習の記録に入れない');
     // 全問の見直し → 解説
     await page.click('.btnlike >> nth=1'); await page.waitForSelector('.explanation');
     await page.click('.back-btn'); await page.waitForSelector('.pass');
@@ -584,8 +588,8 @@ async function run(browserType, deviceName, ctxOpts) {
       return page.$$eval('.explanation .icd-note', (els) => els.map((e) => e.textContent));
     };
     const dpcId = await page.evaluate(() => window.asked().find((q) => q.icdEdition === '10' && q.subtopic === 'DPCのコーディング').id);
-    // 版の札が付く問には1つだけ出す。原死因を選ぶ単元（lg-10-08・lg-10-22・lg-10-24）では手順が書きかえられたことも、DPC の問では DPC の扱いが未確認であることも書く
-    for (const [id, step, dpc] of [['s12-0165'], ['s11-0086'], ['lg-10-08', true], ['lg-10-22', true], ['lg-10-24', true], [dpcId, false, true]]) {
+    // 版の札が付く問には1つだけ出す。原死因を選ぶ単元（s11-0001・s11-0002・s11-0003）では手順が書きかえられたことも、DPC の問では DPC の扱いが未確認であることも書く
+    for (const [id, step, dpc] of [['s12-0165'], ['s11-0086'], ['s11-0001', true], ['s11-0002', true], ['s11-0003', true], [dpcId, false, true]]) {
       const n = await notes(id);
       assert(n.length === 1, `${id}: 注が ${n.length} 個`);
       assert(n[0].includes('2026年12月31日まで') && n[0].includes('2027年1月1日から') && n[0].includes('未確認'), `${id}: ${n[0]}`);
